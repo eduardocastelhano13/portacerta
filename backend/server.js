@@ -9,28 +9,27 @@ const privacidadeRepository = require("./repositories/privacidade.repository");
 
 function validarAmbiente() {
   const obrigatorias = [
-    "JWT_SECRET",
     "DB_HOST",
+    "DB_PORT",
     "DB_USER",
+    "DB_PASSWORD",
     "DB_NAME",
-  ];
-  const obrigatoriasMercadoPago = [
-    "MP_ACCESS_TOKEN",
+    "JWT_SECRET",
     "FRONTEND_URL",
     "BACKEND_URL",
   ];
+  const obrigatoriasMercadoPago = [
+    "MP_ACCESS_TOKEN",
+  ];
+  const variavelConfigurada = (nome) => {
+    if (nome === "DB_PASSWORD") {
+      return Object.prototype.hasOwnProperty.call(process.env, nome);
+    }
 
-  if (process.env.NODE_ENV === "production") {
-    obrigatorias.push(
-      ...obrigatoriasMercadoPago,
-      "ALLOWED_ORIGINS",
-      "MAILTRAP_API_TOKEN",
-      "MAIL_FROM_EMAIL",
-      "MAIL_FROM_NAME",
-    );
-  }
+    return Boolean(String(process.env[nome] || "").trim());
+  };
 
-  const faltando = obrigatorias.filter((nome) => !process.env[nome]);
+  const faltando = obrigatorias.filter((nome) => !variavelConfigurada(nome));
 
   if (faltando.length) {
     throw new Error(

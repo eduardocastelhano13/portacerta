@@ -1,43 +1,17 @@
 const crypto = require("crypto");
-const usuarioRepository = require("../repositories/usuario.repository");
 const recuperacaoSenhaRepository = require("../repositories/recuperacaoSenha.repository");
-const mailService = require("../services/mail.service");
 const privacidadeService = require("../services/privacidade.service");
 const { obterBcryptRounds, senhaForte } = require("../utils/security");
 
-const MENSAGEM_GENERICA =
-  "Se o e-mail informado estiver cadastrado, enviaremos as instrucoes para redefinir sua senha.";
+const MENSAGEM_RECUPERACAO_INDISPONIVEL =
+  "Recuperacao por e-mail temporariamente indisponivel.";
 const MENSAGEM_LINK_INVALIDO = "Link invalido ou expirado.";
-
-function normalizarEmail(email) {
-  return String(email || "")
-    .trim()
-    .toLowerCase();
-}
-
-function emailValido(email) {
-  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
-}
 
 function gerarTokenHash(token) {
   return crypto
     .createHash("sha256")
     .update(String(token || ""))
     .digest("hex");
-}
-
-function criarTokenSeguro() {
-  const token = crypto.randomBytes(32).toString("hex");
-
-  return {
-    token,
-    tokenHash: gerarTokenHash(token),
-  };
-}
-
-function obterMinutosExpiracao() {
-  const minutos = Number(process.env.RESET_PASSWORD_EXPIRES_MINUTES || 30);
-  return Number.isFinite(minutos) && minutos > 0 ? minutos : 30;
 }
 
 function obterTokenDaRequisicao(req) {
@@ -47,63 +21,12 @@ function obterTokenDaRequisicao(req) {
 }
 
 async function solicitarRecuperacaoSenha(req, res) {
-  const email = normalizarEmail(req.body?.email);
-
-  if (!emailValido(email)) {
-    return res.status(400).json({
-      sucesso: false,
-      mensagem: "Informe um e-mail valido.",
-    });
-  }
-
-  try {
-    await recuperacaoSenhaRepository.limparTokensExpirados();
-
-    const usuario = await usuarioRepository.buscarPorEmail(email);
-
-    if (usuario) {
-      const minutosExpiracao = obterMinutosExpiracao();
-      const { token, tokenHash } = criarTokenSeguro();
-      const expiraEm = new Date(Date.now() + minutosExpiracao * 60 * 1000);
-
-      await recuperacaoSenhaRepository.criarTokenRecuperacao({
-        usuarioId: usuario.id,
-        tokenHash,
-        expiraEm,
-      });
-
-      try {
-        await mailService.enviarEmailRedefinicaoSenha({
-          email: usuario.email,
-          nome: usuario.nome,
-          token,
-          expiraEmMinutos: minutosExpiracao,
-        });
-      } catch (error) {
-        console.error("Erro ao enviar e-mail de recuperacao:", error.message);
-        await recuperacaoSenhaRepository
-          .invalidarTokensDoUsuario(usuario.id)
-          .catch((erroInvalidacao) => {
-            console.error(
-              "Erro ao limpar token apos falha de e-mail:",
-              erroInvalidacao.message,
-            );
-          });
-      }
-    }
-
-    return res.status(200).json({
-      sucesso: true,
-      mensagem: MENSAGEM_GENERICA,
-    });
-  } catch (error) {
-    console.error("Erro ao solicitar recuperacao de senha:", error.message);
-
-    return res.status(500).json({
-      sucesso: false,
-      mensagem: "Falha interna ao processar a solicitacao.",
-    });
-  }
+  return res.status(503).json({
+    success: false,
+    message: MENSAGEM_RECUPERACAO_INDISPONIVEL,
+    sucesso: false,
+    mensagem: MENSAGEM_RECUPERACAO_INDISPONIVEL,
+  });
 }
 
 async function validarTokenRedefinicao(req, res) {
