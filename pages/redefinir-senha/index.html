@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Redefinir senha · Porta Certa</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+    />
+    <link rel="stylesheet" href="../../css/pages/esqueci-senha.css" />
+    <link rel="stylesheet" href="../../css/pages/redefinir-senha.css" />
+    <link rel="stylesheet" href="../../css/shared/cookies.css" />
+    <link rel="stylesheet" href="../../css/shared/bug-report.css" />
+  </head>
+  <body>
+    <div class="reset-page">
+      <aside class="reset-brand">
+        <div class="reset-brand__content">
+          <a class="brand" href="../../pages/home/index.html" aria-label="Porta Certa">
+            <span class="brand-mark" aria-hidden="true">
+              <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M6 24L24 8L42 24" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+                <path d="M11 20V39C11 40.1 11.9 41 13 41H35C36.1 41 37 40.1 37 39V20" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+                <path d="M20 41V28C20 26.9 20.9 26 22 26H26C27.1 26 28 26.9 28 28V41" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+                <circle cx="24" cy="33" r="1.6" fill="currentColor" />
+              </svg>
+            </span>
+            <span class="brand-text">
+              <strong>PORTA CERTA</strong>
+              <span>Seu novo endereço começa aqui</span>
+            </span>
+          </a>
+
+          <div class="reset-brand__message">
+            <h2>Crie uma nova senha para sua conta.</h2>
+            <p>Use uma senha forte e exclusiva para manter seu acesso protegido.</p>
+          </div>
+
+          <span class="reset-brand__footer">© <span id="anoAtual"></span> Porta Certa</span>
+        </div>
+      </aside>
+
+      <main class="reset-panel">
+        <section class="reset-card" aria-labelledby="tituloPagina">
+          <div class="mobile-logo" aria-hidden="true">
+            <span class="brand-mark brand-mark--large">
+              <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M6 24L24 8L42 24" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+                <path d="M11 20V39C11 40.1 11.9 41 13 41H35C36.1 41 37 40.1 37 39V20" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+                <path d="M20 41V28C20 26.9 20.9 26 22 26H26C27.1 26 28 26.9 28 28V41" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+                <circle cx="24" cy="33" r="1.6" fill="currentColor" />
+              </svg>
+            </span>
+          </div>
+
+          <h1 id="tituloPagina">Redefinir senha</h1>
+          <p class="reset-subtitle">Informe uma nova senha para acessar sua conta Porta Certa.</p>
+
+          <div class="token-state" id="estadoToken" aria-live="polite">
+            <i class="fa-solid fa-circle-notch fa-spin" aria-hidden="true"></i>
+            Validando link...
+          </div>
+
+          <form id="formRedefinirSenha" novalidate hidden>
+            <div class="field">
+              <label for="novaSenha">Nova senha</label>
+              <div class="field-control">
+                <i class="fa-solid fa-lock" aria-hidden="true"></i>
+                <input id="novaSenha" name="novaSenha" type="password" autocomplete="new-password" />
+                <button class="toggle-password" type="button" data-target="novaSenha" aria-label="Mostrar senha">
+                  <i class="fa-solid fa-eye" aria-hidden="true"></i>
+                </button>
+              </div>
+              <span class="field-error" id="erroNovaSenha"></span>
+            </div>
+
+            <ul class="password-rules" aria-label="Requisitos da senha">
+              <li data-rule="length"><i class="fa-solid fa-circle"></i> 8 caracteres</li>
+              <li data-rule="upper"><i class="fa-solid fa-circle"></i> letra maiúscula</li>
+              <li data-rule="lower"><i class="fa-solid fa-circle"></i> letra minúscula</li>
+              <li data-rule="number"><i class="fa-solid fa-circle"></i> número</li>
+            </ul>
+
+            <div class="field">
+              <label for="confirmarSenha">Confirmar nova senha</label>
+              <div class="field-control">
+                <i class="fa-solid fa-lock" aria-hidden="true"></i>
+                <input id="confirmarSenha" name="confirmarSenha" type="password" autocomplete="new-password" />
+                <button class="toggle-password" type="button" data-target="confirmarSenha" aria-label="Mostrar senha">
+                  <i class="fa-solid fa-eye" aria-hidden="true"></i>
+                </button>
+              </div>
+              <span class="field-error" id="erroConfirmarSenha"></span>
+            </div>
+
+            <button class="primary-button" id="btnRedefinir" type="submit">
+              <span class="button-text">Atualizar senha</span>
+              <span class="button-loading" aria-hidden="true">
+                <i class="fa-solid fa-circle-notch fa-spin"></i>
+              </span>
+            </button>
+
+            <div class="form-message" id="mensagemFormulario" aria-live="polite"></div>
+          </form>
+
+          <a class="back-link" id="linkNovoPedido" href="../../pages/esqueci-senha/index.html" hidden>
+            Solicitar novo link
+          </a>
+          <a class="back-link" href="../../pages/login/index.html">
+            <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+            Voltar para o login
+          </a>
+        </section>
+      </main>
+    </div>
+    <script src="../../js/config.js"></script>
+
+    <script src="../../js/pages/redefinir-senha.js"></script>
+    <script src="../../js/shared/cookies-consent.js"></script>
+    <script src="../../js/shared/bug-report.js"></script>
+  </body>
+</html>

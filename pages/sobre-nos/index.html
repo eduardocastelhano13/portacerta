@@ -1,0 +1,571 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script>
+      document.documentElement.classList.add("auth-loading");
+      window.setTimeout(() => {
+        document.documentElement.classList.remove("auth-loading");
+      }, 1200);
+    </script>
+    <title>Sobre Nós - Porta Certa</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500&family=Manrope:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+    />
+
+    <link rel="stylesheet" href="../../css/pages/sobre-nos.css" />
+    <link rel="stylesheet" href="../../css/pages/navbar-auth.css" />
+    <link rel="stylesheet" href="../../css/shared/cookies.css" />
+    <link rel="stylesheet" href="../../css/shared/bug-report.css" />
+  </head>
+  <body>
+    <header class="about-navbar" id="aboutNavbar">
+      <div class="about-navbar__inner">
+        <a href="../../pages/home/index.html" class="brand">
+          <svg
+            class="brand__home-icon"
+            viewBox="0 0 48 48"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <path
+              d="M6 24L24 8L42 24"
+              stroke="currentColor"
+              stroke-width="2.4"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+            <path
+              d="M11 20V39C11 40.1 11.9 41 13 41H35C36.1 41 37 40.1 37 39V20"
+              stroke="currentColor"
+              stroke-width="2.4"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+            <path
+              d="M20 41V28C20 26.9 20.9 26 22 26H26C27.1 26 28 26.9 28 28V41"
+              stroke="currentColor"
+              stroke-width="2.4"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+            <circle cx="24" cy="33" r="1.6" fill="currentColor" />
+          </svg>
+          <span class="brand__text">
+            <strong>PORTA CERTA</strong>
+            <small>Seu novo endereço começa aqui</small>
+          </span>
+        </a>
+
+        <nav class="about-navbar__menu" id="aboutMenu">
+          <a href="../../pages/home/index.html#searchForm">Alugar</a>
+          <a href="../../pages/home/index.html#resultsSection">Imóveis</a>
+          <a href="../../pages/sobre-nos/index.html" class="is-active">Sobre nós</a>
+          <a href="../../pages/ajuda/index.html">Ajuda</a>
+        </nav>
+
+        <div class="about-navbar__actions">
+          <div class="navbar-auth" data-navbar-auth>
+            <div class="navbar-auth__guest" data-auth-guest>
+              <a href="../../pages/login/index.html" class="btn btn--outline">
+                <i class="fa-regular fa-user"></i> Entrar
+              </a>
+              <a href="../../pages/cadastro/index.html" class="btn btn--gold"
+                >Cadastrar</a
+              >
+            </div>
+            <div class="navbar-auth__user" data-auth-user hidden>
+              <button
+                class="account-avatar"
+                type="button"
+                data-account-avatar
+                aria-label="Abrir menu da conta"
+                aria-expanded="false"
+              ></button>
+              <a
+                href="../../pages/dashboard-usuario/index.html"
+                class="btn btn--gold"
+                data-dashboard-link
+                >Painel</a
+              >
+              <div class="account-menu" data-account-menu hidden>
+                <div class="account-menu__identity">
+                  <strong class="account-menu__name" data-account-name
+                    >Usuário</strong
+                  >
+                  <span class="account-menu__email" data-account-email></span>
+                  <span class="account-menu__profile" data-account-profile></span>
+                </div>
+                <div class="account-menu__actions">
+                  <a
+                    href="../../pages/dashboard-usuario/index.html"
+                    class="btn btn--gold"
+                    data-dashboard-link
+                    >Painel</a
+                  >
+                  <button class="account-logout" type="button" data-logout>
+                    <i class="fa-solid fa-right-from-bracket"></i> Sair
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <button
+            class="menu-button"
+            id="menuButton"
+            type="button"
+            aria-label="Abrir menu"
+            aria-expanded="false"
+          >
+            <span></span><span></span><span></span>
+          </button>
+        </div>
+      </div>
+
+      <div class="about-navbar__mobile" id="mobileMenu">
+        <a href="../../pages/home/index.html#searchForm">Alugar</a>
+        <a href="../../pages/home/index.html#resultsSection">Imóveis</a>
+        <a href="../../pages/sobre-nos/index.html">Sobre nós</a>
+        <a href="../../pages/ajuda/index.html">Ajuda</a>
+        <div class="navbar-auth navbar-auth--mobile" data-navbar-auth>
+          <div class="navbar-auth__guest" data-auth-guest>
+            <a href="../../pages/login/index.html" class="btn btn--outline-navy"
+              >Entrar</a
+            >
+            <a href="../../pages/cadastro/index.html" class="btn btn--navy"
+              >Cadastrar</a
+            >
+          </div>
+          <div class="navbar-auth__user" data-auth-user hidden>
+            <button
+              class="account-avatar"
+              type="button"
+              data-account-avatar
+              aria-label="Abrir menu da conta"
+              aria-expanded="false"
+            ></button>
+            <a
+              href="../../pages/dashboard-usuario/index.html"
+              class="btn btn--navy"
+              data-dashboard-link
+              >Painel</a
+            >
+            <div class="account-menu" data-account-menu hidden>
+              <div class="account-menu__identity">
+                <strong class="account-menu__name" data-account-name
+                  >Usuário</strong
+                >
+                <span class="account-menu__email" data-account-email></span>
+                <span class="account-menu__profile" data-account-profile></span>
+              </div>
+              <div class="account-menu__actions">
+                <a
+                  href="../../pages/dashboard-usuario/index.html"
+                  class="btn btn--gold"
+                  data-dashboard-link
+                  >Painel</a
+                >
+                <button class="account-logout" type="button" data-logout>
+                  <i class="fa-solid fa-right-from-bracket"></i> Sair
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <section class="about-hero" id="topo">
+        <div class="about-hero__media" aria-hidden="true"></div>
+        <div class="about-hero__overlay" aria-hidden="true"></div>
+        <div class="about-hero__brand-art" aria-hidden="true">
+          <svg
+            viewBox="0 0 48 48"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <path
+              d="M6 24L24 8L42 24"
+              stroke="currentColor"
+              stroke-width="2.4"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+            <path
+              d="M11 20V39C11 40.1 11.9 41 13 41H35C36.1 41 37 40.1 37 39V20"
+              stroke="currentColor"
+              stroke-width="2.4"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+            <path
+              d="M20 41V28C20 26.9 20.9 26 22 26H26C27.1 26 28 26.9 28 28V41"
+              stroke="currentColor"
+              stroke-width="2.4"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+            <circle cx="24" cy="33" r="1.6" fill="currentColor" />
+          </svg>
+        </div>
+        <div class="about-hero__content reveal">
+          <span class="eyebrow">Sobre a Porta Certa</span>
+          <h1>Uma nova forma de encontrar, visitar e alugar imóveis.</h1>
+          <p>
+            Tecnologia, transparência e cuidado em uma jornada criada para
+            aproximar pessoas do endereço certo.
+          </p>
+          <div class="hero-actions">
+            <a
+              href="../../pages/home/index.html#resultsSection"
+              class="btn btn--gold"
+            >
+              <i class="fa-solid fa-magnifying-glass"></i> Conhecer os imóveis
+            </a>
+            <a href="#quem-somos" class="btn btn--glass">Nossa história</a>
+          </div>
+        </div>
+      </section>
+
+      <section class="slogan-section">
+        <h2 class="slogan reveal">Seu novo endereço começa aqui.</h2>
+      </section>
+
+      <section class="section section--white" id="quem-somos">
+        <div class="section__inner two-column">
+          <div class="section-copy reveal">
+            <span class="eyebrow">Quem somos</span>
+            <h2>Seu novo lar começa com uma escolha inteligente.</h2>
+          </div>
+          <div class="rich-text reveal">
+            <p>
+              A Porta Certa nasceu para tornar o processo de encontrar um imóvel
+              mais simples, seguro e transparente.
+            </p>
+            <p>
+              A plataforma conecta pessoas que procuram um novo lar com
+              proprietários que desejam anunciar seus imóveis de forma prática.
+            </p>
+            <p>
+              Nosso objetivo é facilitar toda a jornada da locação residencial,
+              desde a pesquisa do imóvel até o acompanhamento da visita,
+              contrato e pagamentos.
+            </p>
+            <p>
+              Não somos uma imobiliária. Somos uma plataforma tecnológica criada
+              para aproximar pessoas e simplificar todo o processo de aluguel.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section class="section section--soft">
+        <div class="section__inner">
+          <div class="mission-grid">
+            <article class="statement-card reveal">
+              <div class="statement-card__icon">
+                <i class="fa-solid fa-bullseye"></i>
+              </div>
+              <span>Missão</span>
+              <h3>Facilitar o acesso à moradia através da tecnologia.</h3>
+              <p>Oferecendo uma plataforma segura, moderna e transparente.</p>
+            </article>
+            <article class="statement-card reveal">
+              <div class="statement-card__icon">
+                <i class="fa-solid fa-mountain-sun"></i>
+              </div>
+              <span>Visão</span>
+              <h3>Ser uma das principais plataformas de aluguel do Brasil.</h3>
+              <p>
+                Conectando milhares de proprietários e moradores com praticidade
+                e confiança.
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="section section--white">
+        <div class="section__inner">
+          <div class="section-heading reveal">
+            <span class="eyebrow">Valores</span>
+            <h2>Princípios que sustentam cada interação.</h2>
+          </div>
+
+          <div class="values-grid">
+            <article class="value-card reveal">
+              <i class="fa-solid fa-scale-balanced"></i>
+              <h3>Transparência</h3>
+              <p>Informações claras para decisões mais seguras.</p>
+            </article>
+            <article class="value-card reveal">
+              <i class="fa-solid fa-shield-halved"></i>
+              <h3>Segurança</h3>
+              <p>Processos pensados para proteger dados e relações.</p>
+            </article>
+            <article class="value-card reveal">
+              <i class="fa-solid fa-microchip"></i>
+              <h3>Tecnologia</h3>
+              <p>Ferramentas digitais para simplificar a locação.</p>
+            </article>
+            <article class="value-card reveal">
+              <i class="fa-solid fa-lightbulb"></i>
+              <h3>Inovação</h3>
+              <p>Melhoria contínua para uma experiência mais fluida.</p>
+            </article>
+            <article class="value-card reveal">
+              <i class="fa-solid fa-handshake-angle"></i>
+              <h3>Compromisso</h3>
+              <p>Cuidado em cada etapa da jornada do usuário.</p>
+            </article>
+            <article class="value-card reveal">
+              <i class="fa-solid fa-circle-check"></i>
+              <h3>Confiança</h3>
+              <p>Relacionamentos construídos com responsabilidade.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="section section--navy">
+        <div class="section__inner">
+          <div class="section-heading reveal">
+            <span class="eyebrow">Como funciona</span>
+            <h2>Da busca às chaves, uma jornada conectada.</h2>
+          </div>
+
+          <div class="timeline">
+            <div class="timeline-step reveal">
+              <span>1</span>
+              <i class="fa-solid fa-house-chimney-window"></i>
+              <strong>Encontre um imóvel</strong>
+            </div>
+            <div class="timeline-step reveal">
+              <span>2</span>
+              <i class="fa-regular fa-calendar-check"></i>
+              <strong>Agende uma visita</strong>
+            </div>
+            <div class="timeline-step reveal">
+              <span>3</span>
+              <i class="fa-regular fa-comments"></i>
+              <strong>Converse com o proprietário</strong>
+            </div>
+            <div class="timeline-step reveal">
+              <span>4</span>
+              <i class="fa-solid fa-file-signature"></i>
+              <strong>Assine o contrato</strong>
+            </div>
+            <div class="timeline-step reveal">
+              <span>5</span>
+              <i class="fa-solid fa-key"></i>
+              <strong>Receba as chaves</strong>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section section--soft">
+        <div class="section__inner">
+          <div class="section-heading reveal">
+            <span class="eyebrow">Diferenciais</span>
+            <h2>
+              Uma plataforma preparada para quem busca e para quem anuncia.
+            </h2>
+          </div>
+
+          <div class="features-grid">
+            <article class="feature-card reveal">
+              <i class="fa-solid fa-check"></i><span>Plataforma intuitiva</span>
+            </article>
+            <article class="feature-card reveal">
+              <i class="fa-solid fa-check"></i><span>Busca inteligente</span>
+            </article>
+            <article class="feature-card reveal">
+              <i class="fa-solid fa-check"></i
+              ><span>Painel exclusivo para proprietários</span>
+            </article>
+            <article class="feature-card reveal">
+              <i class="fa-solid fa-check"></i><span>Dashboard do usuário</span>
+            </article>
+            <article class="feature-card reveal">
+              <i class="fa-solid fa-check"></i><span>Gestão de contratos</span>
+            </article>
+            <article class="feature-card reveal">
+              <i class="fa-solid fa-check"></i
+              ><span>Agendamento de visitas</span>
+            </article>
+            <article class="feature-card reveal">
+              <i class="fa-solid fa-check"></i
+              ><span>Segurança nas informações</span>
+            </article>
+            <article class="feature-card reveal">
+              <i class="fa-solid fa-check"></i><span>Interface moderna</span>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="section section--white">
+        <div class="section__inner">
+          <div class="section-heading reveal">
+            <span class="eyebrow">Números</span>
+            <h2>Preparados para acompanhar o crescimento da plataforma.</h2>
+          </div>
+
+          <div class="numbers-grid">
+            <article class="number-card reveal">
+              <strong data-counter="0" data-stat="totalImoveis">0</strong>
+              <span>Imóveis anunciados</span>
+            </article>
+            <article class="number-card reveal">
+              <strong data-counter="0" data-stat="totalProprietarios">0</strong>
+              <span>Proprietários parceiros</span>
+            </article>
+            <article class="number-card reveal">
+              <strong data-counter="0" data-stat="totalUsuarios">0</strong>
+              <span>Usuários cadastrados</span>
+            </article>
+            <article class="number-card reveal">
+              <strong data-counter="0" data-stat="visitasRealizadas">0</strong>
+              <span>Visitas realizadas</span>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="commitment">
+        <div class="commitment__inner reveal">
+          <span class="eyebrow">Nosso compromisso</span>
+          <h2>Uma experiência simples, segura e eficiente.</h2>
+          <p>
+            O Porta Certa busca oferecer uma jornada clara tanto para quem
+            procura um imóvel quanto para quem deseja anunciá-lo. Cada recurso
+            foi pensado para reduzir burocracias, organizar informações e criar
+            mais confiança entre moradores e proprietários.
+          </p>
+        </div>
+      </section>
+
+      <section class="final-cta">
+        <div class="final-cta__inner reveal">
+          <h2>Encontre hoje mesmo o lugar ideal para morar.</h2>
+          <div class="hero-actions">
+            <a
+              href="../../pages/home/index.html#resultsSection"
+              class="btn btn--gold"
+            >
+              <i class="fa-solid fa-building"></i> Ver imóveis
+            </a>
+            <a href="../../pages/cadastro/index.html" class="btn btn--glass"
+              >Cadastrar imóvel</a
+            >
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="site-footer__inner">
+        <div class="footer-brand">
+          <a href="../../pages/home/index.html" class="brand">
+            <svg
+              class="brand__home-icon"
+              viewBox="0 0 48 48"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M6 24L24 8L42 24"
+                stroke="currentColor"
+                stroke-width="2.4"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+              <path
+                d="M11 20V39C11 40.1 11.9 41 13 41H35C36.1 41 37 40.1 37 39V20"
+                stroke="currentColor"
+                stroke-width="2.4"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+              <path
+                d="M20 41V28C20 26.9 20.9 26 22 26H26C27.1 26 28 26.9 28 28V41"
+                stroke="currentColor"
+                stroke-width="2.4"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+              <circle cx="24" cy="33" r="1.6" fill="currentColor" />
+            </svg>
+            <span class="brand__text">
+              <strong>PORTA CERTA</strong>
+              <small>Aluguel simples, seguro e digital.</small>
+            </span>
+          </a>
+          <p>
+            Uma plataforma tecnológica para conectar pessoas, imóveis e novas
+            histórias com mais transparência.
+          </p>
+        </div>
+
+        <div class="footer-col">
+          <h3>Links rápidos</h3>
+          <a href="../../pages/home/index.html#searchForm">Alugar</a>
+          <a href="../../pages/home/index.html#resultsSection">Imóveis</a>
+          <a href="../../pages/cadastro/index.html" data-auth-guest-global
+            >Cadastrar imóvel</a
+          >
+          <a href="../../pages/login/index.html" data-auth-guest-global>Entrar</a>
+        </div>
+
+        <div class="footer-col">
+          <h3>Contato</h3>
+          <a href="mailto:suporte@portacerta.com.br"
+            >suporte@portacerta.com.br</a
+          >
+          <a href="tel:+5500000000000">(00) 00000-0000</a>
+          <span>Brasil</span>
+        </div>
+
+        <div class="footer-col">
+          <h3>Redes sociais</h3>
+          <div class="socials">
+            <a href="#" aria-label="Instagram"
+              ><i class="fa-brands fa-instagram"></i
+            ></a>
+            <a href="#" aria-label="LinkedIn"
+              ><i class="fa-brands fa-linkedin-in"></i
+            ></a>
+            <a href="#" aria-label="Facebook"
+              ><i class="fa-brands fa-facebook-f"></i
+            ></a>
+            <a href="#" aria-label="YouTube"
+              ><i class="fa-brands fa-youtube"></i
+            ></a>
+          </div>
+        </div>
+      </div>
+      <div class="copyright">
+        © <span id="currentYear">2026</span> Porta Certa. Todos os direitos
+        reservados.
+      </div>
+    </footer>
+    <script src="../../js/config.js"></script>
+
+    <script src="../../js/shared/navbar-auth.js"></script>
+    <script src="../../js/pages/sobre-nos.js"></script>
+    <script src="../../js/shared/cookies-consent.js"></script>
+    <script src="../../js/shared/bug-report.js"></script>
+  </body>
+</html>

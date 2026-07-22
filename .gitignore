@@ -1,0 +1,7 @@
+.env
+.env.*
+!.env.example
+node_modules/
+backend/uploads/
+_debug_*.js
+_debug_*.json

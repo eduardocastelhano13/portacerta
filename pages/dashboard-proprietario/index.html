@@ -1,0 +1,1167 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Porta Certa — Painel do Proprietário</title>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+    />
+    <link rel="stylesheet" href="../../css/dashboard-proprietario/style.css" />
+    <link rel="stylesheet" href="../../css/shared/privacy-dashboard.css" />
+    <link rel="stylesheet" href="../../css/shared/cookies.css" />
+    <link rel="stylesheet" href="../../css/shared/bug-report.css" />
+  </head>
+  <body>
+    <div class="loading-overlay" id="loadingOverlay">
+      <div class="spinner"></div>
+    </div>
+    <div class="toast-stack" id="toastStack"></div>
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+    <div class="app">
+      <!-- ===================== SIDEBAR ===================== -->
+      <aside class="sidebar" id="sidebar">
+        <button
+          class="sidebar-collapse-btn"
+          id="collapseBtn"
+          title="Recolher menu"
+        >
+          <i class="fa-solid fa-chevron-left"></i>
+        </button>
+        <div class="brand">
+          <div class="brand-mark"><i class="fa-solid fa-key"></i></div>
+          <div class="brand-text">
+            <strong>Porta Certa</strong><span>Painel Proprietário</span>
+          </div>
+        </div>
+
+        <nav class="nav-scroll">
+          <span class="nav-label">Geral</span>
+          <ul>
+            <li class="nav-item active" data-page="dashboard">
+              <a class="nav-link" href="#"
+                ><i class="fa-solid fa-chart-pie"></i><span>Dashboard</span></a
+              >
+            </li>
+          </ul>
+
+          <span class="nav-label">Meus imóveis</span>
+          <ul>
+            <li class="nav-item" data-page="meus-imoveis">
+              <a class="nav-link" href="#"
+                ><i class="fa-solid fa-building"></i
+                ><span>Meus imóveis</span></a
+              >
+            </li>
+            <li class="nav-item" data-page="cadastrar-imovel">
+              <a class="nav-link" href="#"
+                ><i class="fa-solid fa-circle-plus"></i
+                ><span>Cadastrar imóvel</span></a
+              >
+            </li>
+            <li class="nav-item" data-page="gerenciar-imagens">
+              <a class="nav-link" href="#"
+                ><i class="fa-solid fa-images"></i
+                ><span>Gerenciar imagens</span></a
+              >
+            </li>
+          </ul>
+
+          <span class="nav-label">Locação</span>
+          <ul>
+            <li class="nav-item" data-page="minhas-visitas">
+              <a class="nav-link" href="#"
+                ><i class="fa-solid fa-calendar-check"></i
+                ><span>Minhas visitas</span></a
+              >
+            </li>
+            <li class="nav-item" data-page="contratos">
+              <a class="nav-link" href="#"
+                ><i class="fa-solid fa-file-signature"></i
+                ><span>Contratos</span></a
+              >
+            </li>
+            <li class="nav-item" data-page="financeiro">
+              <a class="nav-link" href="#"
+                ><i class="fa-solid fa-sack-dollar"></i
+                ><span>Financeiro</span></a
+              >
+            </li>
+          </ul>
+
+          <span class="nav-label">Conta</span>
+          <ul>
+            <li class="nav-item" data-page="meu-perfil">
+              <a class="nav-link" href="#"
+                ><i class="fa-solid fa-user"></i><span>Meu perfil</span></a
+              >
+            </li>
+            <li class="nav-item" data-page="configuracoes">
+              <a class="nav-link" href="#"
+                ><i class="fa-solid fa-gear"></i><span>Configurações</span></a
+              >
+            </li>
+          </ul>
+        </nav>
+
+        <div class="sidebar-foot">
+          <a class="nav-link" href="#" id="logoutBtn"
+            ><i class="fa-solid fa-arrow-right-from-bracket"></i
+            ><span>Sair</span></a
+          >
+        </div>
+      </aside>
+
+      <!-- ===================== MAIN ===================== -->
+      <div class="main">
+        <!-- NAVBAR -->
+        <header class="navbar">
+          <button class="hamburger" id="hamburgerBtn">
+            <i class="fa-solid fa-bars"></i>
+          </button>
+          <div class="navbar-spacer"></div>
+          <div class="navbar-actions">
+            <div class="dropdown" id="profileDropdown">
+              <button class="profile-trigger" data-dd="profileDropdown">
+                <img class="avatar" src="" alt="Usuário autenticado" />
+                <div class="profile-meta">
+                  <strong>Usuário autenticado</strong><span>Proprietário</span>
+                </div>
+                <i class="fa-solid fa-chevron-down"></i>
+              </button>
+              <div class="dropdown-panel profile-panel">
+                <div class="dropdown-head"><h4>Minha conta</h4></div>
+                <a class="dropdown-item" href="#" data-page-link="meu-perfil"><i class="fa-solid fa-user"></i> Meu perfil</a>
+                <a class="dropdown-item" href="#" data-page-link="configuracoes"><i class="fa-solid fa-gear"></i> Configurações</a>
+                <a class="dropdown-item" href="#" id="logoutBtn2"><i class="fa-solid fa-arrow-right-from-bracket"></i> Sair</a>
+              </div>
+            </div>
+          </div>
+        </header>
+
+        <!-- CONTENT -->
+        <main class="content" id="contentRoot">
+          <!-- ======================= DASHBOARD ======================= -->
+          <section class="page active" id="page-dashboard">
+            <div class="page-head">
+              <div>
+                <span class="eyebrow">Visão geral</span>
+                <h1>Página inicial</h1>
+                <p class="sub">
+                  Acompanhe seus imóveis, visitas e contratos na Porta Certa.
+                </p>
+              </div>
+              <div class="head-actions">
+                <button class="btn btn-gold" data-page-link="cadastrar-imovel">
+                  <i class="fa-solid fa-circle-plus"></i> Cadastrar imóvel
+                </button>
+              </div>
+            </div>
+
+            <div class="kpi-grid" id="kpiGrid">
+              <div class="kpi-card">
+                <div class="kpi-top">
+                  <div
+                    class="kpi-icon"
+                    style="background: var(--gold-100); color: var(--gold-700)"
+                  >
+                    <i class="fa-solid fa-building"></i>
+                  </div>
+                </div>
+                <div class="kpi-value" id="kpiMeusImoveis">0</div>
+                <div class="kpi-label">Meus imóveis</div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-top">
+                  <div
+                    class="kpi-icon"
+                    style="background: var(--info-bg); color: var(--info)"
+                  >
+                    <i class="fa-solid fa-eye"></i>
+                  </div>
+                </div>
+                <div class="kpi-value" id="kpiVisitasAgendadas">0</div>
+                <div class="kpi-label">Total de visitas</div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-top">
+                  <div
+                    class="kpi-icon"
+                    style="background: var(--success-bg); color: var(--success)"
+                  >
+                    <i class="fa-solid fa-file-signature"></i>
+                  </div>
+                </div>
+                <div class="kpi-value" id="kpiContratosAtivos">0</div>
+                <div class="kpi-label">Total de contratos</div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-top">
+                  <div
+                    class="kpi-icon"
+                    style="background: #e7ecfb; color: var(--navy-800)"
+                  >
+                    <i class="fa-solid fa-star"></i>
+                  </div>
+                </div>
+                <div class="kpi-value" id="kpiAvaliacaoMedia">—</div>
+                <div class="kpi-label">Avaliação m²dia</div>
+              </div>
+            </div>
+
+            <div class="table-wrap">
+              <div class="table-toolbar">
+                <h3
+                  style="
+                    font-family: var(--font-body);
+                    font-size: 16px;
+                    font-weight: 600;
+                  "
+                >
+                  Meus imóveis recentes
+                </h3>
+                <div class="filter-chips" id="dashboardImoveisStatusFilter">
+                  <button class="chip active">Todos</button>
+                  <button class="chip">Disponível</button>
+                  <button class="chip">Em negociação</button>
+                  <button class="chip">Alugado</button>
+                  <button class="chip">Vendido</button>
+                </div>
+              </div>
+              <div class="table-scroll">
+                <table id="tableImoveisDash"></table>
+              </div>
+            </div>
+
+            <div class="split-2">
+              <div class="table-wrap">
+                <div class="table-toolbar">
+                  <h3
+                    style="
+                      font-family: var(--font-body);
+                      font-size: 16px;
+                      font-weight: 600;
+                    "
+                  >
+                    Próximas visitas
+                  </h3>
+                  <a
+                    href="#"
+                    class="btn btn-ghost btn-sm"
+                    data-page-link="minhas-visitas"
+                    >Ver todas</a
+                  >
+                </div>
+                <div class="mini-list" id="listVisitasDash"></div>
+              </div>
+              <div class="table-wrap">
+                <div class="table-toolbar">
+                  <h3
+                    style="
+                      font-family: var(--font-body);
+                      font-size: 16px;
+                      font-weight: 600;
+                    "
+                  >
+                    Contratos recentes
+                  </h3>
+                  <a
+                    href="#"
+                    class="btn btn-ghost btn-sm"
+                    data-page-link="contratos"
+                    >Ver todos</a
+                  >
+                </div>
+                <div class="mini-list" id="listContratosDash"></div>
+              </div>
+            </div>
+          </section>
+
+          <!-- ======================= MEUS IMÓVEIS ======================= -->
+          <section class="page" id="page-meus-imoveis">
+            <div class="page-head">
+              <div>
+                <span class="eyebrow">Meus imóveis</span>
+                <h1>Meus imóveis</h1>
+                <p class="sub">
+                  Gerencie os anúncios que você cadastrou na Porta Certa.
+                </p>
+              </div>
+              <div class="head-actions">
+                <button class="btn btn-gold" data-page-link="cadastrar-imovel">
+                  <i class="fa-solid fa-plus"></i> Cadastrar imóvel
+                </button>
+              </div>
+            </div>
+
+            <div class="table-wrap">
+              <div class="table-toolbar">
+                <div class="filter-chips" id="meusImoveisStatusFilter">
+                  <button class="chip active">Todos</button
+                  ><button class="chip">Disponível</button
+                  ><button class="chip">Em negociação</button
+                  ><button class="chip">Alugado</button
+                  ><button class="chip">Vendido</button>
+                </div>
+                <div class="filter-chips" id="meusImoveisOrdenacaoFilter">
+                  <button class="chip">
+                    <i class="fa-solid fa-arrow-down-wide-short"></i> Mais
+                    recentes
+                  </button>
+                  <button class="chip">
+                    <i class="fa-solid fa-arrow-down-a-z"></i> Preço
+                  </button>
+                  <button class="chip">
+                    <i class="fa-solid fa-eye"></i> Visualizações
+                  </button>
+                </div>
+              </div>
+              <div class="table-toolbar">
+                <div class="property-picker">
+                  <select id="filtroTipoImovel">
+                    <option value="">Todos os tipos</option>
+                    <option value="apartamento">Apartamento</option>
+                    <option value="casa">Casa</option>
+                    <option value="kitnet">Kitnet</option>
+                    <option value="comercial">Comercial</option>
+                  </select>
+                  <select id="filtroCidadeImovel">
+                    <option value="">Todas as cidades</option>
+                  </select>
+                </div>
+              </div>
+              <div class="table-scroll">
+                <table id="tableMeusImoveis"></table>
+              </div>
+              <div class="table-foot">
+                <span id="meusImoveisResumo">Mostrando 0 de 0 imóveis</span>
+                <div class="pagination" id="meusImoveisPagination">
+                  <button>‹</button><button class="active">1</button
+                  ><button>›</button>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- ======================= CADASTRAR IMÓVEL ======================= -->
+          <section class="page" id="page-cadastrar-imovel">
+            <div class="page-head">
+              <div>
+                <span class="eyebrow">Meus imóveis</span>
+                <h1 id="cadastrarImovelTitulo">Cadastrar imóvel</h1>
+                <p class="sub">
+                  Preencha as informações completas do anúncio para publicá-lo
+                  na Porta Certa.
+                </p>
+              </div>
+            </div>
+
+            <form id="formCadastroImovel">
+              <input type="hidden" id="imovelId" value="" />
+
+              <div class="panel" style="margin-bottom: 20px">
+                <div class="panel-head"><h3>Informações gerais</h3></div>
+                <div class="field-row">
+                  <div class="field">
+                    <label>Título</label>
+                    <input
+                      id="imovelTitulo"
+                      name="titulo"
+                      type="text"
+                      placeholder="Ex.: Apartamento 2 quartos no Centro"
+                      required
+                    />
+                  </div>
+                  <div class="field">
+                    <label>Tipo</label>
+                    <select id="imovelTipo" name="tipo" required>
+                      <option value="">Selecione</option>
+                      <option value="apartamento">Apartamento</option>
+                      <option value="casa">Casa</option>
+                      <option value="kitnet">Kitnet</option>
+                      <option value="comercial">Comercial</option>
+                      <option value="terreno">Terreno</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="field field-full">
+                  <label>Descrição</label>
+                  <textarea
+                    id="imovelDescricao"
+                    name="descricao"
+                    placeholder="Descreva os diferenciais do imóvel..."
+                  ></textarea>
+                </div>
+                <div class="field-row">
+                  <div class="field">
+                    <label>Finalidade</label>
+                    <select id="imovelFinalidade" name="finalidade" required>
+                      <option value="aluguel">Aluguel</option>
+                      <option value="venda">Venda</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label>Valor (R$)</label>
+                    <input
+                      id="imovelValor"
+                      name="valor"
+                      type="number"
+                      min="0"
+                      step="0.01"
+                      required
+                    />
+                  </div>
+                </div>
+                <div class="field-row">
+                  <div class="field">
+                    <label>Condomínio (R$)</label>
+                    <input
+                      id="imovelCondominio"
+                      name="condominio"
+                      type="number"
+                      min="0"
+                      step="0.01"
+                    />
+                  </div>
+                  <div class="field">
+                    <label>IPTU (R$)</label>
+                    <input
+                      id="imovelIptu"
+                      name="iptu"
+                      type="number"
+                      min="0"
+                      step="0.01"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <div class="panel" style="margin-bottom: 20px">
+                <div class="panel-head"><h3>Características</h3></div>
+                <div class="field-row">
+                  <div class="field">
+                    <label>Área (m²)</label>
+                    <input
+                      id="imovelArea"
+                      name="area"
+                      type="number"
+                      min="0"
+                      step="0.01"
+                    />
+                  </div>
+                  <div class="field">
+                    <label>Quartos</label>
+                    <input
+                      id="imovelQuartos"
+                      name="quartos"
+                      type="number"
+                      min="0"
+                    />
+                  </div>
+                </div>
+                <div class="field-row">
+                  <div class="field">
+                    <label>Banheiros</label>
+                    <input
+                      id="imovelBanheiros"
+                      name="banheiros"
+                      type="number"
+                      min="0"
+                    />
+                  </div>
+                  <div class="field">
+                    <label>Suítes</label>
+                    <input
+                      id="imovelSuites"
+                      name="suites"
+                      type="number"
+                      min="0"
+                    />
+                  </div>
+                </div>
+                <div class="field-row">
+                  <div class="field">
+                    <label>Garagens</label>
+                    <input
+                      id="imovelGaragens"
+                      name="vagas"
+                      type="number"
+                      min="0"
+                    />
+                  </div>
+                </div>
+                <div class="field field-full">
+                  <label>Comodidades</label>
+                  <div class="tag-toggle-group" id="imovelCaracteristicas">
+                    <label class="tag-toggle"
+                      ><input type="checkbox" value="mobiliado" /><i
+                        class="fa-solid fa-couch"
+                      ></i
+                      >Mobiliado</label
+                    >
+                    <label class="tag-toggle"
+                      ><input type="checkbox" value="aceita_pet" /><i
+                        class="fa-solid fa-paw"
+                      ></i
+                      >Aceita pet</label
+                    >
+                    <label class="tag-toggle"
+                      ><input type="checkbox" value="piscina" /><i
+                        class="fa-solid fa-water-ladder"
+                      ></i
+                      >Piscina</label
+                    >
+                    <label class="tag-toggle"
+                      ><input type="checkbox" value="academia" /><i
+                        class="fa-solid fa-dumbbell"
+                      ></i
+                      >Academia</label
+                    >
+                    <label class="tag-toggle"
+                      ><input type="checkbox" value="portaria_24h" /><i
+                        class="fa-solid fa-shield-halved"
+                      ></i
+                      >Portaria 24h</label
+                    >
+                    <label class="tag-toggle"
+                      ><input type="checkbox" value="elevador" /><i
+                        class="fa-solid fa-arrow-up-long"
+                      ></i
+                      >Elevador</label
+                    >
+                    <label class="tag-toggle"
+                      ><input type="checkbox" value="varanda" /><i
+                        class="fa-solid fa-tree"
+                      ></i
+                      >Varanda</label
+                    >
+                    <label class="tag-toggle"
+                      ><input type="checkbox" value="area_servico" /><i
+                        class="fa-solid fa-shirt"
+                      ></i
+                      >Área de serviço</label
+                    >
+                  </div>
+                </div>
+              </div>
+
+              <div class="panel" style="margin-bottom: 20px">
+                <div class="panel-head"><h3>Endereço</h3></div>
+                <div class="field-row">
+                  <div class="field">
+                    <label>CEP</label>
+                    <input id="imovelCep" name="cep" type="text" />
+                  </div>
+                  <div class="field">
+                    <label>Endereço</label>
+                    <input id="imovelEndereco" name="endereco" type="text" />
+                  </div>
+                </div>
+                <div class="field-row">
+                  <div class="field">
+                    <label>Número</label>
+                    <input id="imovelNumero" name="numero" type="text" />
+                  </div>
+                  <div class="field">
+                    <label>Complemento</label>
+                    <input
+                      id="imovelComplemento"
+                      name="complemento"
+                      type="text"
+                    />
+                  </div>
+                </div>
+                <div class="field-row">
+                  <div class="field">
+                    <label>Bairro</label>
+                    <input id="imovelBairro" name="bairro" type="text" />
+                  </div>
+                  <div class="field">
+                    <label>Cidade</label>
+                    <input id="imovelCidade" name="cidade" type="text" />
+                  </div>
+                </div>
+                <div class="field-row">
+                  <div class="field">
+                    <label>Estado</label>
+                    <input
+                      id="imovelEstado"
+                      name="estado"
+                      type="text"
+                      maxlength="2"
+                      placeholder="UF"
+                    />
+                  </div>
+                </div>
+                <div class="field-row">
+                  <div class="field">
+                    <label>Latitude</label>
+                    <input
+                      id="imovelLatitude"
+                      name="latitude"
+                      type="text"
+                      placeholder="-19.7483"
+                    />
+                  </div>
+                  <div class="field">
+                    <label>Longitude</label>
+                    <input
+                      id="imovelLongitude"
+                      name="longitude"
+                      type="text"
+                      placeholder="-47.9319"
+                    />
+                  </div>
+                </div>
+                <p class="hint">
+                  Latitude e longitude ajudam a posicionar o imóvel no mapa de
+                  busca. Preencha se souber as coordenadas exatas.
+                </p>
+              </div>
+
+              <div class="panel" style="margin-bottom: 20px">
+                <div class="panel-head"><h3>Fotos do imóvel</h3></div>
+                <label class="dropzone" id="dropzoneCadastroImovel">
+                  <input
+                    type="file"
+                    id="imovelImagensInput"
+                    accept="image/*"
+                    multiple
+                  />
+                  <div class="dropzone-icon">
+                    <i class="fa-solid fa-cloud-arrow-up"></i>
+                  </div>
+                  <strong
+                    >Arraste as fotos aqui ou clique para selecionar</strong
+                  >
+                  <span>PNG ou JPG, várias imagens de uma vez</span>
+                </label>
+                <div class="gallery-grid" id="imovelImagensPreview"></div>
+              </div>
+
+              <div class="head-actions">
+                <button
+                  type="button"
+                  class="btn btn-outline"
+                  id="btnCancelarCadastroImovel"
+                >
+                  Cancelar
+                </button>
+                <button type="submit" class="btn btn-gold">
+                  <i class="fa-solid fa-check"></i>
+                  <span id="btnSalvarImovelTexto">Cadastrar imóvel</span>
+                </button>
+              </div>
+            </form>
+          </section>
+
+          <!-- ======================= MINHAS VISITAS ======================= -->
+          <section class="page" id="page-minhas-visitas">
+            <div class="page-head">
+              <div>
+                <span class="eyebrow">Locação</span>
+                <h1>Minhas visitas</h1>
+                <p class="sub">
+                  Acompanhe e responda às solicitações de visita aos seus
+                  imóveis.
+                </p>
+              </div>
+            </div>
+            <div class="stat-row">
+              <div class="stat-card">
+                <div
+                  class="kpi-icon"
+                  style="background: var(--info-bg); color: var(--info)"
+                >
+                  <i class="fa-solid fa-calendar-day"></i>
+                </div>
+                <div>
+                  <div class="num" id="visitasHoje">0</div>
+                  <div class="lbl">Hoje</div>
+                </div>
+              </div>
+              <div class="stat-card">
+                <div
+                  class="kpi-icon"
+                  style="background: var(--gold-100); color: var(--gold-700)"
+                >
+                  <i class="fa-solid fa-calendar-week"></i>
+                </div>
+                <div>
+                  <div class="num" id="visitasSemana">0</div>
+                  <div class="lbl">Esta semana</div>
+                </div>
+              </div>
+              <div class="stat-card">
+                <div
+                  class="kpi-icon"
+                  style="background: var(--success-bg); color: var(--success)"
+                >
+                  <i class="fa-solid fa-circle-check"></i>
+                </div>
+                <div>
+                  <div class="num" id="visitasConfirmadas">0</div>
+                  <div class="lbl">Confirmadas</div>
+                </div>
+              </div>
+              <div class="stat-card">
+                <div
+                  class="kpi-icon"
+                  style="background: var(--danger-bg); color: var(--danger)"
+                >
+                  <i class="fa-solid fa-circle-xmark"></i>
+                </div>
+                <div>
+                  <div class="num" id="visitasCanceladas">0</div>
+                  <div class="lbl">Canceladas</div>
+                </div>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <div class="table-toolbar">
+                <div class="filter-chips" id="visitasStatusFilter">
+                  <button class="chip active">Todas</button
+                  ><button class="chip">Pendentes</button
+                  ><button class="chip">Aprovadas</button
+                  ><button class="chip">Concluídas</button
+                  ><button class="chip">Canceladas</button>
+                </div>
+              </div>
+              <div class="table-scroll">
+                <table id="tableMinhasVisitas"></table>
+              </div>
+            </div>
+          </section>
+
+          <!-- ======================= CONTRATOS ======================= -->
+          <section class="page" id="page-contratos">
+            <div class="page-head">
+              <div>
+                <span class="eyebrow">Locação</span>
+                <h1>Contratos</h1>
+                <p class="sub">
+                  Contratos de locação e venda firmados nos seus imóveis.
+                </p>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <div class="table-toolbar">
+                <div class="filter-chips" id="contratosStatusFilter">
+                  <button class="chip active">Todos</button
+                  ><button class="chip">Ativos</button
+                  ><button class="chip">Encerrados</button>
+                </div>
+              </div>
+              <div class="table-scroll">
+                <table id="tableContratosProprietario"></table>
+              </div>
+            </div>
+          </section>
+
+          <!-- ======================= FINANCEIRO ======================= -->
+          <section class="page" id="page-financeiro">
+            <div class="page-head">
+              <div>
+                <span class="eyebrow">Recebimentos</span>
+                <h1>Financeiro</h1>
+                <p class="sub">
+                  Acompanhe valores previstos, pagamentos confirmados e
+                  pendências dos seus próprios imóveis.
+                </p>
+              </div>
+            </div>
+
+            <div class="kpi-grid finance-kpis" id="proprietarioFinanceKpis"></div>
+
+            <div class="split-2 finance-overview">
+              <div class="table-wrap">
+                <div class="table-toolbar">
+                  <h3>Recebimentos mensais</h3>
+                </div>
+                <div class="finance-bars" id="proprietarioFinanceMesChart"></div>
+              </div>
+              <div class="table-wrap">
+                <div class="table-toolbar">
+                  <h3>Receita por imóvel</h3>
+                </div>
+                <div class="finance-bars" id="proprietarioFinanceImovelChart"></div>
+              </div>
+            </div>
+
+            <div class="finance-highlight" style="margin-bottom: 22px">
+              <strong>Comissão do Primeiro Pagamento</strong>
+              <p class="finance-note">
+                No primeiro aluguel, 50% corresponde à comissão da plataforma e
+                50% ao valor previsto ao proprietário. Sem Split 1:1 por OAuth,
+                esta área mostra previsão de recebimento, não repasse automático.
+              </p>
+            </div>
+
+            <div class="table-wrap">
+              <div class="table-toolbar">
+                <h3>Recebimentos</h3>
+              </div>
+              <div class="table-scroll">
+                <table id="tableRecebimentosProprietario"></table>
+              </div>
+            </div>
+          </section>
+
+          <!-- ======================= GERENCIAR IMAGENS ======================= -->
+          <section class="page" id="page-gerenciar-imagens">
+            <div class="page-head">
+              <div>
+                <span class="eyebrow">Meus imóveis</span>
+                <h1>Gerenciar imagens</h1>
+                <p class="sub">
+                  Escolha um imóvel para enviar novas fotos, excluir imagens ou
+                  definir a foto de capa.
+                </p>
+              </div>
+            </div>
+
+            <div class="panel" style="margin-bottom: 20px">
+              <div class="property-picker">
+                <select id="gerenciarImagensSelect">
+                  <option value="">Selecione um imóvel</option>
+                </select>
+                <span class="hint" style="margin: 0"
+                  >A foto marcada com "Capa" é a exibida nas buscas.</span
+                >
+              </div>
+            </div>
+
+            <div class="panel">
+              <div class="panel-head">
+                <h3>Fotos do imóvel selecionado</h3>
+              </div>
+              <label class="dropzone" id="dropzoneGerenciarImagens">
+                <input
+                  type="file"
+                  id="gerenciarImagensInput"
+                  accept="image/*"
+                  multiple
+                  disabled
+                />
+                <div class="dropzone-icon">
+                  <i class="fa-solid fa-cloud-arrow-up"></i>
+                </div>
+                <strong>Arraste as fotos aqui ou clique para selecionar</strong>
+                <span>Selecione um imóvel acima para habilitar o envio</span>
+              </label>
+              <div class="gallery-grid" id="galleryImagens"></div>
+              <div class="gallery-empty" id="galleryImagensEmpty">
+                Selecione um imóvel para visualizar as fotos cadastradas.
+              </div>
+            </div>
+          </section>
+
+          <!-- ======================= MEU PERFIL ======================= -->
+          <section class="page" id="page-meu-perfil">
+            <div class="page-head">
+              <div>
+                <span class="eyebrow">Conta</span>
+                <h1>Meu perfil</h1>
+                <p class="sub">Mantenha seus dados de contato atualizados.</p>
+              </div>
+            </div>
+
+            <div class="panel" style="margin-bottom: 20px">
+              <div class="profile-header">
+                <div class="avatar-upload">
+                  <img id="perfilAvatarPreview" src="" alt="Foto de perfil" />
+                  <label class="avatar-edit-btn">
+                    <i class="fa-solid fa-camera"></i>
+                    <input
+                      type="file"
+                      id="perfilAvatarInput"
+                      accept="image/*"
+                    />
+                  </label>
+                </div>
+                <div class="profile-header-meta">
+                  <strong id="perfilNomeDisplay">Carregando…</strong>
+                  <span id="perfilEmailDisplay">—</span>
+                </div>
+              </div>
+
+              <form id="formPerfil">
+                <div class="field-row">
+                  <div class="field">
+                    <label>Nome</label>
+                    <input id="perfilNome" name="nome" type="text" required />
+                  </div>
+                  <div class="field">
+                    <label>E-mail</label>
+                    <input
+                      id="perfilEmail"
+                      name="email"
+                      type="email"
+                      required
+                    />
+                  </div>
+                </div>
+                <div class="field-row">
+                  <div class="field">
+                    <label>Telefone</label>
+                    <input id="perfilTelefone" name="telefone" type="text" />
+                  </div>
+                  <div class="field">
+                    <label>CPF</label>
+                    <input id="perfilCpf" name="cpf" type="text" disabled />
+                  </div>
+                </div>
+                <div class="head-actions">
+                  <button type="submit" class="btn btn-primary">
+                    <i class="fa-solid fa-check"></i> Salvar alterações
+                  </button>
+                </div>
+              </form>
+
+              <div class="divider"></div>
+
+              <h3
+                style="
+                  font-family: var(--font-body);
+                  font-size: 16px;
+                  margin-bottom: 18px;
+                "
+              >
+                Alterar senha
+              </h3>
+              <form id="formAlterarSenha">
+                <div class="field-row">
+                  <div class="field">
+                    <label>Senha atual</label>
+                    <input
+                      id="senhaAtual"
+                      name="senhaAtual"
+                      type="password"
+                      required
+                    />
+                  </div>
+                  <div class="field">
+                    <label>Nova senha</label>
+                    <input
+                      id="novaSenha"
+                      name="novaSenha"
+                      type="password"
+                      required
+                    />
+                  </div>
+                </div>
+                <div class="field-row">
+                  <div class="field">
+                    <label>Confirmar nova senha</label>
+                    <input
+                      id="confirmarNovaSenha"
+                      name="confirmarNovaSenha"
+                      type="password"
+                      required
+                    />
+                  </div>
+                </div>
+                <div class="head-actions">
+                  <button type="submit" class="btn btn-outline">
+                    <i class="fa-solid fa-lock"></i> Atualizar senha
+                  </button>
+                </div>
+              </form>
+            </div>
+          </section>
+
+          <!-- ======================= CONFIGURAÇÕES ======================= -->
+          <section class="page" id="page-configuracoes">
+            <div class="page-head">
+              <div>
+                <span class="eyebrow">Conta</span>
+                <h1>Configurações</h1>
+                <p class="sub">
+                  Gerencie notificações e preferências de segurança da sua
+                  conta.
+                </p>
+              </div>
+            </div>
+            <div class="settings-grid">
+              <div class="settings-nav">
+                <button class="active" data-settings="conf-notif">
+                  <i class="fa-solid fa-bell"></i> Notificações
+                </button>
+                <button data-settings="conf-seguranca">
+                  <i class="fa-solid fa-shield-halved"></i> Segurança
+                </button>
+                <button data-settings="conf-privacidade">
+                  <i class="fa-solid fa-user-shield"></i> Privacidade
+                </button>
+              </div>
+
+              <div>
+                <div class="settings-panel active" id="conf-notif">
+                  <h3
+                    style="
+                      font-family: var(--font-body);
+                      font-size: 16px;
+                      margin-bottom: 6px;
+                    "
+                  >
+                    Canais de notificação
+                  </h3>
+                  <div class="toggle-row">
+                    <div>
+                      <strong>Novas solicitações de visita</strong
+                      ><span
+                        >Avisar por e-mail quando um locatário solicitar uma
+                        visita.</span
+                      >
+                    </div>
+                    <div class="switch on" data-switch></div>
+                  </div>
+                  <div class="toggle-row">
+                    <div>
+                      <strong>Contratos e assinaturas</strong
+                      ><span
+                        >Avisar quando um contrato for gerado ou assinado.</span
+                      >
+                    </div>
+                    <div class="switch on" data-switch></div>
+                  </div>
+                  <div class="toggle-row">
+                    <div>
+                      <strong>Notificações por WhatsApp</strong
+                      ><span
+                        >Lembretes de visitas e contratos via WhatsApp.</span
+                      >
+                    </div>
+                    <div class="switch" data-switch></div>
+                  </div>
+                  <div class="toggle-row">
+                    <div>
+                      <strong>Resumo semanal por e-mail</strong
+                      ><span
+                        >Relatório dos seus imóveis toda segunda-feira.</span
+                      >
+                    </div>
+                    <div class="switch on" data-switch></div>
+                  </div>
+                  <div class="divider"></div>
+                  <button class="btn btn-primary" id="btnSalvarNotificacoes">
+                    <i class="fa-solid fa-check"></i> Salvar preferências
+                  </button>
+                </div>
+
+                <div class="settings-panel" id="conf-seguranca">
+                  <h3
+                    style="
+                      font-family: var(--font-body);
+                      font-size: 16px;
+                      margin-bottom: 6px;
+                    "
+                  >
+                    Segurança da conta
+                  </h3>
+                  <div class="toggle-row">
+                    <div>
+                      <strong>Verificação em duas etapas</strong
+                      ><span
+                        >Exigir um código extra ao entrar de um novo
+                        dispositivo.</span
+                      >
+                    </div>
+                    <div class="switch" data-switch></div>
+                  </div>
+                  <div class="toggle-row">
+                    <div>
+                      <strong>Avisar sobre novos logins</strong
+                      ><span
+                        >Receber um e-mail sempre que sua conta for acessada de
+                        um novo local.</span
+                      >
+                    </div>
+                    <div class="switch on" data-switch></div>
+                  </div>
+                  <div class="divider"></div>
+                  <p class="hint">
+                    Para alterar sua senha, acesse a página
+                    <a
+                      href="#"
+                      data-page-link="meu-perfil"
+                      style="color: var(--gold-700); font-weight: 600"
+                      >Meu perfil</a
+                    >.
+                  </p>
+                </div>
+
+                <div class="settings-panel" id="conf-privacidade">
+                  <h3
+                    style="
+                      font-family: var(--font-body);
+                      font-size: 16px;
+                      margin-bottom: 6px;
+                    "
+                  >
+                    Privacidade e dados
+                  </h3>
+                  <div class="privacy-panel">
+                    <div class="privacy-card">
+                      <div class="privacy-card__icon"><i class="fa-solid fa-file-arrow-down"></i></div>
+                      <div>
+                        <strong>Baixar meus dados</strong>
+                        <span>Gere um JSON com conta, imóveis, favoritos, avaliações, visitas, contratos, pagamentos e configurações.</span>
+                      </div>
+                      <button class="btn btn-primary" id="btnExportarDados">
+                        <i class="fa-solid fa-download"></i> Baixar JSON
+                      </button>
+                    </div>
+                    <div class="privacy-card">
+                      <div class="privacy-card__icon"><i class="fa-solid fa-envelope-open-text"></i></div>
+                      <div>
+                        <strong>Comunicações e novidades</strong>
+                        <span>Permitir o envio de novidades e comunicações do Porta Certa. Você pode desativar quando quiser.</span>
+                      </div>
+                      <div class="switch" id="privacyMarketingSwitch" data-switch></div>
+                    </div>
+                    <div class="privacy-card danger">
+                      <div class="privacy-card__icon"><i class="fa-solid fa-user-slash"></i></div>
+                      <div>
+                        <strong>Excluir conta</strong>
+                        <span>Dados pessoais serão removidos ou anonimizados. Contratos obrigatórios por lei poderão permanecer armazenados.</span>
+                      </div>
+                      <button class="btn btn-outline" id="btnExcluirConta">
+                        <i class="fa-solid fa-trash"></i> Excluir conta
+                      </button>
+                    </div>
+                    <div class="privacy-legal-links">
+                      <button class="btn btn-primary btn-sm" id="savePrivacyPrefs">
+                        <i class="fa-solid fa-check"></i> Salvar privacidade
+                      </button>
+                      <a class="btn btn-ghost btn-sm" href="../../pages/termos-de-uso/index.html" target="_blank" rel="noopener">
+                        <i class="fa-solid fa-file-signature"></i> Termos de Uso
+                      </a>
+                      <a class="btn btn-ghost btn-sm" href="../../pages/politica-de-privacidade/index.html" target="_blank" rel="noopener">
+                        <i class="fa-solid fa-shield-halved"></i> Política de Privacidade
+                      </a>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <!-- ===================== MODAL GENÉRICO ===================== -->
+    <div class="modal-overlay" id="modalOverlay">
+      <div class="modal" id="modalBox"></div>
+    </div>
+    <script src="../../js/config.js"></script>
+
+    <script src="../../js/dashboard-proprietario/proprietario.js"></script>
+    <script src="../../js/shared/cookies-consent.js"></script>
+    <script src="../../js/shared/bug-report.js"></script>
+  </body>
+</html>
+
+

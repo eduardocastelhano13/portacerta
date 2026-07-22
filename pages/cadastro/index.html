@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Criar conta · Porta Certa</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+    />
+
+    <link rel="stylesheet" href="../../css/cadastro.css/cadastro.css" />
+    <link rel="stylesheet" href="../../css/shared/cookies.css" />
+    <link rel="stylesheet" href="../../css/shared/bug-report.css" />
+  </head>
+  <body>
+    <div class="login-page">
+      <!-- ======================= PAINEL DE MARCA ======================= -->
+      <aside class="brand-panel">
+        <div class="brand-panel-glow"></div>
+        <div class="brand-panel-content">
+          <div class="brand">
+            <div class="brand-mark">
+              <svg
+                class="brand-logo-icon"
+                viewBox="0 0 48 48"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path
+                  d="M6 24L24 8L42 24"
+                  stroke="currentColor"
+                  stroke-width="2.4"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+                <path
+                  d="M11 20V39C11 40.1 11.9 41 13 41H35C36.1 41 37 40.1 37 39V20"
+                  stroke="currentColor"
+                  stroke-width="2.4"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+                <path
+                  d="M20 41V28C20 26.9 20.9 26 22 26H26C27.1 26 28 26.9 28 28V41"
+                  stroke="currentColor"
+                  stroke-width="2.4"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+                <circle cx="24" cy="33" r="1.6" fill="currentColor" />
+              </svg>
+            </div>
+            <div class="brand-text">
+              <strong>PORTA CERTA</strong>
+              <span>Seu novo endereço começa aqui</span>
+            </div>
+          </div>
+
+          <div class="brand-message">
+            <h2>Sua conta é a chave para a porta certa.</h2>
+            <p>
+              Crie sua conta para acompanhar imóveis, contratos, visitas e
+              pagamentos em um único lugar, com a segurança que a sua operação
+              precisa.
+            </p>
+          </div>
+
+          <div class="brand-footer">
+            <span>© <span id="anoAtual"></span> Porta Certa</span>
+          </div>
+        </div>
+      </aside>
+
+      <!-- ======================= FORMULÁRIO DE CADASTRO ======================= -->
+      <main class="login-panel">
+        <div class="login-card login-card-lg">
+          <div class="login-card-logo">
+            <div class="brand-mark brand-mark-sm">
+              <svg
+                class="brand-logo-icon"
+                viewBox="0 0 48 48"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path
+                  d="M6 24L24 8L42 24"
+                  stroke="currentColor"
+                  stroke-width="2.4"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+                <path
+                  d="M11 20V39C11 40.1 11.9 41 13 41H35C36.1 41 37 40.1 37 39V20"
+                  stroke="currentColor"
+                  stroke-width="2.4"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+                <path
+                  d="M20 41V28C20 26.9 20.9 26 22 26H26C27.1 26 28 26.9 28 28V41"
+                  stroke="currentColor"
+                  stroke-width="2.4"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+                <circle cx="24" cy="33" r="1.6" fill="currentColor" />
+              </svg>
+            </div>
+          </div>
+
+          <h1 class="login-title">Criar conta no Porta Certa</h1>
+          <p class="login-subtitle">
+            Preencha seus dados para acessar a plataforma.
+          </p>
+
+          <form id="formCadastro" novalidate>
+            <div class="campo">
+              <label for="nome">Nome completo</label>
+              <div class="campo-input">
+                <i class="fa-solid fa-user"></i>
+                <input
+                  type="text"
+                  id="nome"
+                  name="nome"
+                  placeholder="Seu nome completo"
+                  autocomplete="name"
+                />
+              </div>
+              <span class="campo-erro" id="erroNome"></span>
+            </div>
+
+            <div class="campo">
+              <label for="email">E-mail</label>
+              <div class="campo-input">
+                <i class="fa-solid fa-envelope"></i>
+                <input
+                  type="email"
+                  id="email"
+                  name="email"
+                  placeholder="seu@email.com"
+                  autocomplete="email"
+                />
+              </div>
+              <span class="campo-erro" id="erroEmail"></span>
+            </div>
+
+            <div class="campo-linha-dupla">
+              <div class="campo">
+                <label for="telefone">Telefone</label>
+                <div class="campo-input">
+                  <i class="fa-solid fa-phone"></i>
+                  <input
+                    type="tel"
+                    id="telefone"
+                    name="telefone"
+                    placeholder="(00) 00000-0000"
+                    autocomplete="tel"
+                  />
+                </div>
+                <span class="campo-erro" id="erroTelefone"></span>
+              </div>
+
+              <div class="campo">
+                <label for="cpf">CPF</label>
+                <div class="campo-input">
+                  <i class="fa-solid fa-id-card"></i>
+                  <input
+                    type="text"
+                    id="cpf"
+                    name="cpf"
+                    placeholder="000.000.000-00"
+                    autocomplete="off"
+                    inputmode="numeric"
+                  />
+                </div>
+                <span class="campo-erro" id="erroCpf"></span>
+              </div>
+            </div>
+
+            <div class="campo-linha-dupla">
+              <div class="campo">
+                <label for="senha">Senha</label>
+                <div class="campo-input">
+                  <i class="fa-solid fa-lock"></i>
+                  <input
+                    type="password"
+                    id="senha"
+                    name="senha"
+                    placeholder="••••••••"
+                    autocomplete="new-password"
+                  />
+                  <button
+                    type="button"
+                    class="btn-alternar-senha"
+                    id="btnAlternarSenha"
+                    aria-label="Mostrar senha"
+                  >
+                    <i class="fa-solid fa-eye"></i>
+                  </button>
+                </div>
+                <span class="campo-erro" id="erroSenha"></span>
+              </div>
+
+              <div class="campo">
+                <label for="confirmarSenha">Confirmar senha</label>
+                <div class="campo-input">
+                  <i class="fa-solid fa-lock"></i>
+                  <input
+                    type="password"
+                    id="confirmarSenha"
+                    name="confirmarSenha"
+                    placeholder="••••••••"
+                    autocomplete="new-password"
+                  />
+                  <button
+                    type="button"
+                    class="btn-alternar-senha"
+                    id="btnAlternarConfirmarSenha"
+                    aria-label="Mostrar senha"
+                  >
+                    <i class="fa-solid fa-eye"></i>
+                  </button>
+                </div>
+                <span class="campo-erro" id="erroConfirmarSenha"></span>
+              </div>
+            </div>
+
+            <div class="campo">
+              <label for="perfil">Perfil</label>
+              <div class="campo-input campo-select">
+                <i class="fa-solid fa-users"></i>
+                <select id="perfil" name="perfil">
+                  <option value="usuario">Usuário</option>
+                  <option value="proprietario">Proprietário</option>
+                  <option value="locatario">Locatário</option>
+                </select>
+              </div>
+              <span class="campo-erro" id="erroPerfil"></span>
+            </div>
+
+            <label class="consent-field" id="consentTermosField">
+              <input type="checkbox" id="aceitouTermos" name="aceitou_termos" />
+              <span>
+                Li e aceito os
+                <a href="../../pages/termos-de-uso/index.html" target="_blank" rel="noopener">Termos de Uso</a>
+                e a
+                <a href="../../pages/politica-de-privacidade/index.html" target="_blank" rel="noopener">Política de Privacidade</a>.
+              </span>
+            </label>
+            <span class="campo-erro consent-error" id="erroTermos"></span>
+
+            <label class="consent-field consent-field-soft">
+              <input type="checkbox" id="aceitouMarketing" name="aceitou_marketing" />
+              <span>Desejo receber novidades e comunicações do Porta Certa.</span>
+            </label>
+
+            <button type="submit" class="btn-entrar" id="btnCadastrar">
+              <span class="btn-entrar-texto">Cadastrar</span>
+              <span class="btn-entrar-loading" id="loadingCadastrar">
+                <i class="fa-solid fa-circle-notch fa-spin"></i>
+              </span>
+            </button>
+
+            <button type="button" class="btn-criar-conta" id="btnJaTenhoConta">
+              Já tenho uma conta
+            </button>
+
+            <div class="alerta-formulario" id="alertaFormulario"></div>
+          </form>
+        </div>
+
+        <p class="login-rodape">
+          © <span id="anoAtualRodape"></span> Porta Certa
+        </p>
+      </main>
+    </div>
+    <script src="../../js/config.js"></script>
+
+    <script src="../../js/cadastro/cadastro.js"></script>
+    <script src="../../js/shared/cookies-consent.js"></script>
+    <script src="../../js/shared/bug-report.js"></script>
+  </body>
+</html>

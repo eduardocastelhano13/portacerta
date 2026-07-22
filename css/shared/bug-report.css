@@ -1,0 +1,337 @@
+:root {
+  --bug-navy: #071a2e;
+  --bug-navy-deep: #050f1c;
+  --bug-gold: #d4af37;
+  --bug-gold-light: #e8c766;
+  --bug-white: #ffffff;
+  --bug-muted: #6b7280;
+  --bug-line: rgba(7, 26, 46, 0.12);
+  --bug-shadow: 0 24px 64px rgba(5, 15, 28, 0.28);
+}
+
+.bug-report-button {
+  position: fixed;
+  right: 22px;
+  bottom: 22px;
+  z-index: 2147483000;
+  min-height: 46px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 12px 18px;
+  border: 1px solid rgba(232, 199, 102, 0.68);
+  border-radius: 999px;
+  background: var(--bug-navy);
+  color: var(--bug-gold-light);
+  box-shadow: 0 16px 36px rgba(5, 15, 28, 0.25);
+  font-family: "Manrope", -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 0.86rem;
+  font-weight: 900;
+  cursor: pointer;
+  pointer-events: auto;
+  touch-action: manipulation;
+  transition:
+    transform 0.22s ease,
+    box-shadow 0.22s ease,
+    border-color 0.22s ease;
+}
+
+.bug-report-button:hover,
+.bug-report-button:focus-visible {
+  transform: translateY(-2px);
+  border-color: var(--bug-gold-light);
+  box-shadow: 0 20px 44px rgba(5, 15, 28, 0.32);
+}
+
+.bug-report-button i {
+  font-size: 0.95rem;
+}
+
+.bug-report-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483001;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(5, 15, 28, 0.62);
+  backdrop-filter: blur(5px);
+}
+
+.bug-report-overlay[hidden] {
+  display: none;
+}
+
+.bug-report-modal {
+  width: min(680px, 100%);
+  max-height: min(720px, calc(100vh - 40px));
+  overflow: auto;
+  border: 1px solid rgba(232, 199, 102, 0.28);
+  border-radius: 18px;
+  background: var(--bug-white);
+  color: var(--bug-navy);
+  box-shadow: var(--bug-shadow);
+  animation: bugModalIn 0.22s ease;
+}
+
+.bug-report-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 22px 22px 16px;
+  border-bottom: 1px solid var(--bug-line);
+}
+
+.bug-report-header h2 {
+  margin: 0;
+  color: var(--bug-navy);
+  font-family: "Fraunces", Georgia, serif;
+  font-size: 1.55rem;
+  line-height: 1.05;
+}
+
+.bug-report-header p {
+  margin: 7px 0 0;
+  color: var(--bug-muted);
+  font-size: 0.9rem;
+  line-height: 1.55;
+}
+
+.bug-report-close {
+  width: 38px;
+  height: 38px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(7, 26, 46, 0.08);
+  color: var(--bug-navy);
+  cursor: pointer;
+}
+
+.bug-report-form {
+  display: grid;
+  gap: 15px;
+  padding: 20px 22px 22px;
+}
+
+.bug-report-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.bug-report-field {
+  display: grid;
+  gap: 7px;
+}
+
+.bug-report-field label {
+  color: var(--bug-navy);
+  font-size: 0.84rem;
+  font-weight: 900;
+}
+
+.bug-report-field input,
+.bug-report-field select,
+.bug-report-field textarea {
+  width: 100%;
+  border: 1px solid rgba(7, 26, 46, 0.14);
+  border-radius: 13px;
+  background: #fff;
+  color: #14263a;
+  outline: 0;
+  padding: 12px 13px;
+  font: inherit;
+  min-width: 0;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.bug-report-field input[readonly] {
+  background: rgba(7, 26, 46, 0.04);
+  color: #536174;
+}
+
+.bug-report-field textarea {
+  min-height: 130px;
+  resize: vertical;
+}
+
+.bug-report-field input:focus,
+.bug-report-field select:focus,
+.bug-report-field textarea:focus {
+  border-color: var(--bug-gold);
+  box-shadow: 0 0 0 4px rgba(212, 175, 55, 0.16);
+}
+
+.bug-report-field.has-error input,
+.bug-report-field.has-error select,
+.bug-report-field.has-error textarea {
+  border-color: #c2410c;
+}
+
+.bug-report-error {
+  min-height: 17px;
+  color: #b33a12;
+  font-size: 0.76rem;
+  font-weight: 800;
+}
+
+.bug-report-status {
+  display: grid;
+  gap: 4px;
+  padding: 13px 14px;
+  border-radius: 14px;
+  font-size: 0.86rem;
+  line-height: 1.45;
+}
+
+.bug-report-status[hidden] {
+  display: none;
+}
+
+.bug-report-status strong {
+  color: inherit;
+  font-size: 0.92rem;
+}
+
+.bug-report-status span {
+  color: inherit;
+}
+
+.bug-report-status.is-success {
+  border: 1px solid rgba(22, 101, 52, 0.18);
+  background: #ecfdf5;
+  color: #14532d;
+}
+
+.bug-report-status.is-error {
+  border: 1px solid rgba(185, 28, 28, 0.16);
+  background: #fef2f2;
+  color: #991b1b;
+}
+
+.bug-report-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+  padding-top: 4px;
+}
+
+.bug-report-actions button {
+  min-height: 43px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 17px;
+  border-radius: 999px;
+  font: inherit;
+  font-size: 0.86rem;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.bug-report-cancel {
+  border: 1px solid rgba(7, 26, 46, 0.18);
+  background: #fff;
+  color: var(--bug-navy);
+}
+
+.bug-report-submit {
+  border: 0;
+  background: linear-gradient(135deg, var(--bug-gold-light), var(--bug-gold));
+  color: var(--bug-navy-deep);
+}
+
+.bug-report-submit:disabled,
+.bug-report-submit.is-loading {
+  cursor: wait;
+  opacity: 0.78;
+}
+
+.bug-report-toast {
+  position: fixed;
+  right: 22px;
+  bottom: 82px;
+  z-index: 2147483002;
+  width: min(380px, calc(100% - 44px));
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 10px;
+  padding: 14px 15px;
+  border-radius: 15px;
+  background: var(--bug-navy-deep);
+  color: var(--bug-white);
+  box-shadow: var(--bug-shadow);
+  animation: bugToastIn 0.22s ease;
+}
+
+.bug-report-toast i {
+  margin-top: 3px;
+  color: var(--bug-gold-light);
+}
+
+.bug-report-toast strong {
+  display: block;
+  font-size: 0.9rem;
+}
+
+.bug-report-toast span {
+  display: block;
+  margin-top: 2px;
+  color: rgba(255, 255, 255, 0.72);
+  font-size: 0.8rem;
+  line-height: 1.45;
+}
+
+@keyframes bugModalIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+@keyframes bugToastIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@media (max-width: 640px) {
+  .bug-report-button {
+    right: 14px;
+    bottom: 14px;
+    width: 46px;
+    padding: 0;
+  }
+
+  .bug-report-button span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+  }
+
+  .bug-report-header,
+  .bug-report-form {
+    padding-left: 18px;
+    padding-right: 18px;
+  }
+
+  .bug-report-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .bug-report-actions {
+    display: grid;
+  }
+}

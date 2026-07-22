@@ -1,0 +1,68 @@
+.token-state {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 18px;
+  color: var(--ink-600);
+  font-size: 13px;
+}
+
+.token-state.is-error {
+  align-items: flex-start;
+  padding: 12px 14px;
+  border-radius: 10px;
+  color: var(--danger);
+  background: var(--danger-bg);
+  line-height: 1.45;
+}
+
+.toggle-password {
+  flex-shrink: 0;
+  padding: 6px;
+  border-radius: 8px;
+  color: var(--ink-400);
+  background: transparent;
+  font-size: 14px;
+}
+
+.toggle-password:hover {
+  color: var(--ink-700);
+}
+
+.toggle-password:focus-visible {
+  outline: 2px solid var(--gold-500);
+  outline-offset: 2px;
+}
+
+.password-rules {
+  display: grid;
+  gap: 7px;
+  margin: -4px 0 18px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fcfcfd;
+  list-style: none;
+}
+
+.password-rules li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ink-600);
+  font-size: 12.5px;
+}
+
+.password-rules i {
+  color: var(--ink-400);
+  font-size: 7px;
+}
+
+.password-rules li.is-valid {
+  color: var(--success);
+}
+
+.password-rules li.is-valid i {
+  color: var(--success);
+}

@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script>
+      document.documentElement.classList.add("auth-loading");
+      window.setTimeout(() => {
+        document.documentElement.classList.remove("auth-loading");
+      }, 1200);
+    </script>
+    <title>Detalhes do imovel - Porta Certa</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500&family=Manrope:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+    />
+    <link rel="stylesheet" href="../../css/pages/styles.css" />
+    <link rel="stylesheet" href="../../css/pages/navbar-auth.css" />
+    <link rel="stylesheet" href="../../css/shared/cookies.css" />
+    <link rel="stylesheet" href="../../css/shared/bug-report.css" />
+  </head>
+  <body class="property-detail-page">
+    <header class="detail-navbar">
+      <a href="../../pages/home/index.html" class="navbar__logo">
+        <svg
+          class="navbar__logo-icon"
+          viewBox="0 0 48 48"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          <path
+            d="M6 24L24 8L42 24"
+            stroke="currentColor"
+            stroke-width="2.4"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+          <path
+            d="M11 20V39C11 40.1 11.9 41 13 41H35C36.1 41 37 40.1 37 39V20"
+            stroke="currentColor"
+            stroke-width="2.4"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+          <path
+            d="M20 41V28C20 26.9 20.9 26 22 26H26C27.1 26 28 26.9 28 28V41"
+            stroke="currentColor"
+            stroke-width="2.4"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+          <circle cx="24" cy="33" r="1.6" fill="currentColor" />
+        </svg>
+        <span class="navbar__logo-text">
+          <span class="navbar__logo-word">PORTA CERTA</span>
+          <span class="navbar__logo-tag">Detalhes do imovel</span>
+        </span>
+      </a>
+
+      <div class="detail-navbar__actions">
+        <a href="../../pages/home/index.html" class="btn btn--outline">
+          <i class="fa-solid fa-arrow-left"></i> Voltar
+        </a>
+        <div class="navbar-auth" data-navbar-auth>
+          <div class="navbar-auth__guest" data-auth-guest>
+            <a href="../../pages/login/index.html" class="btn btn--outline">
+              <i class="fa-regular fa-user"></i> Entrar
+            </a>
+            <a href="../../pages/cadastro/index.html" class="btn btn--gold"
+              >Cadastrar</a
+            >
+          </div>
+          <div class="navbar-auth__user" data-auth-user hidden>
+            <button
+              class="account-avatar"
+              type="button"
+              data-account-avatar
+              aria-label="Abrir menu da conta"
+              aria-expanded="false"
+            ></button>
+            <a href="../../pages/dashboard-usuario/index.html" class="btn btn--gold" data-dashboard-link
+              >Painel</a
+            >
+            <div class="account-menu" data-account-menu hidden>
+              <div class="account-menu__identity">
+                <strong class="account-menu__name" data-account-name>Usuário</strong>
+                <span class="account-menu__email" data-account-email></span>
+                <span class="account-menu__profile" data-account-profile></span>
+              </div>
+              <div class="account-menu__actions">
+                <a href="../../pages/dashboard-usuario/index.html" class="btn btn--gold" data-dashboard-link
+                  >Painel</a
+                >
+                <button class="account-logout" type="button" data-logout>
+                  <i class="fa-solid fa-right-from-bracket"></i> Sair
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="detail-shell">
+      <section class="detail-loading" id="detailLoading">
+        <i class="fa-solid fa-spinner fa-spin"></i>
+        <span>Carregando imovel...</span>
+      </section>
+
+      <section class="detail-error" id="detailError" hidden>
+        <i class="fa-solid fa-triangle-exclamation"></i>
+        <h1>Nao foi possivel carregar este imovel</h1>
+        <p id="detailErrorMessage">Tente novamente em alguns instantes.</p>
+        <a href="../../pages/home/index.html" class="btn btn--gold">Buscar outro imovel</a>
+      </section>
+
+      <section class="detail-content" id="detailContent" hidden>
+        <div class="detail-gallery">
+          <div class="detail-main-image" id="detailMainImage">
+            <i class="fa-solid fa-image"></i>
+          </div>
+          <div class="detail-thumbs" id="detailThumbs"></div>
+        </div>
+
+        <article class="detail-info">
+          <span class="detail-eyebrow" id="detailTipo">Imovel</span>
+          <h1 id="detailTitulo">Imovel</h1>
+          <strong class="detail-price" id="detailValor">R$ 0</strong>
+          <p class="detail-location" id="detailLocalizacao">Localizacao nao informada</p>
+
+          <div class="detail-actions">
+            <button type="button" class="btn btn--gold" id="btnAgendarVisita">
+              <i class="fa-regular fa-calendar-check"></i> Agendar visita
+            </button>
+            <button type="button" class="btn btn--rent-now" id="btnAlugarAgora">
+              <i class="fa-solid fa-key"></i> Alugar agora
+            </button>
+            <a href="../../pages/home/index.html#resultsSection" class="btn btn--outline-navy">
+              Ver mais imoveis
+            </a>
+          </div>
+
+          <div class="detail-whatsapp">
+            <a
+              href="#"
+              class="btn btn--whatsapp"
+              id="btnWhatsapp"
+              target="_blank"
+              rel="noopener noreferrer"
+              hidden
+            >
+              <i class="fa-brands fa-whatsapp"></i> Conversar no WhatsApp
+            </a>
+            <button
+              type="button"
+              class="btn btn--whatsapp-unavailable"
+              id="btnWhatsappUnavailable"
+              disabled
+              hidden
+            >
+              <i class="fa-brands fa-whatsapp"></i> WhatsApp indisponivel
+            </button>
+          </div>
+
+          <section class="owner-card" id="ownerCard" hidden>
+            <div class="owner-card__avatar" id="ownerAvatar">PC</div>
+            <div class="owner-card__body">
+              <span class="owner-card__eyebrow">Anunciado por</span>
+              <div class="owner-card__title-row">
+                <strong id="ownerName">Proprietário</strong>
+                <span>Proprietário</span>
+              </div>
+              <div class="owner-card__rating">
+                <span class="owner-stars" id="ownerStars" aria-hidden="true"></span>
+                <span id="ownerRatingText">Sem avaliações ainda</span>
+              </div>
+              <p id="ownerReviewCount">Sem avaliações ainda</p>
+            </div>
+            <button type="button" class="btn btn--outline-navy owner-card__button" id="btnAvaliarProprietario">
+              <i class="fa-solid fa-star"></i> Avaliar proprietário
+            </button>
+          </section>
+
+          <div class="detail-section">
+            <h2>Descricao</h2>
+            <p id="detailDescricao">Nenhuma descricao informada.</p>
+          </div>
+
+          <div class="detail-section">
+            <h2>Caracteristicas</h2>
+            <div class="detail-features" id="detailCaracteristicas"></div>
+          </div>
+        </article>
+      </section>
+    </main>
+
+    <div class="review-modal rent-modal" id="rentModal" hidden>
+      <div class="review-modal__backdrop" data-close-rent></div>
+      <section class="review-modal__dialog rent-modal__dialog" role="dialog" aria-modal="true" aria-labelledby="rentModalTitle">
+        <header class="review-modal__header">
+          <div>
+            <span>Contratacao</span>
+            <h2 id="rentModalTitle">Alugar agora</h2>
+          </div>
+          <button type="button" data-close-rent aria-label="Fechar modal">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </header>
+
+        <div class="rent-summary" id="rentSummary"></div>
+
+        <label class="rent-terms">
+          <input id="rentTerms" type="checkbox" />
+          <span>
+            Li e concordo com os <a href="../../pages/termos-de-uso/index.html" target="_blank" rel="noopener noreferrer">Termos de Uso</a> e com a Comissao do Primeiro Pagamento.
+          </span>
+        </label>
+
+        <div class="review-modal__meta">
+          <span id="rentFeedback" aria-live="polite"></span>
+        </div>
+
+        <footer class="review-modal__actions">
+          <button type="button" class="btn btn--outline-navy" data-close-rent>Cancelar</button>
+          <button type="button" class="btn btn--gold" id="btnConfirmRent">
+            <i class="fa-solid fa-credit-card"></i> Continuar para o Mercado Pago
+          </button>
+        </footer>
+      </section>
+    </div>
+
+    <div class="review-modal visit-modal" id="visitModal" hidden>
+      <div class="review-modal__backdrop" data-close-visit></div>
+      <section class="review-modal__dialog" role="dialog" aria-modal="true" aria-labelledby="visitModalTitle">
+        <header class="review-modal__header">
+          <div>
+            <span>Agendamento</span>
+            <h2 id="visitModalTitle">Agendar visita</h2>
+          </div>
+          <button type="button" data-close-visit aria-label="Fechar modal">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </header>
+
+        <form id="visitForm">
+          <p class="review-modal__owner" id="visitPropertyName"></p>
+
+          <div class="visit-grid">
+            <label class="review-field">
+              <span>Data da visita</span>
+              <input id="visitDate" name="data_visita" type="date" required />
+            </label>
+            <label class="review-field">
+              <span>Telefone</span>
+              <input id="visitPhone" name="telefone" type="tel" maxlength="30" placeholder="(00) 00000-0000" required />
+            </label>
+            <label class="review-field">
+              <span>Quantidade de visitantes</span>
+              <input id="visitPeople" name="quantidade_pessoas" type="number" min="1" max="99" value="1" required />
+            </label>
+          </div>
+
+          <div class="visit-hours-section">
+            <span class="visit-label">Horário</span>
+            <div class="visit-hours-state" id="visitHoursState" aria-live="polite"></div>
+            <div class="visit-hours" id="visitHours"></div>
+          </div>
+
+          <label class="review-field">
+            <span>Observações</span>
+            <textarea id="visitNotes" name="observacoes" maxlength="1000" rows="4" placeholder="Informações opcionais para o proprietário."></textarea>
+          </label>
+
+          <div class="review-modal__meta">
+            <span id="visitFeedback" aria-live="polite"></span>
+          </div>
+
+          <footer class="review-modal__actions">
+            <button type="button" class="btn btn--outline-navy" data-close-visit>Cancelar</button>
+            <button type="submit" class="btn btn--gold" id="btnSubmitVisit">
+              <i class="fa-regular fa-calendar-check"></i> Confirmar agendamento
+            </button>
+          </footer>
+        </form>
+      </section>
+    </div>
+
+    <div class="review-modal" id="reviewModal" hidden>
+      <div class="review-modal__backdrop" data-close-review></div>
+      <section class="review-modal__dialog" role="dialog" aria-modal="true" aria-labelledby="reviewModalTitle">
+        <header class="review-modal__header">
+          <div>
+            <span>Avaliação</span>
+            <h2 id="reviewModalTitle">Avaliar proprietário</h2>
+          </div>
+          <button type="button" aria-label="Fechar avaliação" data-close-review>
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </header>
+
+        <form id="reviewForm">
+          <p class="review-modal__owner" id="reviewOwnerName"></p>
+          <fieldset class="review-stars-field">
+            <legend>Nota</legend>
+            <div class="review-stars-input" id="reviewStarsInput">
+              <button type="button" data-review-star="1" aria-label="1 estrela"><i class="fa-solid fa-star"></i></button>
+              <button type="button" data-review-star="2" aria-label="2 estrelas"><i class="fa-solid fa-star"></i></button>
+              <button type="button" data-review-star="3" aria-label="3 estrelas"><i class="fa-solid fa-star"></i></button>
+              <button type="button" data-review-star="4" aria-label="4 estrelas"><i class="fa-solid fa-star"></i></button>
+              <button type="button" data-review-star="5" aria-label="5 estrelas"><i class="fa-solid fa-star"></i></button>
+            </div>
+          </fieldset>
+          <label class="review-field">
+            <span>Comentário</span>
+            <textarea id="reviewComment" maxlength="1000" rows="5" placeholder="Conte como foi sua experiência com este proprietário."></textarea>
+          </label>
+          <div class="review-modal__meta">
+            <span id="reviewFeedback" aria-live="polite"></span>
+            <span><strong id="reviewCounter">0</strong>/1000</span>
+          </div>
+          <footer class="review-modal__actions">
+            <button type="button" class="btn btn--outline-navy" data-close-review>Cancelar</button>
+            <button type="submit" class="btn btn--gold" id="btnSubmitReview">
+              <i class="fa-solid fa-paper-plane"></i> Enviar avaliação
+            </button>
+          </footer>
+        </form>
+      </section>
+    </div>
+    <script src="../../js/config.js"></script>
+
+    <script src="../../js/shared/navbar-auth.js"></script>
+    <script src="../../js/imovel/imovel.js"></script>
+    <script src="../../js/shared/cookies-consent.js"></script>
+    <script src="../../js/shared/bug-report.js"></script>
+  </body>
+</html>

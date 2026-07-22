@@ -1,0 +1,133 @@
+.pc-cookie-banner {
+  position: fixed;
+  left: 18px;
+  right: 18px;
+  bottom: 18px;
+  z-index: 9999;
+  display: none;
+  max-width: 920px;
+  margin: 0 auto;
+  border: 1px solid rgba(10, 22, 40, 0.12);
+  border-radius: 18px;
+  background: #ffffff;
+  box-shadow: 0 24px 60px -30px rgba(10, 22, 40, 0.42);
+  color: #111726;
+  font-family: Inter, Arial, sans-serif;
+  overflow: hidden;
+}
+
+.pc-cookie-banner.show {
+  display: block;
+  animation: pcCookieEnter 0.24s ease both;
+}
+
+.pc-cookie-inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 18px;
+  padding: 18px;
+  align-items: center;
+}
+
+.pc-cookie-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 6px;
+  color: #0a1628;
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.pc-cookie-title i {
+  color: #c9a227;
+}
+
+.pc-cookie-text {
+  margin: 0;
+  color: #5b6072;
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.pc-cookie-text a {
+  color: #0e1f3d;
+  font-weight: 800;
+}
+
+.pc-cookie-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.pc-cookie-btn {
+  min-height: 40px;
+  border-radius: 12px;
+  border: 1px solid #e8eaf0;
+  padding: 0 14px;
+  background: #fff;
+  color: #0e1f3d;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.pc-cookie-btn.primary {
+  border-color: transparent;
+  background: linear-gradient(135deg, #f4cf57, #c9a227);
+  color: #0a1628;
+}
+
+.pc-cookie-options {
+  display: none;
+  border-top: 1px solid #e8eaf0;
+  padding: 14px 18px 18px;
+  background: #fcfcfd;
+}
+
+.pc-cookie-banner.customizing .pc-cookie-options {
+  display: grid;
+  gap: 10px;
+}
+
+.pc-cookie-option {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr);
+  gap: 10px;
+  color: #333a4d;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.pc-cookie-option input {
+  width: 17px;
+  height: 17px;
+  accent-color: #c9a227;
+}
+
+@keyframes pcCookieEnter {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 720px) {
+  .pc-cookie-inner {
+    grid-template-columns: 1fr;
+  }
+
+  .pc-cookie-actions {
+    justify-content: stretch;
+  }
+
+  .pc-cookie-btn {
+    flex: 1;
+  }
+}

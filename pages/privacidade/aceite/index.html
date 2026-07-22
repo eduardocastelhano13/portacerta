@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Aceite de Privacidade | Porta Certa</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+    />
+    <link rel="stylesheet" href="../../../css/pages/legal.css" />
+    <link rel="stylesheet" href="../../../css/shared/cookies.css" />
+  </head>
+  <body>
+    <div class="legal-shell">
+      <header class="legal-hero">
+        <nav class="legal-nav">
+          <a class="legal-brand" href="../../../pages/home/index.html">
+            <span class="legal-brand__mark"><i class="fa-solid fa-key"></i></span>
+            <span><strong>PORTA CERTA</strong><span>Atualização de aceite</span></span>
+          </a>
+        </nav>
+        <div class="legal-hero__inner">
+          <span class="legal-eyebrow"><i class="fa-solid fa-shield-halved"></i> Privacidade</span>
+          <h1>Antes de continuar</h1>
+          <p>Para proteger sua conta e manter a conformidade da plataforma, confirme a versão atual dos Termos de Uso e da Política de Privacidade.</p>
+        </div>
+      </header>
+
+      <main class="accept-card">
+        <p class="legal-note" id="termsVersionInfo">
+          Verificando a versão dos documentos...
+        </p>
+
+        <label class="consent-box">
+          <input id="aceitouTermos" type="checkbox" />
+          <span>
+            Li e aceito os
+            <a href="../../../pages/termos-de-uso/index.html" target="_blank" rel="noopener">Termos de Uso</a>
+            e a
+            <a href="../../../pages/politica-de-privacidade/index.html" target="_blank" rel="noopener">Política de Privacidade</a>.
+          </span>
+        </label>
+
+        <label class="consent-box">
+          <input id="aceitouMarketing" type="checkbox" />
+          <span>Desejo receber novidades e comunicações do Porta Certa.</span>
+        </label>
+
+        <div class="legal-alert" id="acceptAlert"></div>
+
+        <div class="accept-actions">
+          <button class="legal-link" type="button" id="logoutBtn" style="color: var(--navy-900); border-color: var(--line);">
+            <i class="fa-solid fa-arrow-right-from-bracket"></i> Sair
+          </button>
+          <button class="legal-button legal-button--gold" type="button" id="acceptBtn">
+            <i class="fa-solid fa-check"></i> Aceitar e continuar
+          </button>
+        </div>
+      </main>
+    </div>
+    <script src="../../../js/config.js"></script>
+
+    <script src="../../../js/privacidade/aceite.js"></script>
+    <script src="../../../js/shared/cookies-consent.js"></script>
+  </body>
+</html>

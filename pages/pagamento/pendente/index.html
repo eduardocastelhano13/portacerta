@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Porta Certa - Pagamento pendente</title>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+    />
+    <link rel="stylesheet" href="../../../css/pagamento/retorno.css" />
+    <link rel="stylesheet" href="../../../css/shared/cookies.css" />
+  </head>
+  <body data-payment-return="pending">
+    <main class="payment-return">
+      <section class="payment-card">
+        <div class="payment-icon payment-icon--pending" data-payment-icon>
+          <i class="fa-solid fa-spinner fa-spin"></i>
+        </div>
+        <span class="eyebrow">Mercado Pago</span>
+        <h1 data-payment-title>Estamos confirmando seu pagamento...</h1>
+        <p data-payment-message>
+          Alguns meios de pagamento podem levar mais tempo para serem confirmados.
+        </p>
+        <dl class="payment-details" data-payment-details hidden></dl>
+        <div class="payment-actions" data-payment-actions></div>
+      </section>
+    </main>
+    <script src="../../../js/config.js"></script>
+    <script src="../../../js/pagamento/retorno.js"></script>
+    <script src="../../../js/shared/cookies-consent.js"></script>
+  </body>
+</html>

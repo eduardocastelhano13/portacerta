@@ -1,0 +1,990 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Porta Certa — Painel Administrativo</title>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+    />
+    <link rel="stylesheet" href="../../css/pages/adm.css" />
+    <link rel="stylesheet" href="../../css/shared/cookies.css" />
+    <link rel="stylesheet" href="../../css/shared/bug-report.css" />
+  </head>
+  <body>
+    <div class="loading-overlay" id="loadingOverlay">
+      <div class="spinner"></div>
+    </div>
+    <div class="toast-stack" id="toastStack"></div>
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+    <div class="app">
+      <!-- ===================== SIDEBAR ===================== -->
+      <aside class="sidebar" id="sidebar">
+        <button
+          class="sidebar-collapse-btn"
+          id="collapseBtn"
+          title="Recolher menu"
+        >
+          <i class="fa-solid fa-chevron-left"></i>
+        </button>
+        <div class="brand">
+          <div class="brand-mark"><i class="fa-solid fa-key"></i></div>
+          <div class="brand-text">
+            <strong>Porta Certa</strong><span>Painel Admin</span>
+          </div>
+        </div>
+
+        <nav class="nav-scroll">
+          <span class="nav-label">Geral</span>
+          <ul>
+            <li class="nav-item active" data-page="dashboard">
+              <a class="nav-link" href="#"
+                ><i class="fa-solid fa-chart-pie"></i><span>Dashboard</span></a
+              >
+            </li>
+          </ul>
+
+          <span class="nav-label">Pessoas</span>
+          <ul>
+            <li class="nav-item" data-parent="usuarios">
+              <a class="nav-link" href="#" data-toggle="usuarios"
+                ><i class="fa-solid fa-users"></i><span>Usuários</span
+                ><i class="fa-solid fa-chevron-right nav-caret"></i
+              ></a>
+              <ul class="submenu">
+                <li class="nav-item" data-page="usuarios">
+                  <a class="nav-link" href="#"
+                    ><i class="fa-solid fa-circle"></i
+                    ><span>Todos os usuários</span></a
+                  >
+                </li>
+                <li class="nav-item" data-page="proprietarios">
+                  <a class="nav-link" href="#"
+                    ><i class="fa-solid fa-circle"></i
+                    ><span>Proprietários</span></a
+                  >
+                </li>
+                <li class="nav-item" data-page="locatarios">
+                  <a class="nav-link" href="#"
+                    ><i class="fa-solid fa-circle"></i
+                    ><span>Locatários</span></a
+                  >
+                </li>
+              </ul>
+            </li>
+          </ul>
+
+          <span class="nav-label">Imóveis</span>
+          <ul>
+            <li class="nav-item" data-page="imoveis">
+              <a class="nav-link" href="#"
+                ><i class="fa-solid fa-building"></i><span>Imóveis</span></a
+              >
+            </li>
+            <li class="nav-item" data-page="contratos">
+              <a class="nav-link" href="#"
+                ><i class="fa-solid fa-file-signature"></i
+                ><span>Contratos</span></a
+              >
+            </li>
+            <li class="nav-item" data-page="visitas">
+              <a class="nav-link" href="#"
+                ><i class="fa-solid fa-calendar-check"></i
+                ><span>Visitas</span></a
+              >
+            </li>
+          </ul>
+
+          <span class="nav-label">Financeiro</span>
+          <ul>
+            <li class="nav-item" data-page="pagamentos">
+              <a class="nav-link" href="#"
+                ><i class="fa-solid fa-credit-card"></i
+                ><span>Pagamentos</span></a
+              >
+            </li>
+          </ul>
+
+          <span class="nav-label">Sistema</span>
+          <ul>
+            <li class="nav-item" data-page="configuracoes">
+              <a class="nav-link" href="#"
+                ><i class="fa-solid fa-gear"></i><span>Configurações</span></a
+              >
+            </li>
+          </ul>
+        </nav>
+
+        <div class="sidebar-foot">
+          <a class="nav-link" href="#" id="logoutBtn"
+            ><i class="fa-solid fa-arrow-right-from-bracket"></i
+            ><span>Sair</span></a
+          >
+        </div>
+      </aside>
+
+      <!-- ===================== MAIN ===================== -->
+      <div class="main">
+        <!-- NAVBAR -->
+        <header class="navbar">
+          <button class="hamburger" id="hamburgerBtn">
+            <i class="fa-solid fa-bars"></i>
+          </button>
+          <div class="navbar-spacer"></div>
+          <div class="navbar-actions">
+            <div class="dropdown" id="profileDropdown">
+              <button class="profile-trigger" data-dd="profileDropdown">
+                <img class="avatar" src="" alt="Usuário autenticado" />
+                <div class="profile-meta">
+                  <strong>Usuário autenticado</strong><span>Perfil não informado</span>
+                </div>
+                <i class="fa-solid fa-chevron-down"></i>
+              </button>
+              <div class="dropdown-panel profile-panel">
+                <div class="dropdown-head"><h4>Minha conta</h4></div>
+                <a class="dropdown-item" href="#" id="adminProfileBtn"><i class="fa-solid fa-user"></i> Meu perfil</a>
+                <a class="dropdown-item" href="#" data-page-link="configuracoes" data-settings-target="conf-mp"><i class="fa-solid fa-gear"></i> Configurações</a>
+                <a class="dropdown-item" href="#" data-page-link="configuracoes" data-settings-target="conf-users"><i class="fa-solid fa-shield-halved"></i> Segurança</a>
+                <a class="dropdown-item" href="#" id="logoutBtn2"><i class="fa-solid fa-arrow-right-from-bracket"></i> Sair</a>
+              </div>
+            </div>
+          </div>
+        </header>
+
+        <!-- CONTENT -->
+        <main class="content" id="contentRoot">
+          <!-- PAGES injetadas aqui via includes abaixo -->
+          <!-- ======================= DASHBOARD ======================= -->
+          <section class="page active" id="page-dashboard">
+            <div class="page-head">
+              <div>
+                <span class="eyebrow">Visão geral</span>
+                <h1>Página inicial</h1>
+                <p class="sub">
+                  Acompanhe em tempo real os principais indicadores da
+                  plataforma Porta Certa.
+                </p>
+              </div>
+            </div>
+
+            <div class="kpi-grid" id="kpiGrid">
+              <div class="kpi-card">
+                <div class="kpi-top">
+                  <div
+                    class="kpi-icon"
+                    style="background: var(--info-bg); color: var(--info)"
+                  >
+                    <i class="fa-solid fa-users"></i>
+                  </div>
+                </div>
+                <div class="kpi-value">0</div>
+                <div class="kpi-label">Usuários cadastrados</div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-top">
+                  <div
+                    class="kpi-icon"
+                    style="background: var(--gold-100); color: var(--gold-700)"
+                  >
+                    <i class="fa-solid fa-building"></i>
+                  </div>
+                </div>
+                <div class="kpi-value">0</div>
+                <div class="kpi-label">Imóveis cadastrados</div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-top">
+                  <div
+                    class="kpi-icon"
+                    style="background: var(--success-bg); color: var(--success)"
+                  >
+                    <i class="fa-solid fa-key"></i>
+                  </div>
+                </div>
+                <div class="kpi-value">0</div>
+                <div class="kpi-label">Imóveis alugados</div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-top">
+                  <div
+                    class="kpi-icon"
+                    style="background: #e7ecfb; color: var(--navy-800)"
+                  >
+                    <i class="fa-solid fa-house-circle-check"></i>
+                  </div>
+                </div>
+                <div class="kpi-value">0</div>
+                <div class="kpi-label">Imóveis vendidos</div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-top">
+                  <div
+                    class="kpi-icon"
+                    style="background: var(--success-bg); color: var(--success)"
+                  >
+                    <i class="fa-solid fa-calendar-check"></i>
+                  </div>
+                </div>
+                <div class="kpi-value">0</div>
+                <div class="kpi-label">Visitas agendadas</div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-top">
+                  <div
+                    class="kpi-icon"
+                    style="background: var(--danger-bg); color: var(--danger)"
+                  >
+                    <i class="fa-solid fa-triangle-exclamation"></i>
+                  </div>
+                </div>
+                <div class="kpi-value">0</div>
+                <div class="kpi-label">Cobranças pendentes</div>
+              </div>
+            </div>
+
+            <div class="table-wrap">
+              <div class="table-toolbar">
+                <h3
+                  style="
+                    font-family: var(--font-body);
+                    font-size: 16px;
+                    font-weight: 600;
+                  "
+                >
+                  Imóveis recentes
+                </h3>
+                <div class="filter-chips" id="adminDashboardImoveisFilter">
+                  <button class="chip active">Todos</button>
+                  <button class="chip">Disponível</button>
+                  <button class="chip">Em negociação</button>
+                  <button class="chip">Alugado</button>
+                  <button class="chip">Vendido</button>
+                </div>
+              </div>
+              <div class="table-scroll">
+                <table id="tableImoveisDash"></table>
+              </div>
+            </div>
+
+            <div class="split-2">
+              <div class="table-wrap">
+                <div class="table-toolbar">
+                  <h3
+                    style="
+                      font-family: var(--font-body);
+                      font-size: 16px;
+                      font-weight: 600;
+                    "
+                  >
+                    Últimos usuários
+                  </h3>
+                  <a
+                    href="#"
+                    class="btn btn-ghost btn-sm"
+                    data-page-link="usuarios"
+                    >Ver todos</a
+                  >
+                </div>
+                <div class="mini-list" id="listUsuariosDash"></div>
+              </div>
+              <div class="table-wrap">
+                <div class="table-toolbar">
+                  <h3
+                    style="
+                      font-family: var(--font-body);
+                      font-size: 16px;
+                      font-weight: 600;
+                    "
+                  >
+                    Últimos pagamentos
+                  </h3>
+                  <a
+                    href="#"
+                    class="btn btn-ghost btn-sm"
+                    data-page-link="pagamentos"
+                    >Ver todos</a
+                  >
+                </div>
+                <div class="mini-list" id="listPagamentosDash"></div>
+              </div>
+            </div>
+          </section>
+          <!-- ======================= USUÁRIOS ======================= -->
+          <section class="page" id="page-usuarios">
+            <div class="page-head">
+              <div>
+                <span class="eyebrow">Pessoas</span>
+                <h1>Usuários</h1>
+                <p class="sub">
+                  Todos os perfis cadastrados na plataforma: usuários,
+                  proprietários, parceiros e administradores.
+                </p>
+              </div>
+              <div class="head-actions">
+                <button class="btn btn-outline">
+                  <i class="fa-solid fa-filter"></i> Filtros</button
+                ><button class="btn btn-gold">
+                  <i class="fa-solid fa-user-plus"></i> Novo usuário
+                </button>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <div class="table-toolbar">
+                <div class="filter-chips" id="adminUsuariosPerfilFilter">
+                  <button class="chip active">Todos</button>
+                  <button class="chip">Usuário</button>
+                  <button class="chip">Proprietário</button>
+                  <button class="chip">Parceiro</button>
+                  <button class="chip">Administrador</button>
+                </div>
+                <div class="filter-chips" id="adminUsuariosOrdenacao">
+                  <button class="chip">
+                    <i class="fa-solid fa-arrow-down-a-z"></i> A-Z
+                  </button>
+                </div>
+              </div>
+              <div class="table-scroll"><table id="tableUsuarios"></table></div>
+              <div class="table-foot">
+                <span>Mostrando 0 de 0 usuários</span>
+                <div class="pagination">
+                  <button>‹</button><button class="active">1</button
+                  ><button>›</button>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- ======================= PROPRIETÁRIOS ======================= -->
+          <section class="page" id="page-proprietarios">
+            <div class="page-head">
+              <div>
+                <span class="eyebrow">Pessoas</span>
+                <h1>Proprietários</h1>
+                <p class="sub">
+                  Donos de imóveis que anunciam para aluguel ou venda na Porta
+                  Certa.
+                </p>
+              </div>
+              <div class="head-actions">
+                <button class="btn btn-outline">
+                  <i class="fa-solid fa-filter"></i> Filtros</button
+                ><button class="btn btn-gold">
+                  <i class="fa-solid fa-plus"></i> Novo proprietário
+                </button>
+              </div>
+            </div>
+            <div class="stat-row">
+              <div class="stat-card">
+                <div
+                  class="kpi-icon"
+                  style="background: var(--info-bg); color: var(--info)"
+                >
+                  <i class="fa-solid fa-user-tie"></i>
+                </div>
+                <div>
+                  <div class="num">0</div>
+                  <div class="lbl">Proprietários ativos</div>
+                </div>
+              </div>
+              <div class="stat-card">
+                <div
+                  class="kpi-icon"
+                  style="background: var(--gold-100); color: var(--gold-700)"
+                >
+                  <i class="fa-solid fa-building"></i>
+                </div>
+                <div>
+                  <div class="num">0</div>
+                  <div class="lbl">Imóveis anunciados</div>
+                </div>
+              </div>
+              <div class="stat-card">
+                <div
+                  class="kpi-icon"
+                  style="background: var(--success-bg); color: var(--success)"
+                >
+                  <i class="fa-solid fa-star"></i>
+                </div>
+                <div>
+                  <div class="num">0</div>
+                  <div class="lbl">Avaliação m²dia</div>
+                </div>
+              </div>
+              <div class="stat-card">
+                <div
+                  class="kpi-icon"
+                  style="background: var(--danger-bg); color: var(--danger)"
+                >
+                  <i class="fa-solid fa-clock"></i>
+                </div>
+                <div>
+                  <div class="num">0</div>
+                  <div class="lbl">Verificações pendentes</div>
+                </div>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <div class="table-toolbar">
+                <h3
+                  style="
+                    font-family: var(--font-body);
+                    font-size: 16px;
+                    font-weight: 600;
+                  "
+                >
+                  Lista de proprietários
+                </h3>
+              </div>
+              <div class="table-scroll">
+                <table id="tableProprietarios"></table>
+              </div>
+            </div>
+          </section>
+
+          <!-- ======================= LOCATÁRIOS ======================= -->
+          <section class="page" id="page-locatarios">
+            <div class="page-head">
+              <div>
+                <span class="eyebrow">Pessoas</span>
+                <h1>Locatários</h1>
+                <p class="sub">
+                  Pessoas que alugam imóveis através da plataforma.
+                </p>
+              </div>
+              <div class="head-actions">
+                <button class="btn btn-outline">
+                  <i class="fa-solid fa-filter"></i> Filtros
+                </button>
+              </div>
+            </div>
+            <div class="stat-row">
+              <div class="stat-card">
+                <div
+                  class="kpi-icon"
+                  style="background: var(--info-bg); color: var(--info)"
+                >
+                  <i class="fa-solid fa-people-roof"></i>
+                </div>
+                <div>
+                  <div class="num">0</div>
+                  <div class="lbl">Locatários ativos</div>
+                </div>
+              </div>
+              <div class="stat-card">
+                <div
+                  class="kpi-icon"
+                  style="background: var(--success-bg); color: var(--success)"
+                >
+                  <i class="fa-solid fa-file-signature"></i>
+                </div>
+                <div>
+                  <div class="num">0</div>
+                  <div class="lbl">Contratos vigentes</div>
+                </div>
+              </div>
+              <div class="stat-card">
+                <div
+                  class="kpi-icon"
+                  style="background: var(--gold-100); color: var(--gold-700)"
+                >
+                  <i class="fa-solid fa-calendar-check"></i>
+                </div>
+                <div>
+                  <div class="num">0</div>
+                  <div class="lbl">Visitas agendadas</div>
+                </div>
+              </div>
+              <div class="stat-card">
+                <div
+                  class="kpi-icon"
+                  style="background: var(--danger-bg); color: var(--danger)"
+                >
+                  <i class="fa-solid fa-circle-exclamation"></i>
+                </div>
+                <div>
+                  <div class="num">0</div>
+                  <div class="lbl">Pendências financeiras</div>
+                </div>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <div class="table-toolbar">
+                <h3
+                  style="
+                    font-family: var(--font-body);
+                    font-size: 16px;
+                    font-weight: 600;
+                  "
+                >
+                  Lista de locatários
+                </h3>
+              </div>
+              <div class="table-scroll">
+                <table id="tableLocatarios"></table>
+              </div>
+            </div>
+          </section>
+          <!-- ======================= IMÓVEIS ======================= -->
+          <section class="page" id="page-imoveis">
+            <div class="page-head">
+              <div>
+                <span class="eyebrow">Imóveis</span>
+                <h1>Imóveis cadastrados</h1>
+                <p class="sub">
+                  Gerencie todos os anúncios de imóveis para aluguel e venda.
+                </p>
+              </div>
+              <div class="head-actions">
+                <button class="btn btn-outline">
+                  <i class="fa-solid fa-filter"></i> Filtros</button
+                ><button class="btn btn-gold">
+                  <i class="fa-solid fa-plus"></i> Novo imóvel
+                </button>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <div class="table-toolbar">
+                <div class="filter-chips" id="adminImoveisStatusFilter">
+                  <button class="chip active">Todos</button
+                  ><button class="chip">Disponível</button
+                  ><button class="chip">Em negociação</button
+                  ><button class="chip">Alugado</button
+                  ><button class="chip">Vendido</button>
+                </div>
+                <div class="filter-chips" id="adminImoveisOrdenacao">
+                  <button class="chip">
+                    <i class="fa-solid fa-arrow-down-wide-short"></i> Preço
+                  </button>
+                </div>
+              </div>
+              <div class="table-scroll">
+                <table id="tableImoveisFull"></table>
+              </div>
+              <div class="table-foot">
+                <span>Mostrando 0 de 0 imóveis</span>
+                <div class="pagination">
+                  <button>‹</button><button class="active">1</button
+                  ><button>›</button>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- ======================= CONTRATOS ======================= -->
+          <section class="page" id="page-contratos">
+            <div class="page-head">
+              <div>
+                <span class="eyebrow">Imóveis</span>
+                <h1>Contratos</h1>
+                <p class="sub">
+                  Contratos de locação e venda firmados entre as partes.
+                </p>
+              </div>
+              <div class="head-actions">
+                <button class="btn btn-gold">
+                  <i class="fa-solid fa-plus"></i> Novo contrato
+                </button>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <div class="table-toolbar">
+                <div class="filter-chips" id="adminContratosFilter">
+                  <button class="chip active">Todos</button
+                  ><button class="chip">Locação</button
+                  ><button class="chip">Venda</button
+                  ><button class="chip">Encerrados</button>
+                </div>
+              </div>
+              <div class="table-scroll">
+                <table id="tableContratos"></table>
+              </div>
+            </div>
+          </section>
+
+          <!-- ======================= VISITAS ======================= -->
+          <section class="page" id="page-visitas">
+            <div class="page-head">
+              <div>
+                <span class="eyebrow">Imóveis</span>
+                <h1>Visitas agendadas</h1>
+                <p class="sub">
+                  Acompanhe as visitas marcadas entre locatários/compradores e
+                  imóveis anunciados.
+                </p>
+              </div>
+              <div class="head-actions">
+                <button class="btn btn-gold">
+                  <i class="fa-solid fa-calendar-plus"></i> Agendar visita
+                </button>
+              </div>
+            </div>
+            <div class="stat-row">
+              <div class="stat-card">
+                <div
+                  class="kpi-icon"
+                  style="background: var(--info-bg); color: var(--info)"
+                >
+                  <i class="fa-solid fa-calendar-day"></i>
+                </div>
+                <div>
+                  <div class="num">0</div>
+                  <div class="lbl">Hoje</div>
+                </div>
+              </div>
+              <div class="stat-card">
+                <div
+                  class="kpi-icon"
+                  style="background: var(--gold-100); color: var(--gold-700)"
+                >
+                  <i class="fa-solid fa-calendar-week"></i>
+                </div>
+                <div>
+                  <div class="num">0</div>
+                  <div class="lbl">Esta semana</div>
+                </div>
+              </div>
+              <div class="stat-card">
+                <div
+                  class="kpi-icon"
+                  style="background: var(--success-bg); color: var(--success)"
+                >
+                  <i class="fa-solid fa-circle-check"></i>
+                </div>
+                <div>
+                  <div class="num">0</div>
+                  <div class="lbl">Confirmadas</div>
+                </div>
+              </div>
+              <div class="stat-card">
+                <div
+                  class="kpi-icon"
+                  style="background: var(--danger-bg); color: var(--danger)"
+                >
+                  <i class="fa-solid fa-circle-xmark"></i>
+                </div>
+                <div>
+                  <div class="num">0</div>
+                  <div class="lbl">Canceladas</div>
+                </div>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <div class="table-toolbar">
+                <h3
+                  style="
+                    font-family: var(--font-body);
+                    font-size: 16px;
+                    font-weight: 600;
+                  "
+                >
+                  Próximas visitas
+                </h3>
+              </div>
+              <div class="table-scroll"><table id="tableVisitas"></table></div>
+            </div>
+          </section>
+
+          <!-- ======================= PAGAMENTOS ======================= -->
+          <section class="page" id="page-pagamentos">
+            <div class="page-head">
+              <div>
+                <span class="eyebrow">Financeiro</span>
+                <h1>Pagamentos</h1>
+                <p class="sub">
+                  Acompanhe transações reais, comissões, status do Mercado Pago
+                  e auditoria financeira da plataforma.
+                </p>
+              </div>
+            </div>
+
+            <div class="kpi-grid finance-kpis" id="adminFinanceKpis"></div>
+
+            <div class="split-2 finance-overview">
+              <div class="table-wrap">
+                <div class="table-toolbar">
+                  <h3>Status dos pagamentos</h3>
+                </div>
+                <div class="finance-bars" id="adminFinanceStatusChart"></div>
+              </div>
+              <div class="table-wrap">
+                <div class="table-toolbar">
+                  <h3>Receita por mês</h3>
+                </div>
+                <div class="finance-bars" id="adminFinanceMonthlyChart"></div>
+              </div>
+            </div>
+
+            <div class="panel" style="margin-bottom: 22px">
+              <div class="panel-head">
+                <h3>Ações rápidas do sistema financeiro</h3>
+              </div>
+              <div class="head-actions">
+                <button
+                  class="btn btn-primary"
+                  data-payment-unavailable
+                >
+                  <i class="fa-solid fa-circle-plus"></i> Criar cobrança
+                </button>
+                <button
+                  class="btn btn-outline"
+                  data-payment-unavailable
+                >
+                  <i class="fa-solid fa-paper-plane"></i> Enviar cobrança
+                </button>
+                <button
+                  class="btn btn-outline"
+                  data-payment-unavailable
+                >
+                  <i class="fa-solid fa-bell"></i> Enviar lembrete
+                </button>
+                <button
+                  class="btn btn-danger-ghost"
+                  data-payment-unavailable
+                >
+                  <i class="fa-solid fa-rotate-left"></i> Realizar estorno
+                </button>
+                <button
+                  class="btn btn-ghost"
+                  data-payment-unavailable
+                >
+                  <i class="fa-solid fa-download"></i> Baixar recibo
+                </button>
+              </div>
+            </div>
+
+            <div class="table-wrap">
+              <div class="table-toolbar">
+                <h3
+                  style="
+                    font-family: var(--font-body);
+                    font-size: 16px;
+                    font-weight: 600;
+                  "
+                >
+                  Últimos pagamentos
+                </h3>
+                <div class="filter-chips" id="adminPagamentosFilter">
+                  <button class="chip active">Todos</button
+                  ><button class="chip">Aprovado</button
+                  ><button class="chip">Pendente</button
+                  ><button class="chip">Recusado</button>
+                </div>
+              </div>
+              <div class="table-scroll">
+                <table id="tablePagamentosFull"></table>
+              </div>
+            </div>
+          </section>
+
+          <!-- ======================= CONFIGURAÇÕES ======================= -->
+          <section class="page" id="page-configuracoes">
+            <div class="page-head">
+              <div>
+                <span class="eyebrow">Sistema</span>
+                <h1>Configurações</h1>
+                <p class="sub">
+                  Gerencie integrações, notificações, usuários administrativos e
+                  permissões.
+                </p>
+              </div>
+            </div>
+            <div class="settings-grid">
+              <div class="settings-nav">
+                <button class="active" data-settings="conf-mp">
+                  <i class="fa-solid fa-credit-card"></i> Pagamentos
+                </button>
+                <button data-settings="conf-notif">
+                  <i class="fa-solid fa-bell"></i> Notificações
+                </button>
+                <button data-settings="conf-users">
+                  <i class="fa-solid fa-user-shield"></i> Usuários &amp;
+                  Permissões
+                </button>
+              </div>
+
+              <div>
+                <div class="settings-panel active" id="conf-mp">
+                  <h3
+                    style="
+                      font-family: var(--font-body);
+                      font-size: 16px;
+                      margin-bottom: 18px;
+                    "
+                  >
+                    Integração Mercado Pago
+                  </h3>
+                  <div class="field-row">
+                    <div class="field">
+                      <label>Public key</label
+                      ><input
+                        id="adminMpPublicKey"
+                        type="text"
+                        placeholder="Configurada via .env"
+                        disabled
+                      />
+                    </div>
+                    <div class="field">
+                      <label>Credenciais privadas</label>
+                      <input
+                        type="text"
+                        value="Somente no backend (.env)"
+                        disabled
+                      />
+                    </div>
+                  </div>
+                  <div class="field-row">
+                    <div class="field">
+                      <label>Ambiente</label
+                      ><select id="adminMpAmbiente">
+                        <option value="test">Teste</option>
+                        <option value="producao">Produção</option>
+                        <option value="sandbox">Sandbox</option>
+                      </select>
+                    </div>
+                    <div class="field">
+                      <label>Webhook de notificações</label
+                      ><input
+                        id="adminMpWebhook"
+                        type="text"
+                        placeholder="Configurado por BACKEND_URL"
+                        disabled
+                      />
+                    </div>
+                  </div>
+                  <p class="hint">
+                    Configure MP_ACCESS_TOKEN, MP_PUBLIC_KEY, MP_WEBHOOK_SECRET,
+                    MP_ENVIRONMENT, FRONTEND_URL e BACKEND_URL no arquivo .env.
+                    O Access Token nunca é enviado ao frontend.
+                  </p>
+                  <div class="divider"></div>
+                  <div class="head-actions">
+                    <button class="btn btn-primary" id="saveAdminMpSettings">
+                      <i class="fa-solid fa-check"></i> Salvar alterações</button
+                    ><button class="btn btn-outline" id="testAdminMpConnection">
+                      <i class="fa-solid fa-plug"></i> Testar conexão
+                    </button>
+                  </div>
+                </div>
+
+                <div class="settings-panel" id="conf-notif">
+                  <h3
+                    style="
+                      font-family: var(--font-body);
+                      font-size: 16px;
+                      margin-bottom: 6px;
+                    "
+                  >
+                    Canais de notificação
+                  </h3>
+                  <div class="toggle-row">
+                    <div>
+                      <strong>Notificações do painel</strong
+                      ><span>Ativar ou pausar avisos administrativos do sistema.</span>
+                    </div>
+                    <div class="switch on" data-admin-config="notificacoes"></div>
+                  </div>
+                  <div class="toggle-row">
+                    <div>
+                      <strong>Notificações por e-mail</strong
+                      ><span
+                        >Envio de confirmações, cobranças e alertas por
+                        e-mail.</span
+                      >
+                    </div>
+                    <div class="switch on" data-admin-config="email"></div>
+                  </div>
+                  <div class="toggle-row">
+                    <div>
+                      <strong>Notificações por WhatsApp</strong
+                      ><span
+                        >Lembretes de pagamento e visitas via WhatsApp
+                        Business.</span
+                      >
+                    </div>
+                    <div class="switch" data-admin-config="whatsapp"></div>
+                  </div>
+                  <div class="toggle-row">
+                    <div>
+                      <strong>Notificações push</strong
+                      ><span
+                        >Alertas em tempo real no painel administrativo.</span
+                      >
+                    </div>
+                    <div class="switch on" data-admin-config="push"></div>
+                  </div>
+                  <div class="toggle-row">
+                    <div>
+                      <strong>Resumo semanal por e-mail</strong
+                      ><span
+                        >Envio de relatório consolidado toda
+                        segunda-feira.</span
+                      >
+                    </div>
+                    <div class="switch on" data-admin-config="resumo_semanal"></div>
+                  </div>
+                  <div class="divider"></div>
+                  <button class="btn btn-primary" id="saveAdminNotificationSettings">
+                    <i class="fa-solid fa-check"></i> Salvar preferências
+                  </button>
+                </div>
+
+                <div class="settings-panel" id="conf-users">
+                  <h3
+                    style="
+                      font-family: var(--font-body);
+                      font-size: 16px;
+                      margin-bottom: 18px;
+                    "
+                  >
+                    Administradores e permissões
+                  </h3>
+                  <div class="toggle-row">
+                    <div>
+                      <strong>Autenticação em duas etapas</strong>
+                      <span
+                        >Exigir confirmação adicional para contas
+                        administrativas.</span
+                      >
+                    </div>
+                    <div
+                      class="switch"
+                      data-admin-config="autenticacao_duas_etapas"
+                    ></div>
+                  </div>
+                  <div class="divider"></div>
+                  <div class="table-scroll">
+                    <table id="tableAdmins"></table>
+                  </div>
+                  <div class="divider"></div>
+                  <div class="head-actions">
+                    <button class="btn btn-primary" id="saveAdminSecuritySettings">
+                      <i class="fa-solid fa-check"></i> Salvar segurança
+                    </button>
+                    <button class="btn btn-gold" id="inviteAdminBtn">
+                      <i class="fa-solid fa-user-plus"></i> Convidar administrador
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <!-- ===================== MODAL GENÉRICO ===================== -->
+    <div class="modal-overlay" id="modalOverlay">
+      <div class="modal" id="modalBox"></div>
+    </div>
+    <script src="../../js/config.js"></script>
+
+    <script src="../../js/pages/adm.js"></script>
+    <script src="../../js/shared/cookies-consent.js"></script>
+    <script src="../../js/shared/bug-report.js"></script>
+  </body>
+</html>
+
+
+

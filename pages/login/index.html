@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Entrar · Porta Certa</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+    />
+
+    <link rel="stylesheet" href="../../css/login/login.css" />
+    <link rel="stylesheet" href="../../css/shared/cookies.css" />
+    <link rel="stylesheet" href="../../css/shared/bug-report.css" />
+  </head>
+  <body>
+    <div class="login-page">
+      <!-- ======================= PAINEL DE MARCA ======================= -->
+      <aside class="brand-panel">
+        <div class="brand-panel-glow"></div>
+        <div class="brand-panel-content">
+          <div class="brand">
+            <div class="brand-mark">
+              <svg
+                class="brand-logo-icon"
+                viewBox="0 0 48 48"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path
+                  d="M6 24L24 8L42 24"
+                  stroke="currentColor"
+                  stroke-width="2.4"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+                <path
+                  d="M11 20V39C11 40.1 11.9 41 13 41H35C36.1 41 37 40.1 37 39V20"
+                  stroke="currentColor"
+                  stroke-width="2.4"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+                <path
+                  d="M20 41V28C20 26.9 20.9 26 22 26H26C27.1 26 28 26.9 28 28V41"
+                  stroke="currentColor"
+                  stroke-width="2.4"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+                <circle cx="24" cy="33" r="1.6" fill="currentColor" />
+              </svg>
+            </div>
+            <div class="brand-text">
+              <strong>PORTA CERTA</strong>
+              <span>Seu novo endereço começa aqui</span>
+            </div>
+          </div>
+
+          <div class="brand-message">
+            <h2>Gestão imobiliária com a chave certa para cada porta.</h2>
+            <p>
+              Acompanhe imóveis, contratos, visitas e pagamentos em um único
+              lugar, com a segurança que a sua operação precisa.
+            </p>
+          </div>
+
+          <div class="brand-footer">
+            <span>© <span id="anoAtual"></span> Porta Certa</span>
+          </div>
+        </div>
+      </aside>
+
+      <!-- ======================= FORMULÁRIO DE LOGIN ======================= -->
+      <main class="login-panel">
+        <div class="login-card">
+          <div class="login-card-logo">
+            <div class="brand-mark brand-mark-sm">
+              <svg
+                class="brand-logo-icon"
+                viewBox="0 0 48 48"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path
+                  d="M6 24L24 8L42 24"
+                  stroke="currentColor"
+                  stroke-width="2.4"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+                <path
+                  d="M11 20V39C11 40.1 11.9 41 13 41H35C36.1 41 37 40.1 37 39V20"
+                  stroke="currentColor"
+                  stroke-width="2.4"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+                <path
+                  d="M20 41V28C20 26.9 20.9 26 22 26H26C27.1 26 28 26.9 28 28V41"
+                  stroke="currentColor"
+                  stroke-width="2.4"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+                <circle cx="24" cy="33" r="1.6" fill="currentColor" />
+              </svg>
+            </div>
+          </div>
+
+          <h1 class="login-title">Bem-vindo ao Porta Certa</h1>
+          <p class="login-subtitle">Faça login para acessar sua conta.</p>
+
+          <form id="formLogin" novalidate>
+            <div class="campo">
+              <label for="email">E-mail</label>
+              <div class="campo-input">
+                <i class="fa-solid fa-envelope"></i>
+                <input
+                  type="email"
+                  id="email"
+                  name="email"
+                  placeholder="seu@email.com"
+                  autocomplete="username"
+                />
+              </div>
+              <span class="campo-erro" id="erroEmail"></span>
+            </div>
+
+            <div class="campo">
+              <label for="senha">Senha</label>
+              <div class="campo-input">
+                <i class="fa-solid fa-lock"></i>
+                <input
+                  type="password"
+                  id="senha"
+                  name="senha"
+                  placeholder="••••••••"
+                  autocomplete="current-password"
+                />
+                <button
+                  type="button"
+                  class="btn-alternar-senha"
+                  id="btnAlternarSenha"
+                  aria-label="Mostrar senha"
+                >
+                  <i class="fa-solid fa-eye"></i>
+                </button>
+              </div>
+              <span class="campo-erro" id="erroSenha"></span>
+            </div>
+
+            <div class="campo-linha">
+              <label class="checkbox">
+                <input type="checkbox" id="lembrarUsuario" />
+                <span class="checkbox-mark"></span>
+                <span>Lembrar de mim</span>
+              </label>
+
+              <a
+                href="../../pages/esqueci-senha/index.html"
+                class="link-esqueci"
+                id="linkEsqueciSenha"
+                >Esqueci minha senha</a
+              >
+            </div>
+
+            <button type="submit" class="btn-entrar" id="btnEntrar">
+              <span class="btn-entrar-texto">Entrar</span>
+              <span class="btn-entrar-loading" id="loadingEntrar">
+                <i class="fa-solid fa-circle-notch fa-spin"></i>
+              </span>
+            </button>
+
+            <button type="button" class="btn-criar-conta" id="btnNaoTenhoConta">
+              Não tenho uma conta
+            </button>
+
+            <div class="alerta-formulario" id="alertaFormulario"></div>
+          </form>
+        </div>
+
+        <p class="login-rodape">
+          © <span id="anoAtualRodape"></span> Porta Certa
+        </p>
+      </main>
+    </div>
+    <script src="../../js/config.js"></script>
+
+    <script src="../../js/login/login.js"></script>
+    <script src="../../js/shared/cookies-consent.js"></script>
+    <script src="../../js/shared/bug-report.js"></script>
+  </body>
+</html>
