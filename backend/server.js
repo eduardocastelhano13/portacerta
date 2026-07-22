@@ -18,9 +18,7 @@ function validarAmbiente() {
     "FRONTEND_URL",
     "BACKEND_URL",
   ];
-  const obrigatoriasMercadoPago = [
-    "MP_ACCESS_TOKEN",
-  ];
+  const obrigatoriasMercadoPago = ["MP_ACCESS_TOKEN"];
   const variavelConfigurada = (nome) => {
     if (nome === "DB_PASSWORD") {
       return Object.prototype.hasOwnProperty.call(process.env, nome);
@@ -32,9 +30,7 @@ function validarAmbiente() {
   const faltando = obrigatorias.filter((nome) => !variavelConfigurada(nome));
 
   if (faltando.length) {
-    throw new Error(
-      `Variáveis obrigatórias ausentes: ${faltando.join(", ")}`,
-    );
+    throw new Error(`Variáveis obrigatórias ausentes: ${faltando.join(", ")}`);
   }
 
   const faltandoMercadoPago = obrigatoriasMercadoPago.filter(
@@ -53,7 +49,9 @@ function validarAmbiente() {
     process.env.NODE_ENV === "production" &&
     String(process.env.JWT_SECRET || "").length < 32
   ) {
-    throw new Error("JWT_SECRET deve ter pelo menos 32 caracteres em produção.");
+    throw new Error(
+      "JWT_SECRET deve ter pelo menos 32 caracteres em produção.",
+    );
   }
 }
 

@@ -1,4 +1,4 @@
-const API_BASE_URL = window.PortaCertaConfig.API_BASE_URL;
+const API_URL = window.PortaCertaConfig.API_URL;
 const resolvePath = window.PortaCertaConfig.resolvePath;
 
 const token = localStorage.getItem("token");
@@ -44,7 +44,7 @@ function getDashboardUrl() {
 }
 
 async function apiRequest(endpoint, options = {}) {
-  const response = await fetch(`${API_BASE_URL}${endpoint}`, {
+  const response = await fetch(`${API_URL}/api${endpoint}`, {
     ...options,
     headers: {
       "Content-Type": "application/json",

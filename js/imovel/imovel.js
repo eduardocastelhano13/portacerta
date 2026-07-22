@@ -1,6 +1,6 @@
-const API_BASE_URL = window.PortaCertaConfig.API_BASE_URL;
+const API_URL = window.PortaCertaConfig.API_URL;
 const resolvePath = window.PortaCertaConfig.resolvePath;
-const API_ORIGIN = new URL(API_BASE_URL).origin;
+const API_ORIGIN = new URL(API_URL).origin;
 
 const detailState = {
   imovel: null,
@@ -63,7 +63,7 @@ async function apiRequest(endpoint, options = {}) {
     headers.Authorization = `Bearer ${token}`;
   }
 
-  const response = await fetch(`${API_BASE_URL}${endpoint}`, {
+  const response = await fetch(`${API_URL}/api${endpoint}`, {
     ...options,
     headers,
   });

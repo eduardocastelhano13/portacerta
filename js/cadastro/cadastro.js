@@ -4,7 +4,7 @@
    Nenhuma regra de negócio, controller, repository ou rota foi alterada.
    ========================================================================= */
 
-const API_BASE_URL = window.PortaCertaConfig.API_BASE_URL;
+const API_URL = window.PortaCertaConfig.API_URL;
 
 /* ---------------------------------------------------------------------
    1. REFERÊNCIAS DO DOM
@@ -345,7 +345,7 @@ function montarPayloadCadastro() {
    --------------------------------------------------------------------- */
 async function realizarCadastro() {
   try {
-    const resposta = await fetch(`${API_BASE_URL}/usuarios/cadastro`, {
+    const resposta = await fetch(`${API_URL}/api/usuarios/cadastro`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",

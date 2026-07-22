@@ -1,5 +1,5 @@
 document.addEventListener("DOMContentLoaded", () => {
-  const publicApiBaseUrl = window.PortaCertaConfig.API_BASE_URL;
+  const API_URL = window.PortaCertaConfig.API_URL;
   const navbar = document.getElementById("aboutNavbar");
   const menuButton = document.getElementById("menuButton");
   const mobileMenu = document.getElementById("mobileMenu");
@@ -48,12 +48,12 @@ document.addEventListener("DOMContentLoaded", () => {
     revealObserver.observe(element);
   });
 
-  loadInstitutionalStats(publicApiBaseUrl).finally(setupCounters);
+  loadInstitutionalStats(API_URL).finally(setupCounters);
 });
 
-async function loadInstitutionalStats(publicApiBaseUrl) {
+async function loadInstitutionalStats(API_URL) {
   try {
-    const response = await fetch(`${publicApiBaseUrl}/dashboard/stats`);
+    const response = await fetch(`${API_URL}/api/dashboard/stats`);
 
     if (!response.ok) {
       throw new Error("Não foi possível carregar os números institucionais.");

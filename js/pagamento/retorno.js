@@ -1,4 +1,4 @@
-const API_BASE_URL = window.PortaCertaConfig.API_BASE_URL;
+const API_URL = window.PortaCertaConfig.API_URL;
 const resolvePath = window.PortaCertaConfig.resolvePath;
 
 function getToken() {
@@ -81,7 +81,7 @@ function buildConfirmUrl() {
     if (value) confirmParams.set(field, value);
   });
 
-  return `${API_BASE_URL}/pagamentos/mercado-pago/confirmar?${confirmParams.toString()}`;
+  return `${API_URL}/api/pagamentos/mercado-pago/confirmar?${confirmParams.toString()}`;
 }
 
 function renderDetails(pagamento) {

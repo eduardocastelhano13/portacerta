@@ -1,4 +1,4 @@
-const API_BASE_URL = window.PortaCertaConfig.API_BASE_URL;
+const API_URL = window.PortaCertaConfig.API_URL;
 const MENSAGEM_GENERICA =
   "Se o e-mail informado estiver cadastrado, enviaremos as instruções para redefinir sua senha.";
 
@@ -32,7 +32,7 @@ async function aoEnviarFormulario(evento) {
   setLoading(true);
 
   try {
-    const resposta = await fetch(`${API_BASE_URL}/auth/forgot-password`, {
+    const resposta = await fetch(`${API_URL}/api/auth/forgot-password`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",

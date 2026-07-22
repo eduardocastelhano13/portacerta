@@ -1,4 +1,4 @@
-const API_BASE_URL = window.PortaCertaConfig.API_BASE_URL;
+const API_URL = window.PortaCertaConfig.API_URL;
 const resolvePath = window.PortaCertaConfig.resolvePath;
 
 const token = new URLSearchParams(window.location.search).get("token") || "";
@@ -43,7 +43,7 @@ async function validarTokenInicial() {
 
   try {
     const resposta = await fetch(
-      `${API_BASE_URL}/auth/reset-password/${encodeURIComponent(token)}`,
+      `${API_URL}/api/auth/reset-password/${encodeURIComponent(token)}`,
     );
     const dados = await resposta.json().catch(() => ({}));
 
@@ -69,7 +69,7 @@ async function aoEnviarFormulario(evento) {
   setLoading(true);
 
   try {
-    const resposta = await fetch(`${API_BASE_URL}/auth/reset-password`, {
+    const resposta = await fetch(`${API_URL}/api/auth/reset-password`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",

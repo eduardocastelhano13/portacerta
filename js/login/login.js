@@ -4,7 +4,7 @@
    Nenhuma rota, controller ou regra de negócio foi alterada.
    ========================================================================= */
 
-const API_BASE_URL = window.PortaCertaConfig.API_BASE_URL;
+const API_URL = window.PortaCertaConfig.API_URL;
 
 /* ---------------------------------------------------------------------
    1. REFERÊNCIAS DO DOM
@@ -261,7 +261,7 @@ function obterRotaPorPerfil(perfil) {
   }
 
   if (perfilNormalizado === "parceiro") {
-    return "../parceiros/index.html";
+    return "../home/index.html";
   }
 
   return "../dashboard-usuario/index.html";
@@ -307,7 +307,7 @@ function removerUsuario() {
    --------------------------------------------------------------------- */
 async function realizarLogin() {
   try {
-    const resposta = await fetch(`${API_BASE_URL}/usuarios/login`, {
+    const resposta = await fetch(`${API_URL}/api/usuarios/login`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",

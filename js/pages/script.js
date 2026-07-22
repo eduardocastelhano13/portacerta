@@ -1,4 +1,4 @@
-const PUBLIC_API_BASE_URL = window.PortaCertaConfig.API_BASE_URL;
+const API_URL = window.PortaCertaConfig.API_URL;
 const resolvePath = window.PortaCertaConfig.resolvePath;
 
 const state = {
@@ -35,7 +35,7 @@ function getDashboardPath(perfil = getUserProfile()) {
     return resolvePath("pages/dashboard-proprietario/index.html");
   }
   if (perfil === "locatario") return resolvePath("pages/dashboard-locatario/index.html");
-  if (perfil === "parceiro") return resolvePath("pages/parceiros/index.html");
+  if (perfil === "parceiro") return resolvePath("pages/home/index.html");
   return resolvePath("pages/dashboard-usuario/index.html");
 }
 
@@ -60,7 +60,7 @@ async function apiRequest(endpoint, options = {}) {
   let response;
 
   try {
-    response = await fetch(`${PUBLIC_API_BASE_URL}${endpoint}`, {
+    response = await fetch(`${API_URL}/api${endpoint}`, {
       ...requestOptions,
       headers,
     });
@@ -127,7 +127,7 @@ function getApiErrorMessage(error) {
 
 function logApiError(route, error) {
   console.error("[Porta Certa] Erro ao chamar API", {
-    rota: `${PUBLIC_API_BASE_URL}${route}`,
+    rota: `${API_URL}/api${route}`,
     statusHTTP: error?.status || "sem resposta",
     mensagem: getApiErrorMessage(error),
   });
@@ -156,7 +156,7 @@ function normalizeImageUrl(value) {
   if (!rawUrl) return null;
 
   const url = rawUrl.replace(/\\/g, "/");
-  const apiOrigin = new URL(PUBLIC_API_BASE_URL).origin;
+  const apiOrigin = new URL(API_URL).origin;
 
   if (/^https?:\/\//i.test(url)) return url;
   if (url.startsWith("/uploads/")) return `${apiOrigin}${url}`;

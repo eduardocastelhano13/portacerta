@@ -3,7 +3,7 @@
    Integracao real com API usando JWT.
    ========================================================================= */
 
-const API_BASE_URL = window.PortaCertaConfig.API_BASE_URL;
+const API_URL = window.PortaCertaConfig.API_URL;
 const resolvePath = window.PortaCertaConfig.resolvePath;
 
 const state = {
@@ -73,7 +73,7 @@ function redirectByPerfil(perfil) {
   }
 
   if (normalized === "parceiro") {
-    window.location.href = "../parceiros/index.html";
+    window.location.href = "../home/index.html";
     return;
   }
 }
@@ -115,7 +115,7 @@ async function apiRequest(endpoint, options = {}) {
     headers.Authorization = `Bearer ${token}`;
   }
 
-  const response = await fetch(`${API_BASE_URL}${endpoint}`, {
+  const response = await fetch(`${API_URL}/api${endpoint}`, {
     ...options,
     headers,
   });
@@ -611,7 +611,7 @@ async function baixarMeusDados(button = null) {
   }
 
   try {
-    const response = await fetch(`${API_BASE_URL}/privacidade/exportar`, {
+    const response = await fetch(`${API_URL}/api/privacidade/exportar`, {
       headers: {
         Authorization: `Bearer ${getToken()}`,
       },

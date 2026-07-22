@@ -6,7 +6,7 @@
     proprietario: resolvePath("pages/dashboard-proprietario/index.html"),
     usuario: resolvePath("pages/dashboard-usuario/index.html"),
     locatario: resolvePath("pages/dashboard-locatario/index.html"),
-    parceiro: resolvePath("pages/parceiros/index.html"),
+    parceiro: resolvePath("pages/home/index.html"),
   };
 
   const SESSION_KEYS = [
