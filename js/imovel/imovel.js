@@ -437,7 +437,7 @@ function setRentFeedback(message = "", type = "") {
 }
 
 function getRentCheckoutUrl(status = detailState.rentStatus) {
-  return status?.sandbox_checkout_url || status?.checkout_url || "";
+  return status?.checkout_url || status?.sandbox_checkout_url || "";
 }
 
 function getRentButtonConfig() {
@@ -694,7 +694,7 @@ async function confirmarAluguelAtual() {
         imovel_id: Number(detailState.imovel.id),
       }),
     });
-    const checkoutUrl = response.sandbox_checkout_url || response.checkout_url;
+    const checkoutUrl = response.checkout_url || response.sandbox_checkout_url;
 
     if (!checkoutUrl) {
       throw new Error("Mercado Pago nao retornou uma URL de checkout.");

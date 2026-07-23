@@ -191,7 +191,7 @@ async function iniciarPagamentoContrato(contratoId, trigger = null) {
       method: "POST",
       body: JSON.stringify({ contrato_id: Number(contratoId) }),
     });
-    const checkoutUrl = response.sandbox_checkout_url || response.checkout_url;
+    const checkoutUrl = response.checkout_url || response.sandbox_checkout_url;
 
     if (!checkoutUrl) {
       throw new Error("Mercado Pago não retornou uma URL de checkout.");
