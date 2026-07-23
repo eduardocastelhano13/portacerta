@@ -48,6 +48,7 @@ async function ensureInnoDb(table) {
 function criarErroRepositorio(mensagem, status = 400) {
   const error = new Error(mensagem);
   error.status = status;
+  error.expose = status < 500;
   return error;
 }
 

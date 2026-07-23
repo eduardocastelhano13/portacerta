@@ -5,6 +5,82 @@ function mensagemPublica(error, fallback) {
   return error?.status && error.status < 500 ? error.message : fallback;
 }
 
+function sanitizarErroLog(value, depth = 0) {
+  if (value === null || value === undefined) return value;
+  if (depth > 4) return "[truncated]";
+
+  if (Array.isArray(value)) {
+    return value.map((item) => sanitizarErroLog(item, depth + 1));
+  }
+
+  if (typeof value === "object") {
+    return Object.entries(value).reduce((acc, [key, item]) => {
+      const normalizedKey = key.toLowerCase();
+      const sensitiveKey =
+        normalizedKey.includes("token") ||
+        normalizedKey.includes("authorization") ||
+        normalizedKey.includes("password") ||
+        normalizedKey.includes("senha") ||
+        normalizedKey.includes("secret") ||
+        normalizedKey.includes("jwt") ||
+        normalizedKey.includes("access_token") ||
+        normalizedKey.includes("card") ||
+        normalizedKey.includes("cpf");
+
+      acc[key] = sensitiveKey ? "[redacted]" : sanitizarErroLog(item, depth + 1);
+      return acc;
+    }, {});
+  }
+
+  return value;
+}
+
+function logErroCriarPreferencia(error) {
+  console.error("Erro ao criar preferência do Mercado Pago:", {
+    etapa: error?.etapa,
+    codigo: error?.codigo,
+    message: error?.message,
+    status: error?.status,
+    cause: sanitizarErroLog(error?.cause),
+    response: sanitizarErroLog(error?.response?.data),
+    stack: error?.stack,
+  });
+}
+
+function respostaErroCriarPreferencia(error) {
+  const isPublicError = Boolean(error?.expose && error?.status && error.status < 500);
+
+  if (isPublicError) {
+    return {
+      status: error.status,
+      body: {
+        sucesso: false,
+        mensagem: error.message,
+        codigo: error.codigo || "ERRO_VALIDACAO_PAGAMENTO",
+      },
+    };
+  }
+
+  const body = {
+    sucesso: false,
+    mensagem: "Erro ao preparar pagamento.",
+    codigo: error?.codigo || "ERRO_CRIAR_PREFERENCIA",
+  };
+
+  if (process.env.NODE_ENV !== "production") {
+    body.detalhes = {
+      etapa: error?.etapa,
+      message: error?.message,
+      status: error?.status,
+    };
+  }
+
+  return {
+    status: 500,
+    body,
+  };
+}
+
 async function listarTodos(req, res) {
   try {
     const pagamentos = await pagamentosService.listarTodos();
@@ -21,17 +97,16 @@ async function listarTodos(req, res) {
 async function criarPreferenciaMercadoPago(req, res) {
   try {
     const resultado = await pagamentosService.criarPreferencia({
-      contratoId: req.body?.contrato_id,
-      imovelId: req.body?.imovel_id,
+      contratoId: req.body?.contratoId ?? req.body?.contrato_id,
+      imovelId: req.body?.imovelId ?? req.body?.imovel_id,
       usuario: req.usuario,
     });
 
     return res.status(201).json(resultado);
   } catch (error) {
-    return res.status(error.status || 500).json({
-      sucesso: false,
-      mensagem: mensagemPublica(error, "Erro ao preparar pagamento."),
-    });
+    logErroCriarPreferencia(error);
+    const resposta = respostaErroCriarPreferencia(error);
+    return res.status(resposta.status).json(resposta.body);
   }
 }
 

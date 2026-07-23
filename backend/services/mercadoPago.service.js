@@ -7,6 +7,8 @@ const {
 } = require("mercadopago");
 
 let client = null;
+const DEFAULT_FRONTEND_URL = "https://plum-rhinoceros-863580.hostingersite.com";
+const DEFAULT_BACKEND_URL = "https://portacerta-production.up.railway.app";
 
 function getEnv(name) {
   return String(process.env[name] || "").trim();
@@ -32,7 +34,7 @@ function getRequiredEnv(name) {
   if (valorPareceExemplo(value)) {
     const error = new Error(
       name === "MP_ACCESS_TOKEN"
-        ? "Mercado Pago nao configurado: defina MP_ACCESS_TOKEN no arquivo .env."
+        ? "MP_ACCESS_TOKEN nao configurado"
         : `Variavel obrigatoria ausente: ${name}`,
     );
     error.status = 500;
@@ -43,7 +45,10 @@ function getRequiredEnv(name) {
 }
 
 function getMercadoPagoEnvironment() {
-  return getEnv("MP_ENVIRONMENT") || "test";
+  return (
+    getEnv("MP_ENVIRONMENT") ||
+    (process.env.NODE_ENV === "production" ? "production" : "test")
+  ).toLowerCase();
 }
 
 function getPublicKey() {
@@ -52,8 +57,10 @@ function getPublicKey() {
 
 function getMercadoPagoClient() {
   if (!client) {
+    const accessToken = getRequiredEnv("MP_ACCESS_TOKEN").trim();
+
     client = new MercadoPagoConfig({
-      accessToken: getRequiredEnv("MP_ACCESS_TOKEN"),
+      accessToken,
       options: { timeout: 10000 },
     });
   }
@@ -70,11 +77,11 @@ function getPaymentClient() {
 }
 
 function getFrontendUrl() {
-  return getRequiredEnv("FRONTEND_URL").replace(/\/$/, "");
+  return (getEnv("FRONTEND_URL") || DEFAULT_FRONTEND_URL).replace(/\/$/, "");
 }
 
 function getBackendUrl() {
-  return getRequiredEnv("BACKEND_URL").replace(/\/$/, "");
+  return (getEnv("BACKEND_URL") || DEFAULT_BACKEND_URL).replace(/\/$/, "");
 }
 
 function validarUrlPublica(name, value) {
@@ -154,12 +161,31 @@ function logStatusConfiguracao() {
 async function criarPreferencia(body, idempotencyKey) {
   const preference = getPreferenceClient();
 
-  return preference.create({
-    body,
-    requestOptions: {
-      idempotencyKey,
-    },
-  });
+  try {
+    const resultado = await preference.create({
+      body,
+      requestOptions: {
+        idempotencyKey,
+      },
+    });
+
+    if (
+      !resultado?.id ||
+      (!resultado?.init_point && !resultado?.sandbox_init_point)
+    ) {
+      const error = new Error(
+        "Mercado Pago nao retornou preference id ou URL de checkout.",
+      );
+      error.status = 502;
+      throw error;
+    }
+
+    return resultado;
+  } catch (error) {
+    error.etapa = error.etapa || "mercado_pago_preferencia";
+    error.codigo = error.codigo || "ERRO_CRIAR_PREFERENCIA";
+    throw error;
+  }
 }
 
 async function consultarPagamento(paymentId) {

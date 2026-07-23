@@ -6,11 +6,43 @@ const pagamentosRepository = require("../repositories/pagamentos.repository");
 function criarErro(mensagem, status = 400) {
   const error = new Error(mensagem);
   error.status = status;
+  error.expose = status < 500;
+  error.codigo = status < 500 ? "ERRO_VALIDACAO_PAGAMENTO" : "ERRO_INTERNO_PAGAMENTO";
   return error;
 }
 
 function arredondarMoeda(valor) {
   return Math.round(Number(valor || 0) * 100) / 100;
+}
+
+function marcarErroInterno(error, etapa, codigo) {
+  if (!error.etapa) error.etapa = etapa;
+  if (!error.codigo || !error.expose) error.codigo = codigo;
+  return error;
+}
+
+function emailValido(email) {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(email || "").trim());
+}
+
+function validarEmailPagador(contrato) {
+  const email = String(contrato?.locatario_email || "").trim();
+
+  if (email && !emailValido(email)) {
+    throw criarErro("Email do pagador invalido.", 400);
+  }
+
+  return email;
+}
+
+function selecionarInitPoint({ checkout_url, sandbox_checkout_url }) {
+  const ambiente = mercadoPagoService.getMercadoPagoEnvironment();
+
+  if (ambiente === "test" || ambiente === "sandbox") {
+    return sandbox_checkout_url || checkout_url || null;
+  }
+
+  return checkout_url || sandbox_checkout_url || null;
 }
 
 function calcularValoresPagamento(contrato) {
@@ -189,24 +221,42 @@ function montarBackUrl(path, pagamento) {
 
 function montarPreferencia({ contrato, pagamento }) {
   const backendUrl = mercadoPagoService.getPublicBackendUrl();
+  const valor = Number(pagamento.valor_total);
+  const quantidade = 1;
+  const imovelId = contrato.imovel_id || contrato.id_imovel || contrato.id;
+  const tituloImovel = String(contrato.imovel || "").trim();
+  const title = `Locacao - ${tituloImovel || `Imovel ${imovelId}`}`.trim();
+  const emailPagador = validarEmailPagador(contrato);
   const isPrimeiroPagamento = pagamento.percentual_comissao > 0;
-  const title = isPrimeiroPagamento
-    ? `Primeiro pagamento - Contrato #${contrato.id}`
-    : `Pagamento do aluguel - Contrato #${contrato.id}`;
+
+  if (!Number.isFinite(valor) || valor <= 0) {
+    throw criarErro("Valor do pagamento invalido.", 400);
+  }
+
+  if (!Number.isInteger(quantidade) || quantidade <= 0) {
+    throw criarErro("Quantidade do item de pagamento invalida.", 400);
+  }
+
+  if (!title) {
+    throw criarErro("Titulo do pagamento invalido.", 400);
+  }
 
   return {
     items: [
       {
+        id: String(imovelId),
         title,
-        description: contrato.imovel || `Contrato #${contrato.id}`,
-        quantity: 1,
+        description: isPrimeiroPagamento
+          ? `Primeiro pagamento referente ao imovel ${imovelId}`
+          : `Pagamento do aluguel referente ao imovel ${imovelId}`,
+        quantity: quantidade,
         currency_id: "BRL",
-        unit_price: Number(pagamento.valor_total),
+        unit_price: valor,
       },
     ],
-    payer: contrato.locatario_email
+    payer: emailPagador
       ? {
-          email: contrato.locatario_email,
+          email: emailPagador,
           name: contrato.locatario_nome || undefined,
         }
       : undefined,
@@ -230,11 +280,18 @@ function montarPreferencia({ contrato, pagamento }) {
 }
 
 function respostaPreferencia(pagamento) {
+  const initPoint = selecionarInitPoint({
+    checkout_url: pagamento.checkout_url,
+    sandbox_checkout_url: pagamento.sandbox_checkout_url,
+  });
+
   return {
     sucesso: true,
     pagamento_id: pagamento.id,
     contrato_id: pagamento.contrato_id,
     preference_id: pagamento.mercado_pago_preference_id,
+    preferenceId: pagamento.mercado_pago_preference_id,
+    initPoint,
     checkout_url: pagamento.checkout_url,
     sandbox_checkout_url: pagamento.sandbox_checkout_url,
   };
@@ -271,10 +328,21 @@ async function criarPreferencia({ contratoId, imovelId, usuario }) {
     throw criarErro("Informe um contrato ou imovel para pagamento.", 400);
   }
 
-  mercadoPagoService.validarConfiguracaoCheckout();
+  try {
+    mercadoPagoService.validarConfiguracaoCheckout();
+  } catch (error) {
+    throw marcarErroInterno(
+      error,
+      "configuracao_mercado_pago",
+      "ERRO_CONFIGURACAO_MERCADO_PAGO",
+    );
+  }
 
-  const resultado = await pagamentosRepository.withPaymentTransaction(
-    async (connection) => {
+  let resultado;
+
+  try {
+    resultado = await pagamentosRepository.withPaymentTransaction(
+      async (connection) => {
       const contrato = imovelIdNumber
         ? await pagamentosRepository.prepararContratoPorImovelParaPagamentoComLock(
             connection,
@@ -287,6 +355,7 @@ async function criarPreferencia({ contratoId, imovelId, usuario }) {
           );
 
       garantirContratoPagavel(contrato, usuario);
+      validarEmailPagador(contrato);
 
       const pagamentoAberto = await pagamentosRepository.buscarPagamentoAberto(
         connection,
@@ -333,23 +402,48 @@ async function criarPreferencia({ contratoId, imovelId, usuario }) {
         ),
         existente: false,
       };
-    },
-  );
+      },
+    );
+  } catch (error) {
+    if (!error.expose) {
+      marcarErroInterno(error, "banco_pagamento", "ERRO_BANCO_PAGAMENTO");
+    }
+    throw error;
+  }
 
   if (resultado.existente) {
     return respostaPreferencia(resultado.pagamento);
   }
 
-  const preferenceBody = montarPreferencia(resultado);
-  const preference = await mercadoPagoService.criarPreferencia(
-    preferenceBody,
-    resultado.pagamento.idempotency_key,
-  );
+  let preferenceBody;
+  let preference;
 
-  await pagamentosRepository.atualizarPreferencia(
-    resultado.pagamento.id,
-    preference,
-  );
+  try {
+    preferenceBody = montarPreferencia(resultado);
+    preference = await mercadoPagoService.criarPreferencia(
+      preferenceBody,
+      resultado.pagamento.idempotency_key,
+    );
+  } catch (error) {
+    throw marcarErroInterno(
+      error,
+      error.etapa || "mercado_pago_preferencia",
+      error.codigo || "ERRO_CRIAR_PREFERENCIA",
+    );
+  }
+
+  try {
+    await pagamentosRepository.atualizarPreferencia(
+      resultado.pagamento.id,
+      preference,
+    );
+  } catch (error) {
+    throw marcarErroInterno(
+      error,
+      "banco_atualizar_preferencia",
+      "ERRO_ATUALIZAR_PREFERENCIA",
+    );
+  }
 
   const pagamentoAtualizado = await pagamentosRepository.buscarPorId(
     resultado.pagamento.id,
@@ -461,6 +555,10 @@ async function consultarStatusAluguelImovel(imovelId, usuario) {
     valor_total: row.valor_total || row.valor || null,
     valor_comissao: row.valor_comissao || null,
     valor_proprietario: row.valor_proprietario || null,
+    initPoint: selecionarInitPoint({
+      checkout_url: row.checkout_url,
+      sandbox_checkout_url: row.sandbox_checkout_url,
+    }),
     checkout_url: row.checkout_url || null,
     sandbox_checkout_url: row.sandbox_checkout_url || null,
   };
@@ -500,6 +598,11 @@ function montarRespostaConfirmacao(pagamento) {
     valor: pagamento.valor_total ?? pagamento.valor ?? null,
     pago_em: pagamento.pago_em || null,
     criado_em: pagamento.criado_em || null,
+    preferenceId: pagamento.mercado_pago_preference_id || null,
+    initPoint: selecionarInitPoint({
+      checkout_url: pagamento.checkout_url,
+      sandbox_checkout_url: pagamento.sandbox_checkout_url,
+    }),
     checkout_url: pagamento.checkout_url || null,
     sandbox_checkout_url: pagamento.sandbox_checkout_url || null,
   };
