@@ -1,5 +1,6 @@
 const API_URL = window.PortaCertaConfig.API_URL;
 const resolvePath = window.PortaCertaConfig.resolvePath;
+const getWhatsAppUrl = window.PortaCertaConfig.getWhatsAppUrl;
 const API_ORIGIN = new URL(API_URL).origin;
 
 const detailState = {
@@ -194,17 +195,22 @@ function getImovelId() {
   return id;
 }
 
-function normalizarTelefoneWhatsApp(telefone) {
-  const digitos = String(telefone || "").replace(/\D/g, "");
-
-  if (!digitos) return null;
-  const numero = digitos.startsWith("55") ?digitos : `55${digitos}`;
-
-  return numero.length >= 12 && numero.length <= 13 ?numero : null;
-}
-
 function montarMensagemWhatsApp(imovel) {
-  return `Olá! Tenho interesse no imóvel "${imovel.titulo || "Imóvel Porta Certa"}" anunciado no Porta Certa. Gostaria de receber mais informações. Obrigado!`;
+  const codigo = imovel?.codigo || imovel?.id || "Nao informado";
+  const titulo = imovel?.titulo || "Imovel Porta Certa";
+  const cidade = imovel?.cidade || "Nao informada";
+  const link = window.location.href;
+
+  return [
+    "Ol\u00e1! Gostaria de mais informa\u00e7\u00f5es sobre este im\u00f3vel anunciado na Porta Certa.",
+    "",
+    `C\u00f3digo: ${codigo}`,
+    `T\u00edtulo: ${titulo}`,
+    `Cidade: ${cidade}`,
+    "",
+    "Link:",
+    link,
+  ].join("\n");
 }
 
 function getInitials(name) {
@@ -723,19 +729,17 @@ async function confirmarAluguelAtual() {
 function renderWhatsappButton(imovel) {
   const button = document.getElementById("btnWhatsapp");
   const unavailable = document.getElementById("btnWhatsappUnavailable");
-  const telefone = normalizarTelefoneWhatsApp(imovel?.proprietario?.telefone);
 
   if (!button || !unavailable) return;
 
-  if (!telefone) {
+  if (typeof getWhatsAppUrl !== "function") {
     button.hidden = true;
     button.removeAttribute("href");
     unavailable.hidden = false;
     return;
   }
 
-  const mensagem = encodeURIComponent(montarMensagemWhatsApp(imovel));
-  button.href = `https://wa.me/${telefone}?text=${mensagem}`;
+  button.href = getWhatsAppUrl(montarMensagemWhatsApp(imovel));
   button.hidden = false;
   unavailable.hidden = true;
 }
