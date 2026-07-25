@@ -35,7 +35,7 @@ function getDashboardPath(perfil = getUserProfile()) {
     return resolvePath("pages/dashboard-proprietario/index.html");
   }
   if (perfil === "locatario") return resolvePath("pages/dashboard-locatario/index.html");
-  if (perfil === "parceiro") return resolvePath("pages/home/index.html");
+  if (perfil === "parceiro") return resolvePath("index.html");
   return resolvePath("pages/dashboard-usuario/index.html");
 }
 

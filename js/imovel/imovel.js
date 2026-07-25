@@ -1,6 +1,5 @@
 const API_URL = window.PortaCertaConfig.API_URL;
 const resolvePath = window.PortaCertaConfig.resolvePath;
-const getWhatsAppUrl = window.PortaCertaConfig.getWhatsAppUrl;
 const API_ORIGIN = new URL(API_URL).origin;
 
 const detailState = {
@@ -729,17 +728,19 @@ async function confirmarAluguelAtual() {
 function renderWhatsappButton(imovel) {
   const button = document.getElementById("btnWhatsapp");
   const unavailable = document.getElementById("btnWhatsappUnavailable");
+  const getOfficialWhatsAppUrl =
+    window.PortaCertaConfig?.getWhatsAppUrl || window.getPortaCertaWhatsAppUrl;
 
   if (!button || !unavailable) return;
 
-  if (typeof getWhatsAppUrl !== "function") {
+  if (typeof getOfficialWhatsAppUrl !== "function") {
     button.hidden = true;
     button.removeAttribute("href");
     unavailable.hidden = false;
     return;
   }
 
-  button.href = getWhatsAppUrl(montarMensagemWhatsApp(imovel));
+  button.href = getOfficialWhatsAppUrl(montarMensagemWhatsApp(imovel));
   button.hidden = false;
   unavailable.hidden = true;
 }

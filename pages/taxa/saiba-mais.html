@@ -1,0 +1,551 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script>
+      document.documentElement.classList.add("auth-loading");
+      window.setTimeout(() => {
+        document.documentElement.classList.remove("auth-loading");
+      }, 1200);
+    </script>
+    <title>Porta Certa — Taxa única</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500&family=Manrope:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+    />
+
+    <link rel="stylesheet" href="../../css/pages/navbar-auth.css?v=20260723" />
+    <link rel="stylesheet" href="../../css/shared/cookies.css?v=20260723" />
+    <link rel="stylesheet" href="../../css/shared/bug-report.css?v=20260723" />
+    <link rel="stylesheet" href="../../css/taxa/saiba-mais.css?v=20260723" />
+  </head>
+  <body>
+    <header class="tax-navbar" id="taxNavbar">
+      <div class="tax-navbar__inner">
+        <a href="../../index.html" class="brand" aria-label="Porta Certa">
+          <svg
+            class="brand__home-icon"
+            viewBox="0 0 48 48"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+            aria-hidden="true"
+          >
+            <path
+              d="M6 24L24 8L42 24"
+              stroke="currentColor"
+              stroke-width="2.4"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+            <path
+              d="M11 20V39C11 40.1 11.9 41 13 41H35C36.1 41 37 40.1 37 39V20"
+              stroke="currentColor"
+              stroke-width="2.4"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+            <path
+              d="M20 41V28C20 26.9 20.9 26 22 26H26C27.1 26 28 26.9 28 28V41"
+              stroke="currentColor"
+              stroke-width="2.4"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+            <circle cx="24" cy="33" r="1.6" fill="currentColor" />
+          </svg>
+          <span class="brand__text">
+            <strong>PORTA CERTA</strong>
+            <small>Seu novo endereço começa aqui</small>
+          </span>
+        </a>
+
+        <nav class="tax-navbar__menu" aria-label="Navegação principal">
+          <a href="../../index.html">Início</a>
+          <a href="../../index.html#resultsSection">Imóveis</a>
+          <a href="../sobre-nos/index.html">Sobre nós</a>
+          <a href="../ajuda/index.html">Ajuda</a>
+        </nav>
+
+        <div class="tax-navbar__actions">
+          <div class="navbar-auth" data-navbar-auth>
+            <div class="navbar-auth__guest" data-auth-guest>
+              <a href="../login/index.html" class="btn btn--outline">
+                <i class="fa-regular fa-user" aria-hidden="true"></i> Entrar
+              </a>
+              <a href="../cadastro/index.html" class="btn btn--gold"
+                >Cadastrar</a
+              >
+            </div>
+            <div class="navbar-auth__user" data-auth-user hidden>
+              <button
+                class="account-avatar"
+                type="button"
+                data-account-avatar
+                aria-label="Abrir menu da conta"
+                aria-expanded="false"
+              ></button>
+              <a
+                href="../dashboard-usuario/index.html"
+                class="btn btn--gold"
+                data-dashboard-link
+                >Painel</a
+              >
+              <div class="account-menu" data-account-menu hidden>
+                <div class="account-menu__identity">
+                  <strong class="account-menu__name" data-account-name
+                    >Usuário</strong
+                  >
+                  <span class="account-menu__email" data-account-email></span>
+                  <span
+                    class="account-menu__profile"
+                    data-account-profile
+                  ></span>
+                </div>
+                <div class="account-menu__actions">
+                  <a
+                    href="../dashboard-usuario/index.html"
+                    class="btn btn--gold"
+                    data-dashboard-link
+                    >Painel</a
+                  >
+                  <button class="account-logout" type="button" data-logout>
+                    <i class="fa-solid fa-right-from-bracket"></i> Sair
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <button
+            class="menu-button"
+            id="menuButton"
+            type="button"
+            aria-label="Abrir menu"
+            aria-expanded="false"
+            aria-controls="mobileMenu"
+          >
+            <span></span><span></span><span></span>
+          </button>
+        </div>
+      </div>
+
+      <div class="tax-navbar__mobile" id="mobileMenu">
+        <a href="../../index.html">Início</a>
+        <a href="../../index.html#resultsSection">Imóveis</a>
+        <a href="../sobre-nos/index.html">Sobre nós</a>
+        <a href="../ajuda/index.html">Ajuda</a>
+        <div class="navbar-auth navbar-auth--mobile" data-navbar-auth>
+          <div
+            class="navbar-auth__guest tax-navbar__mobile-actions"
+            data-auth-guest
+          >
+            <a href="../login/index.html" class="btn btn--outline-navy"
+              >Entrar</a
+            >
+            <a href="../cadastro/index.html" class="btn btn--navy">Cadastrar</a>
+          </div>
+          <div class="navbar-auth__user" data-auth-user hidden>
+            <button
+              class="account-avatar"
+              type="button"
+              data-account-avatar
+              aria-label="Abrir menu da conta"
+              aria-expanded="false"
+            ></button>
+            <a
+              href="../dashboard-usuario/index.html"
+              class="btn btn--navy"
+              data-dashboard-link
+              >Painel</a
+            >
+            <div class="account-menu" data-account-menu hidden>
+              <div class="account-menu__identity">
+                <strong class="account-menu__name" data-account-name
+                  >Usuário</strong
+                >
+                <span class="account-menu__email" data-account-email></span>
+                <span class="account-menu__profile" data-account-profile></span>
+              </div>
+              <div class="account-menu__actions">
+                <a
+                  href="../dashboard-usuario/index.html"
+                  class="btn btn--gold"
+                  data-dashboard-link
+                  >Painel</a
+                >
+                <button class="account-logout" type="button" data-logout>
+                  <i class="fa-solid fa-right-from-bracket"></i> Sair
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <section class="tax-hero">
+        <div class="tax-hero__inner">
+          <div class="tax-hero__copy reveal">
+            <span class="section-kicker">Taxa única Porta Certa</span>
+            <h1>Uma única taxa.<br />Muito mais economia para você.</h1>
+            <p>
+              Transparência desde o primeiro contato. Você paga apenas uma única
+              comissão equivalente a 50% da primeira mensalidade.
+            </p>
+            <a href="../../index.html#searchForm" class="btn btn--gold">
+              <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+              Encontrar imóvel
+            </a>
+          </div>
+
+          <div class="hero-statement reveal reveal--left">
+            <div class="hero-statement__glow" aria-hidden="true"></div>
+            <i class="fa-solid fa-trophy" aria-hidden="true"></i>
+            <strong>1</strong>
+            <span>cobrança da plataforma por contrato</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="section flow-section">
+        <div class="section__header reveal">
+          <span class="section-kicker">Como funciona?</span>
+          <h2>Da busca ao contrato com clareza em cada etapa.</h2>
+        </div>
+
+        <div class="flow-grid">
+          <article class="flow-card reveal">
+            <div class="card-icon">
+              <i class="fa-solid fa-house-chimney-window"></i>
+            </div>
+            <h3>① Escolha um imóvel</h3>
+            <p>Encontre opções verificadas que combinam com o seu momento.</p>
+          </article>
+          <span class="flow-arrow" aria-hidden="true">↓</span>
+          <article class="flow-card reveal">
+            <div class="card-icon">
+              <i class="fa-regular fa-calendar-check"></i>
+            </div>
+            <h3>② Agende uma visita</h3>
+            <p>Organize a visita com praticidade e acompanhamento digital.</p>
+          </article>
+          <span class="flow-arrow" aria-hidden="true">↓</span>
+          <article class="flow-card reveal">
+            <div class="card-icon">
+              <i class="fa-solid fa-file-signature"></i>
+            </div>
+            <h3>③ Feche a locação</h3>
+            <p>
+              Avance com contrato claro e processo orientado do início ao fim.
+            </p>
+          </article>
+          <span class="flow-arrow" aria-hidden="true">↓</span>
+          <article class="flow-card reveal">
+            <div class="card-icon"><i class="fa-solid fa-medal"></i></div>
+            <h3>④ Pague apenas uma única comissão</h3>
+            <p>
+              A cobrança acontece uma vez, equivalente a 50% da primeira
+              mensalidade.
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <section class="section payment-section">
+        <div class="section__header reveal">
+          <span class="section-kicker">Quanto eu pago?</span>
+          <h2>Um exemplo simples para você visualizar.</h2>
+        </div>
+
+        <div class="payment-card reveal">
+          <div class="payment-card__row">
+            <span>Aluguel</span>
+            <strong>R$ 2.000</strong>
+          </div>
+          <div class="payment-card__row">
+            <span>Primeira mensalidade</span>
+            <strong>R$ 2.000</strong>
+          </div>
+          <div class="payment-card__row payment-card__row--gold">
+            <span>Comissão Porta Certa</span>
+            <strong>R$ 1.000</strong>
+          </div>
+          <div class="payment-card__note">
+            <span>Depois disso</span>
+            <p>
+              Nenhuma cobrança adicional da plataforma durante este contrato.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section class="section benefits-section">
+        <div class="section__header reveal">
+          <span class="section-kicker">Por que cobramos apenas uma vez?</span>
+          <h2>Menos surpresa, mais previsibilidade.</h2>
+        </div>
+
+        <div class="benefits-grid">
+          <article class="benefit-card reveal">
+            <i class="fa-solid fa-check"></i>
+            <h3>Sem mensalidade</h3>
+          </article>
+          <article class="benefit-card reveal">
+            <i class="fa-solid fa-check"></i>
+            <h3>Sem assinatura</h3>
+          </article>
+          <article class="benefit-card reveal">
+            <i class="fa-solid fa-check"></i>
+            <h3>Sem taxas escondidas</h3>
+          </article>
+          <article class="benefit-card reveal">
+            <i class="fa-solid fa-check"></i>
+            <h3>Transparência total</h3>
+          </article>
+        </div>
+      </section>
+
+      <section class="section faq-section">
+        <div class="section__header reveal">
+          <span class="section-kicker">Perguntas Frequentes</span>
+          <h2>Respostas diretas sobre a taxa única.</h2>
+        </div>
+
+        <div class="faq-list">
+          <article class="faq-item reveal">
+            <button class="faq-question" type="button" aria-expanded="false">
+              Por que existe essa taxa?
+              <i class="fa-solid fa-chevron-down"></i>
+            </button>
+            <div class="faq-answer">
+              <p>
+                Ela remunera a plataforma pela conexão, organização do processo,
+                segurança operacional e suporte até a locação.
+              </p>
+            </div>
+          </article>
+          <article class="faq-item reveal">
+            <button class="faq-question" type="button" aria-expanded="false">
+              Pago novamente nos próximos meses?
+              <i class="fa-solid fa-chevron-down"></i>
+            </button>
+            <div class="faq-answer">
+              <p>
+                Não. Depois da comissão única, não há novas cobranças da
+                plataforma durante este contrato.
+              </p>
+            </div>
+          </article>
+          <article class="faq-item reveal">
+            <button class="faq-question" type="button" aria-expanded="false">
+              Se eu renovar o contrato pago novamente?
+              <i class="fa-solid fa-chevron-down"></i>
+            </button>
+            <div class="faq-answer">
+              <p>
+                A taxa está vinculada ao contrato. Uma nova cobrança só se
+                aplica quando houver um novo contrato intermediado pela
+                plataforma.
+              </p>
+            </div>
+          </article>
+          <article class="faq-item reveal">
+            <button class="faq-question" type="button" aria-expanded="false">
+              Existe alguma assinatura?
+              <i class="fa-solid fa-chevron-down"></i>
+            </button>
+            <div class="faq-answer">
+              <p>
+                Não existe mensalidade ou assinatura recorrente para o locatário
+                neste contrato.
+              </p>
+            </div>
+          </article>
+          <article class="faq-item reveal">
+            <button class="faq-question" type="button" aria-expanded="false">
+              Como funciona o pagamento?
+              <i class="fa-solid fa-chevron-down"></i>
+            </button>
+            <div class="faq-answer">
+              <p>
+                O pagamento é feito pelo fluxo seguro da plataforma, com
+                registro da transação e confirmação digital.
+              </p>
+            </div>
+          </article>
+          <article class="faq-item reveal">
+            <button class="faq-question" type="button" aria-expanded="false">
+              Posso cancelar?
+              <i class="fa-solid fa-chevron-down"></i>
+            </button>
+            <div class="faq-answer">
+              <p>
+                Você pode interromper o processo antes da contratação conforme
+                as condições apresentadas no atendimento e no contrato.
+              </p>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="section compare-section">
+        <div class="section__header reveal">
+          <span class="section-kicker">Comparativo</span>
+          <h2>Porta Certa vs imobiliária tradicional.</h2>
+        </div>
+
+        <div class="compare-card reveal">
+          <table>
+            <thead>
+              <tr>
+                <th>Critério</th>
+                <th>Porta Certa</th>
+                <th>Imobiliária tradicional</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Taxa única</td>
+                <td><i class="fa-solid fa-check"></i> Sim</td>
+                <td>Geralmente variável</td>
+              </tr>
+              <tr>
+                <td>Transparência</td>
+                <td><i class="fa-solid fa-check"></i> Clara desde o início</td>
+                <td>Pode depender do processo</td>
+              </tr>
+              <tr>
+                <td>Processo digital</td>
+                <td><i class="fa-solid fa-check"></i> Sim</td>
+                <td>Nem sempre</td>
+              </tr>
+              <tr>
+                <td>Visitas organizadas</td>
+                <td><i class="fa-solid fa-check"></i> Sim</td>
+                <td>Varia por atendimento</td>
+              </tr>
+              <tr>
+                <td>Pagamento protegido</td>
+                <td><i class="fa-solid fa-check"></i> Sim</td>
+                <td>Depende da operação</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="final-cta reveal">
+        <div>
+          <span class="section-kicker">Próximo passo</span>
+          <h2>Ainda procurando um imóvel?</h2>
+        </div>
+        <a href="../../index.html#searchForm" class="btn btn--gold">
+          <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+          Buscar imóveis
+        </a>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="site-footer__inner">
+        <div class="footer-brand">
+          <a href="../../index.html" class="brand">
+            <svg
+              class="brand__home-icon"
+              viewBox="0 0 48 48"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+              aria-hidden="true"
+            >
+              <path
+                d="M6 24L24 8L42 24"
+                stroke="currentColor"
+                stroke-width="2.4"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+              <path
+                d="M11 20V39C11 40.1 11.9 41 13 41H35C36.1 41 37 40.1 37 39V20"
+                stroke="currentColor"
+                stroke-width="2.4"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+              <path
+                d="M20 41V28C20 26.9 20.9 26 22 26H26C27.1 26 28 26.9 28 28V41"
+                stroke="currentColor"
+                stroke-width="2.4"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+              <circle cx="24" cy="33" r="1.6" fill="currentColor" />
+            </svg>
+            <span class="brand__text">
+              <strong>PORTA CERTA</strong>
+              <small>Aluguel simples, seguro e digital.</small>
+            </span>
+          </a>
+          <p>
+            Plataforma tecnológica para aproximar pessoas, proprietários e
+            imóveis com mais clareza em cada etapa.
+          </p>
+        </div>
+
+        <div class="footer-col">
+          <h3>Links rápidos</h3>
+          <a href="../../index.html">Início</a>
+          <a href="../../index.html#resultsSection">Imóveis</a>
+          <a href="../sobre-nos/index.html">Sobre nós</a>
+          <a href="../cadastro/index.html" data-auth-guest-global>Cadastrar</a>
+        </div>
+
+        <div class="footer-col">
+          <h3>Contato</h3>
+          <a href="mailto:suporte@portacerta.com.br"
+            >suporte@portacerta.com.br</a
+          >
+          <a href="tel:+5500000000000">(00) 00000-0000</a>
+          <span>Brasil</span>
+        </div>
+
+        <div class="footer-col">
+          <h3>Redes sociais</h3>
+          <div class="socials">
+            <a href="https://www.instagram.com/" aria-label="Instagram"
+              ><i class="fa-brands fa-instagram" aria-hidden="true"></i
+            ></a>
+            <a href="https://www.linkedin.com/" aria-label="LinkedIn"
+              ><i class="fa-brands fa-linkedin-in" aria-hidden="true"></i
+            ></a>
+            <a href="https://www.facebook.com/" aria-label="Facebook"
+              ><i class="fa-brands fa-facebook-f" aria-hidden="true"></i
+            ></a>
+            <a href="https://www.youtube.com/" aria-label="YouTube"
+              ><i class="fa-brands fa-youtube" aria-hidden="true"></i
+            ></a>
+          </div>
+        </div>
+      </div>
+      <div class="copyright">
+        © <span id="currentYear">2026</span> Porta Certa. Todos os direitos
+        reservados.
+      </div>
+    </footer>
+
+    <script src="../../js/config.js?v=20260723"></script>
+    <script src="../../js/shared/navbar-auth.js?v=20260723"></script>
+    <script src="../../js/taxa/saiba-mais.js?v=20260723"></script>
+    <script src="../../js/shared/cookies-consent.js?v=20260723"></script>
+    <script src="../../js/shared/bug-report.js?v=20260723"></script>
+  </body>
+</html>

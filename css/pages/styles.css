@@ -370,14 +370,14 @@ ul {
 /* ============================================================
    SUA IMAGEM AQUI
    Troque a linha abaixo pelo caminho da sua foto, por exemplo:
-   background-image: url('../../assets/fachada-noturna.jpg');
+   background-image: none;
    Dica: fotos ao entardecer/noite com luz quente combinam melhor
    com os overlays configurados logo abaixo.
 ============================================================ */
 .hero__bg-image {
   position: absolute;
   inset: 0;
-  background-image: none; /* <- coloque sua url('...') aqui */
+  background-image: none; /* <- configure sua imagem aqui */
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
@@ -407,10 +407,19 @@ ul {
 .hero__content {
   position: relative;
   z-index: 2;
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  align-items: center;
+  gap: 48px;
   width: 100%;
   max-width: 1440px;
   margin: 0 auto;
   padding: 150px 32px 0;
+}
+
+.hero-left,
+.hero-promo {
+  min-width: 0;
 }
 
 .hero__title {
@@ -496,6 +505,142 @@ ul {
   font-size: 0.86rem;
   font-style: normal;
   color: rgba(255, 255, 255, 0.7);
+}
+
+.hero-promo {
+  position: relative;
+  z-index: 3;
+  display: grid;
+  grid-template-columns: clamp(130px, 25%, 190px) minmax(0, 1fr);
+  align-items: center;
+  gap: 30px;
+  width: 100%;
+  max-width: 100%;
+  min-height: 340px;
+  margin: 0;
+  padding: 42px 48px;
+  overflow: hidden;
+  border: 1px solid rgba(232, 199, 102, 0.22);
+  border-radius: 18px;
+  background:
+    linear-gradient(120deg, rgba(7, 26, 46, 0.96), rgba(5, 15, 28, 0.88)),
+    radial-gradient(circle at 84% 72%, rgba(232, 199, 102, 0.09), transparent 38%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    0 28px 70px rgba(0, 0, 0, 0.26);
+  opacity: 0;
+  animation: promoFadeIn 0.9s 1.05s var(--ease) forwards;
+}
+
+.hero-promo::before,
+.hero-promo::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+}
+
+.hero-promo::before {
+  inset: 18px 18px auto auto;
+  width: 112px;
+  height: 112px;
+  opacity: 0.24;
+  background-image: radial-gradient(var(--gold-light) 1px, transparent 1px);
+  background-size: 12px 12px;
+}
+
+.hero-promo::after {
+  top: 52px;
+  bottom: 52px;
+  left: clamp(178px, 28%, 238px);
+  width: 1px;
+  background: linear-gradient(transparent, rgba(232, 199, 102, 0.4), transparent);
+}
+
+.hero-promo__icon {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 126px;
+  height: 126px;
+  justify-self: center;
+  color: var(--gold-light);
+  filter: drop-shadow(0 10px 22px rgba(212, 175, 55, 0.18));
+}
+
+.hero-promo__icon::before {
+  content: "";
+  position: absolute;
+  inset: -26px;
+  z-index: -1;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(232, 199, 102, 0.22), transparent 62%);
+}
+
+.hero-promo__icon::after {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  border: 1px solid rgba(232, 199, 102, 0.2);
+  border-radius: 50%;
+}
+
+.hero-promo__icon i {
+  font-size: 5.8rem;
+  background: linear-gradient(135deg, var(--gold-light), var(--gold));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.hero-promo__icon strong {
+  position: absolute;
+  top: 40px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  color: var(--navy-deep);
+  font-size: 2.18rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.hero-promo__content {
+  position: relative;
+  z-index: 1;
+  min-width: 0;
+}
+
+.hero-promo__title {
+  max-width: 510px;
+  margin-bottom: 14px;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(2rem, 3vw, 3.05rem);
+  line-height: 1.14;
+  letter-spacing: 0;
+  color: var(--white);
+}
+
+.hero-promo__text {
+  max-width: 520px;
+  margin-bottom: 26px;
+  color: rgba(255, 255, 255, 0.78);
+  font-size: 1rem;
+  line-height: 1.55;
+}
+
+.hero-promo__button {
+  padding-inline: 26px;
+}
+
+@keyframes promoFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 
 @keyframes riseIn {
@@ -627,7 +772,12 @@ ul {
 /* ---------------------------------------------------------------
    Responsive
 --------------------------------------------------------------- */
-@media (max-width: 1080px) {
+@media (max-width: 1100px) {
+  .hero__content {
+    grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+    gap: 32px;
+  }
+
   .search-bar {
     grid-template-columns: 1fr 1fr;
   }
@@ -652,7 +802,15 @@ ul {
     padding-bottom: 300px;
   }
   .hero__content {
+    grid-template-columns: 1fr;
+    gap: 30px;
     padding-top: 130px;
+  }
+  .hero-promo {
+    min-height: auto;
+  }
+  .hero-promo::after {
+    left: 178px;
   }
   .search-wrap {
     bottom: 42px;
@@ -671,6 +829,45 @@ ul {
   }
   .hero__title {
     font-size: clamp(2rem, 8vw, 2.5rem);
+  }
+  .hero-promo {
+    grid-template-columns: 74px minmax(0, 1fr);
+    gap: 16px;
+    width: 100%;
+    padding: 22px;
+    border-radius: 18px;
+  }
+  .hero-promo::before {
+    width: 82px;
+    height: 82px;
+    background-size: 10px 10px;
+  }
+  .hero-promo::after {
+    display: none;
+  }
+  .hero-promo__icon {
+    width: 68px;
+    height: 68px;
+  }
+  .hero-promo__icon::before {
+    inset: -18px;
+  }
+  .hero-promo__icon i {
+    font-size: 3.4rem;
+  }
+  .hero-promo__icon strong {
+    top: 22px;
+    font-size: 1.28rem;
+  }
+  .hero-promo__title {
+    font-size: 1.5rem;
+  }
+  .hero-promo__text {
+    margin-bottom: 18px;
+    font-size: 0.9rem;
+  }
+  .hero-promo__button {
+    width: 100%;
   }
   .search-wrap {
     padding: 0 16px;

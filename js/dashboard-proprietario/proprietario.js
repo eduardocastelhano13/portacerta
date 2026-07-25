@@ -1,4 +1,4 @@
-﻿/* =========================================================================
+/* =========================================================================
    PORTA CERTA - Painel do Proprietário
    Integração com API real do proprietário.
    ========================================================================= */
@@ -216,7 +216,7 @@ function getRedirectPathByPerfil(perfil) {
   }
 
   if (normalizedPerfil === "parceiro") {
-    return "../home/index.html";
+    return resolvePath("index.html");
   }
 
   return "../dashboard-usuario/index.html";

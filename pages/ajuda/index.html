@@ -23,15 +23,19 @@
       href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
     />
 
-    <link rel="stylesheet" href="../../css/pages/ajuda.css" />
-    <link rel="stylesheet" href="../../css/pages/navbar-auth.css" />
-    <link rel="stylesheet" href="../../css/shared/cookies.css" />
-    <link rel="stylesheet" href="../../css/shared/bug-report.css" />
+    <link rel="stylesheet" href="../../css/pages/ajuda.css?v=20260723" />
+    <link rel="stylesheet" href="../../css/pages/navbar-auth.css?v=20260723" />
+    <link rel="stylesheet" href="../../css/shared/cookies.css?v=20260723" />
+    <link rel="stylesheet" href="../../css/shared/bug-report.css?v=20260723" />
   </head>
   <body>
     <header class="help-navbar" id="helpNavbar">
       <div class="help-navbar__inner">
-        <a href="../../pages/home/index.html" class="brand" aria-label="Porta Certa">
+        <a
+          href="../../index.html"
+          class="brand"
+          aria-label="Porta Certa"
+        >
           <svg
             class="brand__home-icon"
             viewBox="0 0 48 48"
@@ -39,9 +43,27 @@
             xmlns="http://www.w3.org/2000/svg"
             aria-hidden="true"
           >
-            <path d="M6 24L24 8L42 24" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
-            <path d="M11 20V39C11 40.1 11.9 41 13 41H35C36.1 41 37 40.1 37 39V20" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
-            <path d="M20 41V28C20 26.9 20.9 26 22 26H26C27.1 26 28 26.9 28 28V41" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+            <path
+              d="M6 24L24 8L42 24"
+              stroke="currentColor"
+              stroke-width="2.4"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+            <path
+              d="M11 20V39C11 40.1 11.9 41 13 41H35C36.1 41 37 40.1 37 39V20"
+              stroke="currentColor"
+              stroke-width="2.4"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+            <path
+              d="M20 41V28C20 26.9 20.9 26 22 26H26C27.1 26 28 26.9 28 28V41"
+              stroke="currentColor"
+              stroke-width="2.4"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
             <circle cx="24" cy="33" r="1.6" fill="currentColor" />
           </svg>
           <span class="brand__text">
@@ -51,10 +73,15 @@
         </a>
 
         <nav class="help-navbar__menu" aria-label="Navegação principal">
-          <a href="../../pages/home/index.html">Início</a>
-          <a href="../../pages/home/index.html#resultsSection">Imóveis</a>
+          <a href="../../index.html">Início</a>
+          <a href="../../index.html#resultsSection">Imóveis</a>
           <a href="../../pages/sobre-nos/index.html">Sobre nós</a>
-          <a href="../../pages/ajuda/index.html" class="is-active" aria-current="page">Ajuda</a>
+          <a
+            href="../../pages/ajuda/index.html"
+            class="is-active"
+            aria-current="page"
+            >Ajuda</a
+          >
         </nav>
 
         <div class="help-navbar__actions">
@@ -75,17 +102,28 @@
                 aria-label="Abrir menu da conta"
                 aria-expanded="false"
               ></button>
-              <a href="../../pages/dashboard-usuario/index.html" class="btn btn--gold" data-dashboard-link
+              <a
+                href="../../pages/dashboard-usuario/index.html"
+                class="btn btn--gold"
+                data-dashboard-link
                 >Painel</a
               >
               <div class="account-menu" data-account-menu hidden>
                 <div class="account-menu__identity">
-                  <strong class="account-menu__name" data-account-name>Usuário</strong>
+                  <strong class="account-menu__name" data-account-name
+                    >Usuário</strong
+                  >
                   <span class="account-menu__email" data-account-email></span>
-                  <span class="account-menu__profile" data-account-profile></span>
+                  <span
+                    class="account-menu__profile"
+                    data-account-profile
+                  ></span>
                 </div>
                 <div class="account-menu__actions">
-                  <a href="../../pages/dashboard-usuario/index.html" class="btn btn--gold" data-dashboard-link
+                  <a
+                    href="../../pages/dashboard-usuario/index.html"
+                    class="btn btn--gold"
+                    data-dashboard-link
                     >Painel</a
                   >
                   <button class="account-logout" type="button" data-logout>
@@ -109,12 +147,20 @@
       </div>
 
       <div class="help-navbar__mobile" id="mobileMenu">
-        <a href="../../pages/home/index.html">Início</a>
-        <a href="../../pages/home/index.html#resultsSection">Imóveis</a>
+        <a href="../../index.html">Início</a>
+        <a href="../../index.html#resultsSection">Imóveis</a>
         <a href="../../pages/sobre-nos/index.html">Sobre nós</a>
-        <a href="../../pages/ajuda/index.html" class="is-active" aria-current="page">Ajuda</a>
+        <a
+          href="../../pages/ajuda/index.html"
+          class="is-active"
+          aria-current="page"
+          >Ajuda</a
+        >
         <div class="navbar-auth navbar-auth--mobile" data-navbar-auth>
-          <div class="navbar-auth__guest help-navbar__mobile-actions" data-auth-guest>
+          <div
+            class="navbar-auth__guest help-navbar__mobile-actions"
+            data-auth-guest
+          >
             <a href="../../pages/login/index.html" class="btn btn--outline-navy"
               >Entrar</a
             >
@@ -130,17 +176,25 @@
               aria-label="Abrir menu da conta"
               aria-expanded="false"
             ></button>
-            <a href="../../pages/dashboard-usuario/index.html" class="btn btn--navy" data-dashboard-link
+            <a
+              href="../../pages/dashboard-usuario/index.html"
+              class="btn btn--navy"
+              data-dashboard-link
               >Painel</a
             >
             <div class="account-menu" data-account-menu hidden>
               <div class="account-menu__identity">
-                <strong class="account-menu__name" data-account-name>Usuário</strong>
+                <strong class="account-menu__name" data-account-name
+                  >Usuário</strong
+                >
                 <span class="account-menu__email" data-account-email></span>
                 <span class="account-menu__profile" data-account-profile></span>
               </div>
               <div class="account-menu__actions">
-                <a href="../../pages/dashboard-usuario/index.html" class="btn btn--gold" data-dashboard-link
+                <a
+                  href="../../pages/dashboard-usuario/index.html"
+                  class="btn btn--gold"
+                  data-dashboard-link
                   >Painel</a
                 >
                 <button class="account-logout" type="button" data-logout>
@@ -160,8 +214,8 @@
           <span class="eyebrow">Central de ajuda</span>
           <h1>Como podemos ajudar?</h1>
           <p>
-            Encontre respostas sobre imóveis, visitas, contratos, pagamentos e
-            o uso da plataforma.
+            Encontre respostas sobre imóveis, visitas, contratos, pagamentos e o
+            uso da plataforma.
           </p>
 
           <form class="help-search" id="helpSearchForm" role="search">
@@ -200,42 +254,90 @@
           </div>
 
           <div class="category-grid" id="categoryGrid">
-            <button class="category-card reveal" type="button" data-category="imovel" data-search-text="encontrar imovel pesquisa detalhes busca disponiveis alugar">
-              <i class="fa-solid fa-house-chimney-window" aria-hidden="true"></i>
+            <button
+              class="category-card reveal"
+              type="button"
+              data-category="imovel"
+              data-search-text="encontrar imovel pesquisa detalhes busca disponiveis alugar"
+            >
+              <i
+                class="fa-solid fa-house-chimney-window"
+                aria-hidden="true"
+              ></i>
               <strong>Encontrar um imóvel</strong>
               <span>Pesquisa, filtros, detalhes e imóveis disponíveis.</span>
             </button>
-            <button class="category-card reveal" type="button" data-category="visitas" data-search-text="agendar visitas agenda status cancelar aprovar recusar locatario usuario">
+            <button
+              class="category-card reveal"
+              type="button"
+              data-category="visitas"
+              data-search-text="agendar visitas agenda status cancelar aprovar recusar locatario usuario"
+            >
               <i class="fa-regular fa-calendar-check" aria-hidden="true"></i>
               <strong>Agendar visitas</strong>
               <span>Solicitações, status, cancelamento e acompanhamento.</span>
             </button>
-            <button class="category-card reveal" type="button" data-category="conta" data-search-text="conta acesso login cadastro senha perfil sair dados">
+            <button
+              class="category-card reveal"
+              type="button"
+              data-category="conta"
+              data-search-text="conta acesso login cadastro senha perfil sair dados"
+            >
               <i class="fa-regular fa-user" aria-hidden="true"></i>
               <strong>Conta e acesso</strong>
               <span>Cadastro, login, perfis, senha e dados pessoais.</span>
             </button>
-            <button class="category-card reveal" type="button" data-category="proprietarios" data-search-text="proprietarios anunciar cadastrar imoveis imagens painel editar excluir">
+            <button
+              class="category-card reveal"
+              type="button"
+              data-category="proprietarios"
+              data-search-text="proprietarios anunciar cadastrar imoveis imagens painel editar excluir"
+            >
               <i class="fa-solid fa-key" aria-hidden="true"></i>
               <strong>Proprietários</strong>
-              <span>Anúncios, imagens, painel e gestão dos próprios imóveis.</span>
+              <span
+                >Anúncios, imagens, painel e gestão dos próprios imóveis.</span
+              >
             </button>
-            <button class="category-card reveal" type="button" data-category="contratos" data-search-text="contratos locacao assinatura alugado processo acompanhar">
+            <button
+              class="category-card reveal"
+              type="button"
+              data-category="contratos"
+              data-search-text="contratos locacao assinatura alugado processo acompanhar"
+            >
               <i class="fa-solid fa-file-signature" aria-hidden="true"></i>
               <strong>Contratos</strong>
               <span>Informações da locação e acompanhamento contratual.</span>
             </button>
-            <button class="category-card reveal" type="button" data-category="pagamentos" data-search-text="pagamentos mercado pago checkout alugar agora comissao primeiro pagamento cobranca status pix cartao boleto">
+            <button
+              class="category-card reveal"
+              type="button"
+              data-category="pagamentos"
+              data-search-text="pagamentos mercado pago checkout alugar agora comissao primeiro pagamento cobranca status pix cartao boleto"
+            >
               <i class="fa-solid fa-credit-card" aria-hidden="true"></i>
               <strong>Pagamentos</strong>
-              <span>Checkout, comissão do primeiro pagamento e status da locação.</span>
+              <span
+                >Checkout, comissão do primeiro pagamento e status da
+                locação.</span
+              >
             </button>
-            <button class="category-card reveal" type="button" data-category="seguranca" data-search-text="seguranca permissoes dados protegido admin administrador acesso">
+            <button
+              class="category-card reveal"
+              type="button"
+              data-category="seguranca"
+              data-search-text="seguranca permissoes dados protegido admin administrador acesso"
+            >
               <i class="fa-solid fa-shield-halved" aria-hidden="true"></i>
               <strong>Segurança</strong>
               <span>Proteção de dados, permissões e acesso por perfil.</span>
             </button>
-            <button class="category-card reveal" type="button" data-category="suporte" data-search-text="suporte tecnico contato ajuda formulario email problema">
+            <button
+              class="category-card reveal"
+              type="button"
+              data-category="suporte"
+              data-search-text="suporte tecnico contato ajuda formulario email problema"
+            >
               <i class="fa-solid fa-headset" aria-hidden="true"></i>
               <strong>Suporte técnico</strong>
               <span>Canais de contato e orientação para problemas de uso.</span>
@@ -255,180 +357,719 @@
           <div class="empty-state" id="emptyState" hidden>
             <i class="fa-regular fa-face-smile" aria-hidden="true"></i>
             <h3>Nenhum resultado encontrado</h3>
-            <p>Tente buscar por “visita”, “contrato”, “pagamento”, “senha” ou “proprietário”.</p>
-            <button class="btn btn--navy" type="button" data-clear-filters>Limpar busca</button>
+            <p>
+              Tente buscar por “visita”, “contrato”, “pagamento”, “senha” ou
+              “proprietário”.
+            </p>
+            <button class="btn btn--navy" type="button" data-clear-filters>
+              Limpar busca
+            </button>
           </div>
 
           <div class="faq-list" id="faqList">
             <div class="faq-group" data-group="geral">
               <h3>Geral</h3>
-              <article class="faq-item" data-category="imovel" data-search-text="o que e porta certa plataforma tecnologica conexao gestao imoveis proprietarios usuarios">
-                <button class="faq-question" type="button" aria-expanded="false">
-                  <span>O que é o Porta Certa?</span><i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
+              <article
+                class="faq-item"
+                data-category="imovel"
+                data-search-text="o que e porta certa plataforma tecnologica conexao gestao imoveis proprietarios usuarios"
+              >
+                <button
+                  class="faq-question"
+                  type="button"
+                  aria-expanded="false"
+                >
+                  <span>O que é o Porta Certa?</span
+                  ><i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
                 </button>
                 <div class="faq-answer">
-                  <p>O Porta Certa é uma plataforma tecnológica que conecta pessoas que procuram imóveis a proprietários que desejam anunciar seus imóveis com mais organização, transparência e praticidade.</p>
+                  <p>
+                    O Porta Certa é uma plataforma tecnológica que conecta
+                    pessoas que procuram imóveis a proprietários que desejam
+                    anunciar seus imóveis com mais organização, transparência e
+                    praticidade.
+                  </p>
                 </div>
               </article>
-              <article class="faq-item" data-category="imovel" data-search-text="porta certa imobiliaria tradicional plataforma tecnologica conexao">
-                <button class="faq-question" type="button" aria-expanded="false">
-                  <span>O Porta Certa é uma imobiliária?</span><i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
+              <article
+                class="faq-item"
+                data-category="imovel"
+                data-search-text="porta certa imobiliaria tradicional plataforma tecnologica conexao"
+              >
+                <button
+                  class="faq-question"
+                  type="button"
+                  aria-expanded="false"
+                >
+                  <span>O Porta Certa é uma imobiliária?</span
+                  ><i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
                 </button>
                 <div class="faq-answer">
-                  <p>Não. O Porta Certa não é uma imobiliária tradicional. Somos uma plataforma tecnológica de conexão e gestão para facilitar a jornada de locação residencial.</p>
+                  <p>
+                    Não. O Porta Certa não é uma imobiliária tradicional. Somos
+                    uma plataforma tecnológica de conexão e gestão para
+                    facilitar a jornada de locação residencial.
+                  </p>
                 </div>
               </article>
-              <article class="faq-item" data-category="imovel" data-search-text="preciso criar conta pesquisar imoveis sem login visitantes">
-                <button class="faq-question" type="button" aria-expanded="false">
-                  <span>Preciso criar uma conta para pesquisar imóveis?</span><i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
+              <article
+                class="faq-item"
+                data-category="imovel"
+                data-search-text="preciso criar conta pesquisar imoveis sem login visitantes"
+              >
+                <button
+                  class="faq-question"
+                  type="button"
+                  aria-expanded="false"
+                >
+                  <span>Preciso criar uma conta para pesquisar imóveis?</span
+                  ><i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
                 </button>
                 <div class="faq-answer">
-                  <p>Não. Visitantes podem pesquisar imóveis e consultar detalhes públicos sem login. A conta é necessária para ações como agendar visitas e acompanhar solicitações.</p>
+                  <p>
+                    Não. Visitantes podem pesquisar imóveis e consultar detalhes
+                    públicos sem login. A conta é necessária para ações como
+                    agendar visitas e acompanhar solicitações.
+                  </p>
                 </div>
               </article>
-              <article class="faq-item" data-category="imovel" data-search-text="como encontro imoveis disponiveis busca filtros detalhes">
-                <button class="faq-question" type="button" aria-expanded="false">
-                  <span>Como encontro imóveis disponíveis?</span><i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
+              <article
+                class="faq-item"
+                data-category="imovel"
+                data-search-text="como encontro imoveis disponiveis busca filtros detalhes"
+              >
+                <button
+                  class="faq-question"
+                  type="button"
+                  aria-expanded="false"
+                >
+                  <span>Como encontro imóveis disponíveis?</span
+                  ><i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
                 </button>
                 <div class="faq-answer">
-                  <p>Acesse a página inicial, use a busca e os filtros disponíveis, veja os cards de imóveis e abra a página de detalhes para conferir informações do anúncio.</p>
+                  <p>
+                    Acesse a página inicial, use a busca e os filtros
+                    disponíveis, veja os cards de imóveis e abra a página de
+                    detalhes para conferir informações do anúncio.
+                  </p>
                 </div>
               </article>
             </div>
 
             <div class="faq-group" data-group="visitas">
               <h3>Visitas</h3>
-              <article class="faq-item" data-category="visitas" data-search-text="preciso estar logado agendar visita perfil usuario locatario">
-                <button class="faq-question" type="button" aria-expanded="false"><span>Preciso estar logado para agendar uma visita?</span><i class="fa-solid fa-chevron-down" aria-hidden="true"></i></button>
-                <div class="faq-answer"><p>Sim. Para agendar visitas, é necessário estar logado com perfil de usuário ou locatário.</p></div>
+              <article
+                class="faq-item"
+                data-category="visitas"
+                data-search-text="preciso estar logado agendar visita perfil usuario locatario"
+              >
+                <button
+                  class="faq-question"
+                  type="button"
+                  aria-expanded="false"
+                >
+                  <span>Preciso estar logado para agendar uma visita?</span
+                  ><i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
+                </button>
+                <div class="faq-answer">
+                  <p>
+                    Sim. Para agendar visitas, é necessário estar logado com
+                    perfil de usuário ou locatário.
+                  </p>
+                </div>
               </article>
-              <article class="faq-item" data-category="visitas" data-search-text="quais perfis podem agendar visitas usuario locatario">
-                <button class="faq-question" type="button" aria-expanded="false"><span>Quais perfis podem agendar visitas?</span><i class="fa-solid fa-chevron-down" aria-hidden="true"></i></button>
-                <div class="faq-answer"><p>Os perfis de usuário comum e locatário podem solicitar visitas. Proprietários gerenciam solicitações recebidas nos imóveis vinculados a eles.</p></div>
+              <article
+                class="faq-item"
+                data-category="visitas"
+                data-search-text="quais perfis podem agendar visitas usuario locatario"
+              >
+                <button
+                  class="faq-question"
+                  type="button"
+                  aria-expanded="false"
+                >
+                  <span>Quais perfis podem agendar visitas?</span
+                  ><i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
+                </button>
+                <div class="faq-answer">
+                  <p>
+                    Os perfis de usuário comum e locatário podem solicitar
+                    visitas. Proprietários gerenciam solicitações recebidas nos
+                    imóveis vinculados a eles.
+                  </p>
+                </div>
               </article>
-              <article class="faq-item" data-category="visitas" data-search-text="acompanho status minha visita dashboard usuario locatario">
-                <button class="faq-question" type="button" aria-expanded="false"><span>Como acompanho o status da minha visita?</span><i class="fa-solid fa-chevron-down" aria-hidden="true"></i></button>
-                <div class="faq-answer"><p>Depois de entrar na conta, acesse o dashboard do usuário ou locatário e consulte a seção de visitas para ver status e informações da solicitação.</p></div>
+              <article
+                class="faq-item"
+                data-category="visitas"
+                data-search-text="acompanho status minha visita dashboard usuario locatario"
+              >
+                <button
+                  class="faq-question"
+                  type="button"
+                  aria-expanded="false"
+                >
+                  <span>Como acompanho o status da minha visita?</span
+                  ><i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
+                </button>
+                <div class="faq-answer">
+                  <p>
+                    Depois de entrar na conta, acesse o dashboard do usuário ou
+                    locatário e consulte a seção de visitas para ver status e
+                    informações da solicitação.
+                  </p>
+                </div>
               </article>
-              <article class="faq-item" data-category="visitas" data-search-text="posso cancelar uma visita pendente cancelamento">
-                <button class="faq-question" type="button" aria-expanded="false"><span>Posso cancelar uma visita?</span><i class="fa-solid fa-chevron-down" aria-hidden="true"></i></button>
-                <div class="faq-answer"><p>Sim, quando a visita ainda está pendente. Solicitações já processadas podem seguir regras específicas do fluxo de atendimento.</p></div>
+              <article
+                class="faq-item"
+                data-category="visitas"
+                data-search-text="posso cancelar uma visita pendente cancelamento"
+              >
+                <button
+                  class="faq-question"
+                  type="button"
+                  aria-expanded="false"
+                >
+                  <span>Posso cancelar uma visita?</span
+                  ><i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
+                </button>
+                <div class="faq-answer">
+                  <p>
+                    Sim, quando a visita ainda está pendente. Solicitações já
+                    processadas podem seguir regras específicas do fluxo de
+                    atendimento.
+                  </p>
+                </div>
               </article>
-              <article class="faq-item" data-category="visitas" data-search-text="proprietario aprovar recusar visita solicitacao">
-                <button class="faq-question" type="button" aria-expanded="false"><span>O proprietário pode aprovar ou recusar a visita?</span><i class="fa-solid fa-chevron-down" aria-hidden="true"></i></button>
-                <div class="faq-answer"><p>Sim. O proprietário acompanha as solicitações relacionadas aos próprios imóveis e pode aprovar ou recusar visitas conforme disponibilidade.</p></div>
+              <article
+                class="faq-item"
+                data-category="visitas"
+                data-search-text="proprietario aprovar recusar visita solicitacao"
+              >
+                <button
+                  class="faq-question"
+                  type="button"
+                  aria-expanded="false"
+                >
+                  <span>O proprietário pode aprovar ou recusar a visita?</span
+                  ><i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
+                </button>
+                <div class="faq-answer">
+                  <p>
+                    Sim. O proprietário acompanha as solicitações relacionadas
+                    aos próprios imóveis e pode aprovar ou recusar visitas
+                    conforme disponibilidade.
+                  </p>
+                </div>
               </article>
             </div>
 
             <div class="faq-group" data-group="conta">
               <h3>Conta</h3>
-              <article class="faq-item" data-category="conta" data-search-text="como criar conta cadastro entrar">
-                <button class="faq-question" type="button" aria-expanded="false"><span>Como criar uma conta?</span><i class="fa-solid fa-chevron-down" aria-hidden="true"></i></button>
-                <div class="faq-answer"><p>Clique em “Cadastrar”, preencha seus dados e escolha o perfil adequado. Depois, use “Entrar” para acessar o painel correspondente.</p></div>
+              <article
+                class="faq-item"
+                data-category="conta"
+                data-search-text="como criar conta cadastro entrar"
+              >
+                <button
+                  class="faq-question"
+                  type="button"
+                  aria-expanded="false"
+                >
+                  <span>Como criar uma conta?</span
+                  ><i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
+                </button>
+                <div class="faq-answer">
+                  <p>
+                    Clique em “Cadastrar”, preencha seus dados e escolha o
+                    perfil adequado. Depois, use “Entrar” para acessar o painel
+                    correspondente.
+                  </p>
+                </div>
               </article>
-              <article class="faq-item" data-category="conta" data-search-text="diferenca usuario locatario proprietario perfil">
-                <button class="faq-question" type="button" aria-expanded="false"><span>Qual a diferença entre usuário, locatário e proprietário?</span><i class="fa-solid fa-chevron-down" aria-hidden="true"></i></button>
-                <div class="faq-answer"><p>Usuário pesquisa imóveis e agenda visitas. Locatário acompanha processos ligados à locação. Proprietário anuncia e administra os próprios imóveis.</p></div>
+              <article
+                class="faq-item"
+                data-category="conta"
+                data-search-text="diferenca usuario locatario proprietario perfil"
+              >
+                <button
+                  class="faq-question"
+                  type="button"
+                  aria-expanded="false"
+                >
+                  <span
+                    >Qual a diferença entre usuário, locatário e
+                    proprietário?</span
+                  ><i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
+                </button>
+                <div class="faq-answer">
+                  <p>
+                    Usuário pesquisa imóveis e agenda visitas. Locatário
+                    acompanha processos ligados à locação. Proprietário anuncia
+                    e administra os próprios imóveis.
+                  </p>
+                </div>
               </article>
-              <article class="faq-item" data-category="conta" data-search-text="alterar meus dados perfil cadastro">
-                <button class="faq-question" type="button" aria-expanded="false"><span>Como alterar meus dados?</span><i class="fa-solid fa-chevron-down" aria-hidden="true"></i></button>
-                <div class="faq-answer"><p>Acesse seu painel, entre na área de perfil e atualize as informações disponíveis. Alguns dados podem depender das permissões do perfil.</p></div>
+              <article
+                class="faq-item"
+                data-category="conta"
+                data-search-text="alterar meus dados perfil cadastro"
+              >
+                <button
+                  class="faq-question"
+                  type="button"
+                  aria-expanded="false"
+                >
+                  <span>Como alterar meus dados?</span
+                  ><i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
+                </button>
+                <div class="faq-answer">
+                  <p>
+                    Acesse seu painel, entre na área de perfil e atualize as
+                    informações disponíveis. Alguns dados podem depender das
+                    permissões do perfil.
+                  </p>
+                </div>
               </article>
-              <article class="faq-item" data-category="conta" data-search-text="esqueci senha recuperar acesso">
-                <button class="faq-question" type="button" aria-expanded="false"><span>Esqueci minha senha. O que faço?</span><i class="fa-solid fa-chevron-down" aria-hidden="true"></i></button>
-                <div class="faq-answer"><p>Use a opção de recuperação na tela de login quando estiver disponível. Funcionalidade em desenvolvimento.</p></div>
+              <article
+                class="faq-item"
+                data-category="conta"
+                data-search-text="esqueci senha recuperar acesso"
+              >
+                <button
+                  class="faq-question"
+                  type="button"
+                  aria-expanded="false"
+                >
+                  <span>Esqueci minha senha. O que faço?</span
+                  ><i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
+                </button>
+                <div class="faq-answer">
+                  <p>
+                    Use a opção de recuperação na tela de login quando estiver
+                    disponível. Funcionalidade em desenvolvimento.
+                  </p>
+                </div>
               </article>
-              <article class="faq-item" data-category="conta" data-search-text="encerrar sessao sair logout">
-                <button class="faq-question" type="button" aria-expanded="false"><span>Como encerrar minha sessão?</span><i class="fa-solid fa-chevron-down" aria-hidden="true"></i></button>
-                <div class="faq-answer"><p>No painel, use a opção “Sair”. Isso encerra a sessão local e remove o acesso autenticado no navegador.</p></div>
+              <article
+                class="faq-item"
+                data-category="conta"
+                data-search-text="encerrar sessao sair logout"
+              >
+                <button
+                  class="faq-question"
+                  type="button"
+                  aria-expanded="false"
+                >
+                  <span>Como encerrar minha sessão?</span
+                  ><i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
+                </button>
+                <div class="faq-answer">
+                  <p>
+                    No painel, use a opção “Sair”. Isso encerra a sessão local e
+                    remove o acesso autenticado no navegador.
+                  </p>
+                </div>
               </article>
             </div>
 
             <div class="faq-group" data-group="proprietarios">
               <h3>Proprietários</h3>
-              <article class="faq-item" data-category="proprietarios" data-search-text="como anunciar imovel cadastro proprietario painel">
-                <button class="faq-question" type="button" aria-expanded="false"><span>Como anunciar um imóvel?</span><i class="fa-solid fa-chevron-down" aria-hidden="true"></i></button>
-                <div class="faq-answer"><p>Crie ou acesse uma conta de proprietário, entre no painel e use a opção de cadastrar imóvel. Administradores também podem cadastrar imóveis pelo painel administrativo.</p></div>
+              <article
+                class="faq-item"
+                data-category="proprietarios"
+                data-search-text="como anunciar imovel cadastro proprietario painel"
+              >
+                <button
+                  class="faq-question"
+                  type="button"
+                  aria-expanded="false"
+                >
+                  <span>Como anunciar um imóvel?</span
+                  ><i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
+                </button>
+                <div class="faq-answer">
+                  <p>
+                    Crie ou acesse uma conta de proprietário, entre no painel e
+                    use a opção de cadastrar imóvel. Administradores também
+                    podem cadastrar imóveis pelo painel administrativo.
+                  </p>
+                </div>
               </article>
-              <article class="faq-item" data-category="proprietarios" data-search-text="quem pode cadastrar imoveis proprietario administrador admin">
-                <button class="faq-question" type="button" aria-expanded="false"><span>Quem pode cadastrar imóveis?</span><i class="fa-solid fa-chevron-down" aria-hidden="true"></i></button>
-                <div class="faq-answer"><p>Proprietários cadastram os próprios imóveis. Administradores possuem acesso geral para gestão da plataforma.</p></div>
+              <article
+                class="faq-item"
+                data-category="proprietarios"
+                data-search-text="quem pode cadastrar imoveis proprietario administrador admin"
+              >
+                <button
+                  class="faq-question"
+                  type="button"
+                  aria-expanded="false"
+                >
+                  <span>Quem pode cadastrar imóveis?</span
+                  ><i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
+                </button>
+                <div class="faq-answer">
+                  <p>
+                    Proprietários cadastram os próprios imóveis. Administradores
+                    possuem acesso geral para gestão da plataforma.
+                  </p>
+                </div>
               </article>
-              <article class="faq-item" data-category="proprietarios" data-search-text="editar excluir imoveis proprios permissao">
-                <button class="faq-question" type="button" aria-expanded="false"><span>O proprietário pode editar e excluir seus imóveis?</span><i class="fa-solid fa-chevron-down" aria-hidden="true"></i></button>
-                <div class="faq-answer"><p>Sim. Proprietários administram apenas os imóveis vinculados à própria conta. Eles não podem editar imóveis de outra pessoa.</p></div>
+              <article
+                class="faq-item"
+                data-category="proprietarios"
+                data-search-text="editar excluir imoveis proprios permissao"
+              >
+                <button
+                  class="faq-question"
+                  type="button"
+                  aria-expanded="false"
+                >
+                  <span>O proprietário pode editar e excluir seus imóveis?</span
+                  ><i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
+                </button>
+                <div class="faq-answer">
+                  <p>
+                    Sim. Proprietários administram apenas os imóveis vinculados
+                    à própria conta. Eles não podem editar imóveis de outra
+                    pessoa.
+                  </p>
+                </div>
               </article>
-              <article class="faq-item" data-category="proprietarios" data-search-text="adicionar imagens anuncio fotos imovel">
-                <button class="faq-question" type="button" aria-expanded="false"><span>Como adicionar imagens ao anúncio?</span><i class="fa-solid fa-chevron-down" aria-hidden="true"></i></button>
-                <div class="faq-answer"><p>No painel de proprietário ou administrador, abra o imóvel e use a área de imagens para enviar fotos relacionadas ao anúncio.</p></div>
+              <article
+                class="faq-item"
+                data-category="proprietarios"
+                data-search-text="adicionar imagens anuncio fotos imovel"
+              >
+                <button
+                  class="faq-question"
+                  type="button"
+                  aria-expanded="false"
+                >
+                  <span>Como adicionar imagens ao anúncio?</span
+                  ><i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
+                </button>
+                <div class="faq-answer">
+                  <p>
+                    No painel de proprietário ou administrador, abra o imóvel e
+                    use a área de imagens para enviar fotos relacionadas ao
+                    anúncio.
+                  </p>
+                </div>
               </article>
-              <article class="faq-item" data-category="proprietarios" data-search-text="definir imagem principal destaque foto capa">
-                <button class="faq-question" type="button" aria-expanded="false"><span>Como definir uma imagem como principal?</span><i class="fa-solid fa-chevron-down" aria-hidden="true"></i></button>
-                <div class="faq-answer"><p>Na gestão de imagens do imóvel, escolha a foto que deve representar o anúncio como imagem principal, quando essa ação estiver disponível no painel.</p></div>
+              <article
+                class="faq-item"
+                data-category="proprietarios"
+                data-search-text="definir imagem principal destaque foto capa"
+              >
+                <button
+                  class="faq-question"
+                  type="button"
+                  aria-expanded="false"
+                >
+                  <span>Como definir uma imagem como principal?</span
+                  ><i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
+                </button>
+                <div class="faq-answer">
+                  <p>
+                    Na gestão de imagens do imóvel, escolha a foto que deve
+                    representar o anúncio como imagem principal, quando essa
+                    ação estiver disponível no painel.
+                  </p>
+                </div>
               </article>
             </div>
 
             <div class="faq-group" data-group="contratos">
               <h3>Contratos e locação</h3>
-              <article class="faq-item" data-category="contratos" data-search-text="acompanho contratos dashboard usuario locatario">
-                <button class="faq-question" type="button" aria-expanded="false"><span>Como acompanho meus contratos?</span><i class="fa-solid fa-chevron-down" aria-hidden="true"></i></button>
-                <div class="faq-answer"><p>Acesse seu dashboard e consulte a área de contratos para visualizar informações disponíveis sobre contratos ligados à sua locação.</p></div>
+              <article
+                class="faq-item"
+                data-category="contratos"
+                data-search-text="acompanho contratos dashboard usuario locatario"
+              >
+                <button
+                  class="faq-question"
+                  type="button"
+                  aria-expanded="false"
+                >
+                  <span>Como acompanho meus contratos?</span
+                  ><i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
+                </button>
+                <div class="faq-answer">
+                  <p>
+                    Acesse seu dashboard e consulte a área de contratos para
+                    visualizar informações disponíveis sobre contratos ligados à
+                    sua locação.
+                  </p>
+                </div>
               </article>
-              <article class="faq-item" data-category="contratos" data-search-text="informacoes imovel alugado contrato locacao">
-                <button class="faq-question" type="button" aria-expanded="false"><span>Onde encontro as informações do imóvel alugado?</span><i class="fa-solid fa-chevron-down" aria-hidden="true"></i></button>
-                <div class="faq-answer"><p>As informações ficam organizadas no contrato e nas áreas relacionadas à locação dentro do painel autenticado.</p></div>
+              <article
+                class="faq-item"
+                data-category="contratos"
+                data-search-text="informacoes imovel alugado contrato locacao"
+              >
+                <button
+                  class="faq-question"
+                  type="button"
+                  aria-expanded="false"
+                >
+                  <span>Onde encontro as informações do imóvel alugado?</span
+                  ><i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
+                </button>
+                <div class="faq-answer">
+                  <p>
+                    As informações ficam organizadas no contrato e nas áreas
+                    relacionadas à locação dentro do painel autenticado.
+                  </p>
+                </div>
               </article>
-              <article class="faq-item" data-category="contratos" data-search-text="assinatura contrato processo locacao">
-                <button class="faq-question" type="button" aria-expanded="false"><span>Como funciona a assinatura do contrato?</span><i class="fa-solid fa-chevron-down" aria-hidden="true"></i></button>
-                <div class="faq-answer"><p>O sistema organiza o acompanhamento contratual. Recursos de assinatura podem depender do fluxo configurado pela plataforma. Funcionalidade em desenvolvimento.</p></div>
+              <article
+                class="faq-item"
+                data-category="contratos"
+                data-search-text="assinatura contrato processo locacao"
+              >
+                <button
+                  class="faq-question"
+                  type="button"
+                  aria-expanded="false"
+                >
+                  <span>Como funciona a assinatura do contrato?</span
+                  ><i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
+                </button>
+                <div class="faq-answer">
+                  <p>
+                    O sistema organiza o acompanhamento contratual. Recursos de
+                    assinatura podem depender do fluxo configurado pela
+                    plataforma. Funcionalidade em desenvolvimento.
+                  </p>
+                </div>
               </article>
-              <article class="faq-item" data-category="contratos" data-search-text="acompanho processo locacao visitas contrato pagamentos">
-                <button class="faq-question" type="button" aria-expanded="false"><span>Como acompanho o processo de locação?</span><i class="fa-solid fa-chevron-down" aria-hidden="true"></i></button>
-                <div class="faq-answer"><p>O Porta Certa organiza imóveis, imagens, visitas, contratos e pagamentos para facilitar o acompanhamento da jornada de locação residencial.</p></div>
+              <article
+                class="faq-item"
+                data-category="contratos"
+                data-search-text="acompanho processo locacao visitas contrato pagamentos"
+              >
+                <button
+                  class="faq-question"
+                  type="button"
+                  aria-expanded="false"
+                >
+                  <span>Como acompanho o processo de locação?</span
+                  ><i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
+                </button>
+                <div class="faq-answer">
+                  <p>
+                    O Porta Certa organiza imóveis, imagens, visitas, contratos
+                    e pagamentos para facilitar o acompanhamento da jornada de
+                    locação residencial.
+                  </p>
+                </div>
               </article>
             </div>
 
             <div class="faq-group" data-group="pagamentos">
               <h3>Pagamentos</h3>
-              <article class="faq-item" data-category="pagamentos" data-search-text="pagamento aluguel agora mercado pago checkout pro primeiro aluguel contrato">
-                <button class="faq-question" type="button" aria-expanded="false"><span>Como funciona o pagamento pelo Mercado Pago?</span><i class="fa-solid fa-chevron-down" aria-hidden="true"></i></button>
-                <div class="faq-answer"><p>O pagamento é iniciado pelo botão “Alugar agora” ou pelo contrato disponível no painel. O Porta Certa cria uma cobrança segura no backend, envia o usuário ao Checkout Pro do Mercado Pago e registra a transação como pendente até a confirmação oficial.</p></div>
+              <article
+                class="faq-item"
+                data-category="pagamentos"
+                data-search-text="pagamento aluguel agora mercado pago checkout pro primeiro aluguel contrato"
+              >
+                <button
+                  class="faq-question"
+                  type="button"
+                  aria-expanded="false"
+                >
+                  <span>Como funciona o pagamento pelo Mercado Pago?</span
+                  ><i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
+                </button>
+                <div class="faq-answer">
+                  <p>
+                    O pagamento é iniciado pelo botão “Alugar agora” ou pelo
+                    contrato disponível no painel. O Porta Certa cria uma
+                    cobrança segura no backend, envia o usuário ao Checkout Pro
+                    do Mercado Pago e registra a transação como pendente até a
+                    confirmação oficial.
+                  </p>
+                </div>
               </article>
-              <article class="faq-item" data-category="pagamentos" data-search-text="comissao primeiro pagamento 50 porcento porta certa proprietario aluguel">
-                <button class="faq-question" type="button" aria-expanded="false"><span>O que é a Comissão do Primeiro Pagamento?</span><i class="fa-solid fa-chevron-down" aria-hidden="true"></i></button>
-                <div class="faq-answer"><p>No primeiro pagamento de cada contrato, 50% do valor corresponde à comissão do Porta Certa e 50% fica como valor previsto ao proprietário. Essa comissão é aplicada uma única vez por contrato e não é repetida nos pagamentos seguintes.</p></div>
+              <article
+                class="faq-item"
+                data-category="pagamentos"
+                data-search-text="comissao primeiro pagamento 50 porcento porta certa proprietario aluguel"
+              >
+                <button
+                  class="faq-question"
+                  type="button"
+                  aria-expanded="false"
+                >
+                  <span>O que é a Comissão do Primeiro Pagamento?</span
+                  ><i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
+                </button>
+                <div class="faq-answer">
+                  <p>
+                    No primeiro pagamento de cada contrato, 50% do valor
+                    corresponde à comissão do Porta Certa e 50% fica como valor
+                    previsto ao proprietário. Essa comissão é aplicada uma única
+                    vez por contrato e não é repetida nos pagamentos seguintes.
+                  </p>
+                </div>
               </article>
-              <article class="faq-item" data-category="pagamentos" data-search-text="cobranca repetida duplicada mesmo contrato clique duplo preferencia pendente">
-                <button class="faq-question" type="button" aria-expanded="false"><span>Existe cobrança repetida no mesmo processo?</span><i class="fa-solid fa-chevron-down" aria-hidden="true"></i></button>
-                <div class="faq-answer"><p>Não deve existir cobrança duplicada para o mesmo contrato. Se já houver uma cobrança pendente compatível, o sistema reutiliza o pagamento em aberto ou permite continuar o Checkout, evitando criar outra cobrança por clique duplo.</p></div>
+              <article
+                class="faq-item"
+                data-category="pagamentos"
+                data-search-text="cobranca repetida duplicada mesmo contrato clique duplo preferencia pendente"
+              >
+                <button
+                  class="faq-question"
+                  type="button"
+                  aria-expanded="false"
+                >
+                  <span>Existe cobrança repetida no mesmo processo?</span
+                  ><i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
+                </button>
+                <div class="faq-answer">
+                  <p>
+                    Não deve existir cobrança duplicada para o mesmo contrato.
+                    Se já houver uma cobrança pendente compatível, o sistema
+                    reutiliza o pagamento em aberto ou permite continuar o
+                    Checkout, evitando criar outra cobrança por clique duplo.
+                  </p>
+                </div>
               </article>
-              <article class="faq-item" data-category="pagamentos" data-search-text="pagamento aprovado pendente rejeitado webhook confirmacao oficial contrato imovel alugado">
-                <button class="faq-question" type="button" aria-expanded="false"><span>Quando o contrato e o imóvel são atualizados?</span><i class="fa-solid fa-chevron-down" aria-hidden="true"></i></button>
-                <div class="faq-answer"><p>O contrato só é ativado e o imóvel só muda para alugado depois que o Mercado Pago confirma oficialmente o pagamento como aprovado. Retorno para a página de sucesso, pagamento pendente ou pagamento em análise não aprovam a locação sozinhos.</p></div>
+              <article
+                class="faq-item"
+                data-category="pagamentos"
+                data-search-text="pagamento aprovado pendente rejeitado webhook confirmacao oficial contrato imovel alugado"
+              >
+                <button
+                  class="faq-question"
+                  type="button"
+                  aria-expanded="false"
+                >
+                  <span>Quando o contrato e o imóvel são atualizados?</span
+                  ><i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
+                </button>
+                <div class="faq-answer">
+                  <p>
+                    O contrato só é ativado e o imóvel só muda para alugado
+                    depois que o Mercado Pago confirma oficialmente o pagamento
+                    como aprovado. Retorno para a página de sucesso, pagamento
+                    pendente ou pagamento em análise não aprovam a locação
+                    sozinhos.
+                  </p>
+                </div>
               </article>
-              <article class="faq-item" data-category="pagamentos" data-search-text="formas de pagamento pix cartao boleto checkout mercado pago">
-                <button class="faq-question" type="button" aria-expanded="false"><span>Quais formas de pagamento podem ser utilizadas?</span><i class="fa-solid fa-chevron-down" aria-hidden="true"></i></button>
-                <div class="faq-answer"><p>As opções disponíveis são exibidas diretamente no Checkout Pro do Mercado Pago, como Pix, cartão ou boleto quando estiverem habilitados para a conta e para o ambiente utilizado. O Porta Certa nunca solicita dados de cartão dentro da plataforma.</p></div>
+              <article
+                class="faq-item"
+                data-category="pagamentos"
+                data-search-text="formas de pagamento pix cartao boleto checkout mercado pago"
+              >
+                <button
+                  class="faq-question"
+                  type="button"
+                  aria-expanded="false"
+                >
+                  <span>Quais formas de pagamento podem ser utilizadas?</span
+                  ><i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
+                </button>
+                <div class="faq-answer">
+                  <p>
+                    As opções disponíveis são exibidas diretamente no Checkout
+                    Pro do Mercado Pago, como Pix, cartão ou boleto quando
+                    estiverem habilitados para a conta e para o ambiente
+                    utilizado. O Porta Certa nunca solicita dados de cartão
+                    dentro da plataforma.
+                  </p>
+                </div>
               </article>
             </div>
 
             <div class="faq-group" data-group="seguranca">
               <h3>Segurança</h3>
-              <article class="faq-item" data-category="seguranca" data-search-text="dados protegidos seguranca privacidade">
-                <button class="faq-question" type="button" aria-expanded="false"><span>Meus dados estão protegidos?</span><i class="fa-solid fa-chevron-down" aria-hidden="true"></i></button>
-                <div class="faq-answer"><p>A plataforma foi pensada para organizar acessos por autenticação e permissões. Mantenha sua senha segura e acesse apenas pelos canais oficiais.</p></div>
+              <article
+                class="faq-item"
+                data-category="seguranca"
+                data-search-text="dados protegidos seguranca privacidade"
+              >
+                <button
+                  class="faq-question"
+                  type="button"
+                  aria-expanded="false"
+                >
+                  <span>Meus dados estão protegidos?</span
+                  ><i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
+                </button>
+                <div class="faq-answer">
+                  <p>
+                    A plataforma foi pensada para organizar acessos por
+                    autenticação e permissões. Mantenha sua senha segura e
+                    acesse apenas pelos canais oficiais.
+                  </p>
+                </div>
               </article>
-              <article class="faq-item" data-category="seguranca" data-search-text="proprietario editar imoveis outra pessoa permissao">
-                <button class="faq-question" type="button" aria-expanded="false"><span>Um proprietário pode editar imóveis de outra pessoa?</span><i class="fa-solid fa-chevron-down" aria-hidden="true"></i></button>
-                <div class="faq-answer"><p>Não. Proprietários administram apenas os próprios imóveis. Essa separação protege os anúncios e reduz alterações indevidas.</p></div>
+              <article
+                class="faq-item"
+                data-category="seguranca"
+                data-search-text="proprietario editar imoveis outra pessoa permissao"
+              >
+                <button
+                  class="faq-question"
+                  type="button"
+                  aria-expanded="false"
+                >
+                  <span
+                    >Um proprietário pode editar imóveis de outra pessoa?</span
+                  ><i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
+                </button>
+                <div class="faq-answer">
+                  <p>
+                    Não. Proprietários administram apenas os próprios imóveis.
+                    Essa separação protege os anúncios e reduz alterações
+                    indevidas.
+                  </p>
+                </div>
               </article>
-              <article class="faq-item" data-category="seguranca" data-search-text="quem acessa painel administrativo admin administrador">
-                <button class="faq-question" type="button" aria-expanded="false"><span>Quem pode acessar o painel administrativo?</span><i class="fa-solid fa-chevron-down" aria-hidden="true"></i></button>
-                <div class="faq-answer"><p>Somente administradores possuem acesso geral ao painel administrativo e às funções amplas de gestão do sistema.</p></div>
+              <article
+                class="faq-item"
+                data-category="seguranca"
+                data-search-text="quem acessa painel administrativo admin administrador"
+              >
+                <button
+                  class="faq-question"
+                  type="button"
+                  aria-expanded="false"
+                >
+                  <span>Quem pode acessar o painel administrativo?</span
+                  ><i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
+                </button>
+                <div class="faq-answer">
+                  <p>
+                    Somente administradores possuem acesso geral ao painel
+                    administrativo e às funções amplas de gestão do sistema.
+                  </p>
+                </div>
               </article>
-              <article class="faq-item" data-category="seguranca" data-search-text="permissoes perfil usuario locatario proprietario admin">
-                <button class="faq-question" type="button" aria-expanded="false"><span>Como funcionam as permissões de cada perfil?</span><i class="fa-solid fa-chevron-down" aria-hidden="true"></i></button>
-                <div class="faq-answer"><p>Cada perfil tem acesso ao que precisa: visitantes pesquisam, usuários e locatários agendam e acompanham, proprietários gerenciam seus imóveis e administradores têm acesso geral.</p></div>
+              <article
+                class="faq-item"
+                data-category="seguranca"
+                data-search-text="permissoes perfil usuario locatario proprietario admin"
+              >
+                <button
+                  class="faq-question"
+                  type="button"
+                  aria-expanded="false"
+                >
+                  <span>Como funcionam as permissões de cada perfil?</span
+                  ><i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
+                </button>
+                <div class="faq-answer">
+                  <p>
+                    Cada perfil tem acesso ao que precisa: visitantes pesquisam,
+                    usuários e locatários agendam e acompanham, proprietários
+                    gerenciam seus imóveis e administradores têm acesso geral.
+                  </p>
+                </div>
               </article>
             </div>
           </div>
@@ -451,7 +1092,9 @@
                 <li><span>3</span>Entre na sua conta.</li>
                 <li><span>4</span>Agende uma visita.</li>
                 <li><span>5</span>Acompanhe a solicitação.</li>
-                <li><span>6</span>Consulte contratos e informações da locação.</li>
+                <li>
+                  <span>6</span>Consulte contratos e informações da locação.
+                </li>
               </ol>
             </article>
 
@@ -480,14 +1123,26 @@
               A integração com o suporte será adicionada em uma próxima etapa.
             </p>
             <div class="support-actions">
-              <a class="btn btn--gold" href="mailto:suporte@portacerta.com.br?subject=Suporte%20Porta%20Certa">
-                <i class="fa-regular fa-envelope" aria-hidden="true"></i> Enviar e-mail
+              <a
+                class="btn btn--gold"
+                href="mailto:suporte@portacerta.com.br?subject=Suporte%20Porta%20Certa"
+              >
+                <i class="fa-regular fa-envelope" aria-hidden="true"></i> Enviar
+                e-mail
               </a>
-              <button class="btn btn--glass" type="button" data-scroll-target="supportForm">
+              <button
+                class="btn btn--glass"
+                type="button"
+                data-scroll-target="supportForm"
+              >
                 Abrir formulário de contato
               </button>
               <a class="btn btn--glass" href="#topo">Voltar para o início</a>
-              <a class="btn btn--glass" href="../../pages/home/index.html#resultsSection">Ver imóveis</a>
+              <a
+                class="btn btn--glass"
+                href="../../index.html#resultsSection"
+                >Ver imóveis</a
+              >
             </div>
           </div>
 
@@ -495,12 +1150,24 @@
             <div class="form-grid">
               <div class="form-field">
                 <label for="supportName">Nome</label>
-                <input id="supportName" name="nome" type="text" autocomplete="name" required />
+                <input
+                  id="supportName"
+                  name="nome"
+                  type="text"
+                  autocomplete="name"
+                  required
+                />
                 <small class="field-error" aria-live="polite"></small>
               </div>
               <div class="form-field">
                 <label for="supportEmail">E-mail</label>
-                <input id="supportEmail" name="email" type="email" autocomplete="email" required />
+                <input
+                  id="supportEmail"
+                  name="email"
+                  type="email"
+                  autocomplete="email"
+                  required
+                />
                 <small class="field-error" aria-live="polite"></small>
               </div>
             </div>
@@ -526,7 +1193,12 @@
             </div>
             <div class="form-field">
               <label for="supportMessage">Mensagem</label>
-              <textarea id="supportMessage" name="mensagem" rows="5" required></textarea>
+              <textarea
+                id="supportMessage"
+                name="mensagem"
+                rows="5"
+                required
+              ></textarea>
               <small class="field-error" aria-live="polite"></small>
             </div>
             <button class="btn btn--gold form-submit" type="submit">
@@ -541,11 +1213,35 @@
     <footer class="site-footer">
       <div class="site-footer__inner">
         <div class="footer-brand">
-          <a href="../../pages/home/index.html" class="brand">
-            <svg class="brand__home-icon" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-              <path d="M6 24L24 8L42 24" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
-              <path d="M11 20V39C11 40.1 11.9 41 13 41H35C36.1 41 37 40.1 37 39V20" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
-              <path d="M20 41V28C20 26.9 20.9 26 22 26H26C27.1 26 28 26.9 28 28V41" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+          <a href="../../index.html" class="brand">
+            <svg
+              class="brand__home-icon"
+              viewBox="0 0 48 48"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+              aria-hidden="true"
+            >
+              <path
+                d="M6 24L24 8L42 24"
+                stroke="currentColor"
+                stroke-width="2.4"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+              <path
+                d="M11 20V39C11 40.1 11.9 41 13 41H35C36.1 41 37 40.1 37 39V20"
+                stroke="currentColor"
+                stroke-width="2.4"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+              <path
+                d="M20 41V28C20 26.9 20.9 26 22 26H26C27.1 26 28 26.9 28 28V41"
+                stroke="currentColor"
+                stroke-width="2.4"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
               <circle cx="24" cy="33" r="1.6" fill="currentColor" />
             </svg>
             <span class="brand__text">
@@ -561,8 +1257,8 @@
 
         <div class="footer-col">
           <h3>Links rápidos</h3>
-          <a href="../../pages/home/index.html">Início</a>
-          <a href="../../pages/home/index.html#resultsSection">Imóveis</a>
+          <a href="../../index.html">Início</a>
+          <a href="../../index.html#resultsSection">Imóveis</a>
           <a href="../../pages/sobre-nos/index.html">Sobre nós</a>
           <a href="../../pages/cadastro/index.html" data-auth-guest-global
             >Cadastrar</a
@@ -571,7 +1267,9 @@
 
         <div class="footer-col">
           <h3>Contato</h3>
-          <a href="mailto:suporte@portacerta.com.br">suporte@portacerta.com.br</a>
+          <a href="mailto:suporte@portacerta.com.br"
+            >suporte@portacerta.com.br</a
+          >
           <a href="tel:+5500000000000">(00) 00000-0000</a>
           <span>Brasil</span>
         </div>
@@ -579,24 +1277,38 @@
         <div class="footer-col">
           <h3>Redes sociais</h3>
           <div class="socials">
-            <a href="https://www.instagram.com/" aria-label="Instagram"><i class="fa-brands fa-instagram" aria-hidden="true"></i></a>
-            <a href="https://www.linkedin.com/" aria-label="LinkedIn"><i class="fa-brands fa-linkedin-in" aria-hidden="true"></i></a>
-            <a href="https://www.facebook.com/" aria-label="Facebook"><i class="fa-brands fa-facebook-f" aria-hidden="true"></i></a>
-            <a href="https://www.youtube.com/" aria-label="YouTube"><i class="fa-brands fa-youtube" aria-hidden="true"></i></a>
+            <a href="https://www.instagram.com/" aria-label="Instagram"
+              ><i class="fa-brands fa-instagram" aria-hidden="true"></i
+            ></a>
+            <a href="https://www.linkedin.com/" aria-label="LinkedIn"
+              ><i class="fa-brands fa-linkedin-in" aria-hidden="true"></i
+            ></a>
+            <a href="https://www.facebook.com/" aria-label="Facebook"
+              ><i class="fa-brands fa-facebook-f" aria-hidden="true"></i
+            ></a>
+            <a href="https://www.youtube.com/" aria-label="YouTube"
+              ><i class="fa-brands fa-youtube" aria-hidden="true"></i
+            ></a>
           </div>
         </div>
       </div>
       <div class="copyright">
-        © <span id="currentYear">2026</span> Porta Certa. Todos os direitos reservados.
+        © <span id="currentYear">2026</span> Porta Certa. Todos os direitos
+        reservados.
       </div>
     </footer>
 
-    <div class="toast-area" id="toastArea" aria-live="polite" aria-atomic="true"></div>
-    <script src="../../js/config.js"></script>
+    <div
+      class="toast-area"
+      id="toastArea"
+      aria-live="polite"
+      aria-atomic="true"
+    ></div>
+    <script src="../../js/config.js?v=20260723"></script>
 
-    <script src="../../js/shared/navbar-auth.js"></script>
-    <script src="../../js/pages/ajuda.js"></script>
-    <script src="../../js/shared/cookies-consent.js"></script>
-    <script src="../../js/shared/bug-report.js"></script>
+    <script src="../../js/shared/navbar-auth.js?v=20260723"></script>
+    <script src="../../js/pages/ajuda.js?v=20260723"></script>
+    <script src="../../js/shared/cookies-consent.js?v=20260723"></script>
+    <script src="../../js/shared/bug-report.js?v=20260723"></script>
   </body>
 </html>

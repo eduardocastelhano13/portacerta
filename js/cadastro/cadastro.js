@@ -5,6 +5,7 @@
    ========================================================================= */
 
 const API_URL = window.PortaCertaConfig.API_URL;
+const resolvePath = window.PortaCertaConfig.resolvePath;
 
 /* ---------------------------------------------------------------------
    1. REFERÊNCIAS DO DOM
@@ -308,8 +309,7 @@ function aoClicarJaTenhoConta() {
    10. REDIRECIONAMENTO
    --------------------------------------------------------------------- */
 function redirecionarLogin() {
-  // pages/cadastro/index.html -> pages/login/index.html
-  window.location.href = "../login/index.html";
+  window.location.href = resolvePath("pages/login/index.html");
 }
 
 /* ---------------------------------------------------------------------

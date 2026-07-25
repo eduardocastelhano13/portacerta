@@ -5,6 +5,7 @@
    ========================================================================= */
 
 const API_URL = window.PortaCertaConfig.API_URL;
+const resolvePath = window.PortaCertaConfig.resolvePath;
 
 /* ---------------------------------------------------------------------
    1. REFERÊNCIAS DO DOM
@@ -249,22 +250,22 @@ function obterRotaPorPerfil(perfil) {
     .toLowerCase();
 
   if (perfilNormalizado === "admin") {
-    return "../dashboard-admin/index.html";
+    return resolvePath("pages/dashboard-admin/index.html");
   }
 
   if (perfilNormalizado === "proprietario") {
-    return "../dashboard-proprietario/index.html";
+    return resolvePath("pages/dashboard-proprietario/index.html");
   }
 
   if (perfilNormalizado === "locatario") {
-    return "../dashboard-locatario/index.html";
+    return resolvePath("pages/dashboard-locatario/index.html");
   }
 
   if (perfilNormalizado === "parceiro") {
-    return "../home/index.html";
+    return resolvePath("index.html");
   }
 
-  return "../dashboard-usuario/index.html";
+  return resolvePath("pages/dashboard-usuario/index.html");
 }
 
 /* ---------------------------------------------------------------------

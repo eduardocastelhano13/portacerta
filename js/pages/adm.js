@@ -233,7 +233,7 @@ function getRedirectPathByPerfil(perfil) {
   }
 
   if (normalizedPerfil === "parceiro") {
-    return "../home/index.html";
+    return resolvePath("index.html");
   }
 
   return "../dashboard-usuario/index.html";

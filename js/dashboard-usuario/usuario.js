@@ -73,7 +73,7 @@ function redirectByPerfil(perfil) {
   }
 
   if (normalized === "parceiro") {
-    window.location.href = "../home/index.html";
+    window.location.href = resolvePath("index.html");
     return;
   }
 }

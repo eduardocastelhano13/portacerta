@@ -6,7 +6,7 @@
     proprietario: resolvePath("pages/dashboard-proprietario/index.html"),
     usuario: resolvePath("pages/dashboard-usuario/index.html"),
     locatario: resolvePath("pages/dashboard-locatario/index.html"),
-    parceiro: resolvePath("pages/home/index.html"),
+    parceiro: resolvePath("index.html"),
   };
 
   const SESSION_KEYS = [
@@ -71,7 +71,7 @@
     renderNavbarSession();
 
     if (options.redirect !== false) {
-      window.location.href = options.redirectTo || resolvePath("pages/home/index.html");
+      window.location.href = options.redirectTo || resolvePath("index.html");
     }
   }
 
