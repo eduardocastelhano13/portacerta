@@ -13,6 +13,14 @@ function sanitizarErroLog(value, depth = 0) {
     return value.map((item) => sanitizarErroLog(item, depth + 1));
   }
 
+  if (typeof value === "string") {
+    return value
+      .replace(/\b\d{3}\.?\d{3}\.?\d{3}-?\d{2}\b/g, "[cpf redacted]")
+      .replace(/\b(?:APP_USR|TEST)-[A-Za-z0-9_-]+\b/g, "[mercado-pago-key redacted]")
+      .replace(/\bBearer\s+[A-Za-z0-9._-]+\b/gi, "Bearer [redacted]")
+      .replace(/\beyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\b/g, "[jwt redacted]");
+  }
+
   if (typeof value === "object") {
     return Object.entries(value).reduce((acc, [key, item]) => {
       const normalizedKey = key.toLowerCase();
@@ -23,6 +31,8 @@ function sanitizarErroLog(value, depth = 0) {
         normalizedKey.includes("senha") ||
         normalizedKey.includes("secret") ||
         normalizedKey.includes("jwt") ||
+        normalizedKey.includes("public_key") ||
+        normalizedKey.includes("publickey") ||
         normalizedKey.includes("access_token") ||
         normalizedKey.includes("card") ||
         normalizedKey.includes("cpf");
@@ -33,18 +43,6 @@ function sanitizarErroLog(value, depth = 0) {
   }
 
   return value;
-}
-
-function logErroCriarPreferencia(error) {
-  console.error("Erro ao criar preferência do Mercado Pago:", {
-    etapa: error?.etapa,
-    codigo: error?.codigo,
-    message: error?.message,
-    status: error?.status,
-    cause: sanitizarErroLog(error?.cause),
-    response: sanitizarErroLog(error?.response?.data),
-    stack: error?.stack,
-  });
 }
 
 function isErroMysql(error) {
@@ -130,6 +128,13 @@ async function listarTodos(req, res) {
 
 async function criarPreferenciaMercadoPago(req, res) {
   try {
+    console.log("Configuração segura Mercado Pago:", {
+      accessTokenConfigurado: Boolean(process.env.MP_ACCESS_TOKEN?.trim()),
+      ambiente: process.env.MP_ENVIRONMENT,
+      frontendUrl: process.env.FRONTEND_URL,
+      backendUrl: process.env.BACKEND_URL,
+    });
+
     const resultado = await pagamentosService.criarPreferencia({
       contratoId: req.body?.contratoId ?? req.body?.contrato_id,
       imovelId: req.body?.imovelId ?? req.body?.imovel_id,
@@ -138,9 +143,26 @@ async function criarPreferenciaMercadoPago(req, res) {
 
     return res.status(201).json(resultado);
   } catch (error) {
-    logErroCriarPreferencia(error);
-    const resposta = respostaErroCriarPreferencia(error);
-    return res.status(resposta.status).json(resposta.body);
+    console.error("Erro ao criar preferência:", {
+      message: error?.message,
+      status: error?.status,
+      codigo: error?.codigo,
+      etapa: error?.etapa,
+      cause: sanitizarErroLog(error?.cause),
+      apiResponse: sanitizarErroLog(error?.response?.data),
+      stack: error?.stack,
+    });
+
+    return res.status(error?.status || 500).json({
+      sucesso: false,
+      mensagem: error?.message || "Erro ao preparar pagamento.",
+      codigo: error?.codigo || "ERRO_CRIAR_PREFERENCIA",
+      etapa: error?.etapa || null,
+      detalhes:
+        process.env.NODE_ENV === "production"
+          ? null
+          : sanitizarErroLog(error?.response?.data || error?.cause || null),
+    });
   }
 }
 
