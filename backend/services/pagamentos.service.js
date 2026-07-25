@@ -21,6 +21,15 @@ function marcarErroInterno(error, etapa, codigo) {
   return error;
 }
 
+function isErroMysql(error) {
+  return Boolean(
+    error?.sql ||
+      error?.sqlState ||
+      error?.sqlMessage ||
+      String(error?.code || "").startsWith("ER_"),
+  );
+}
+
 function emailValido(email) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(email || "").trim());
 }
@@ -405,7 +414,7 @@ async function criarPreferencia({ contratoId, imovelId, usuario }) {
       },
     );
   } catch (error) {
-    if (!error.expose) {
+    if (!error.expose || isErroMysql(error)) {
       marcarErroInterno(error, "banco_pagamento", "ERRO_BANCO_PAGAMENTO");
     }
     throw error;
@@ -441,13 +450,19 @@ async function criarPreferencia({ contratoId, imovelId, usuario }) {
     throw marcarErroInterno(
       error,
       "banco_atualizar_preferencia",
-      "ERRO_ATUALIZAR_PREFERENCIA",
+      "ERRO_BANCO_PAGAMENTO",
     );
   }
 
-  const pagamentoAtualizado = await pagamentosRepository.buscarPorId(
-    resultado.pagamento.id,
-  );
+  let pagamentoAtualizado;
+
+  try {
+    pagamentoAtualizado = await pagamentosRepository.buscarPorId(
+      resultado.pagamento.id,
+    );
+  } catch (error) {
+    throw marcarErroInterno(error, "banco_pagamento", "ERRO_BANCO_PAGAMENTO");
+  }
 
   return respostaPreferencia(pagamentoAtualizado);
 }

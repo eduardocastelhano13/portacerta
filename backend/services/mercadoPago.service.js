@@ -7,8 +7,6 @@ const {
 } = require("mercadopago");
 
 let client = null;
-const DEFAULT_FRONTEND_URL = "https://plum-rhinoceros-863580.hostingersite.com";
-const DEFAULT_BACKEND_URL = "https://portacerta-production.up.railway.app";
 
 function getEnv(name) {
   return String(process.env[name] || "").trim();
@@ -38,6 +36,7 @@ function getRequiredEnv(name) {
         : `Variavel obrigatoria ausente: ${name}`,
     );
     error.status = 500;
+    error.codigo = "ERRO_CONFIGURACAO_MERCADO_PAGO";
     throw error;
   }
 
@@ -77,11 +76,11 @@ function getPaymentClient() {
 }
 
 function getFrontendUrl() {
-  return (getEnv("FRONTEND_URL") || DEFAULT_FRONTEND_URL).replace(/\/$/, "");
+  return getEnv("FRONTEND_URL").replace(/\/$/, "");
 }
 
 function getBackendUrl() {
-  return (getEnv("BACKEND_URL") || DEFAULT_BACKEND_URL).replace(/\/$/, "");
+  return getEnv("BACKEND_URL").replace(/\/$/, "");
 }
 
 function validarUrlPublica(name, value) {
@@ -92,6 +91,7 @@ function validarUrlPublica(name, value) {
   } catch (error) {
     const configError = new Error(`${name} deve ser uma URL publica valida.`);
     configError.status = 500;
+    configError.codigo = "ERRO_CONFIGURACAO_MERCADO_PAGO";
     throw configError;
   }
 
@@ -107,6 +107,7 @@ function validarUrlPublica(name, value) {
       `${name} deve usar um dominio publico HTTPS para o Checkout Pro.`,
     );
     error.status = 500;
+    error.codigo = "ERRO_CONFIGURACAO_MERCADO_PAGO";
     throw error;
   }
 
@@ -122,9 +123,31 @@ function getPublicBackendUrl() {
 }
 
 function validarConfiguracaoCheckout() {
-  getRequiredEnv("MP_ACCESS_TOKEN");
-  getPublicFrontendUrl();
-  getPublicBackendUrl();
+  console.log("Diagnóstico Mercado Pago:", {
+    tokenConfigurado: Boolean(process.env.MP_ACCESS_TOKEN?.trim()),
+    publicKeyConfigurada: Boolean(process.env.MP_PUBLIC_KEY?.trim()),
+    ambiente: process.env.MP_ENVIRONMENT,
+    frontendUrl: process.env.FRONTEND_URL,
+    backendUrl: process.env.BACKEND_URL,
+  });
+
+  try {
+    getRequiredEnv("MP_ACCESS_TOKEN");
+    getPublicFrontendUrl();
+    getPublicBackendUrl();
+
+    return {
+      configurado: true,
+      ambiente: getMercadoPagoEnvironment(),
+    };
+  } catch (error) {
+    console.error("Falha na configuração do Mercado Pago:", {
+      message: error.message,
+      etapa: "validar_configuracao_checkout",
+    });
+
+    throw error;
+  }
 }
 
 function diagnosticarSdk() {

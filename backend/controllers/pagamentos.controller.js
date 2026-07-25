@@ -47,8 +47,42 @@ function logErroCriarPreferencia(error) {
   });
 }
 
+function isErroMysql(error) {
+  return Boolean(
+    error?.sql ||
+      error?.sqlState ||
+      error?.sqlMessage ||
+      String(error?.code || "").startsWith("ER_") ||
+      error?.codigo === "ERRO_BANCO_PAGAMENTO",
+  );
+}
+
+function isErroConfiguracaoMercadoPago(error) {
+  if (error?.codigo !== "ERRO_CONFIGURACAO_MERCADO_PAGO") return false;
+
+  const message = String(error?.message || "");
+  return (
+    message.includes("MP_ACCESS_TOKEN") ||
+    message.includes("FRONTEND_URL") ||
+    message.includes("BACKEND_URL")
+  );
+}
+
+function classificarErroCriarPreferencia(error) {
+  if (isErroMysql(error)) return "ERRO_BANCO_PAGAMENTO";
+  if (isErroConfiguracaoMercadoPago(error)) {
+    return "ERRO_CONFIGURACAO_MERCADO_PAGO";
+  }
+  if (error?.expose && error?.status && error.status < 500) {
+    return error.codigo || "ERRO_VALIDACAO_PAGAMENTO";
+  }
+
+  return error?.codigo || "ERRO_CRIAR_PREFERENCIA";
+}
+
 function respostaErroCriarPreferencia(error) {
   const isPublicError = Boolean(error?.expose && error?.status && error.status < 500);
+  const codigo = classificarErroCriarPreferencia(error);
 
   if (isPublicError) {
     return {
@@ -56,7 +90,7 @@ function respostaErroCriarPreferencia(error) {
       body: {
         sucesso: false,
         mensagem: error.message,
-        codigo: error.codigo || "ERRO_VALIDACAO_PAGAMENTO",
+        codigo,
       },
     };
   }
@@ -64,7 +98,7 @@ function respostaErroCriarPreferencia(error) {
   const body = {
     sucesso: false,
     mensagem: "Erro ao preparar pagamento.",
-    codigo: error?.codigo || "ERRO_CRIAR_PREFERENCIA",
+    codigo,
   };
 
   if (process.env.NODE_ENV !== "production") {
