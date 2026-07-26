@@ -275,6 +275,15 @@ function montarPreferencia({ contrato, pagamento }) {
       failure: montarBackUrl("/pages/pagamento/erro/index.html", pagamento),
       pending: montarBackUrl("/pages/pagamento/pendente/index.html", pagamento),
     },
+    payment_methods: {
+      excluded_payment_types: [
+        { id: "credit_card" },
+        { id: "debit_card" },
+        { id: "prepaid_card" },
+        { id: "ticket" },
+      ],
+      installments: 1,
+    },
     auto_return: "approved",
     notification_url: `${backendUrl}/api/pagamentos/mercado-pago/webhook`,
     external_reference: pagamento.external_reference,
