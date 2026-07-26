@@ -1,5 +1,6 @@
 const avaliacoesRepository = require("../repositories/avaliacoes.repository");
 const proprietariosRepository = require("../repositories/proprietarios.repository");
+const { publicErrorMessage } = require("../utils/publicErrors");
 
 function criarErro(mensagem, status = 400) {
   const erro = new Error(mensagem);
@@ -8,9 +9,7 @@ function criarErro(mensagem, status = 400) {
 }
 
 function mensagemPublica(error, fallback) {
-  return error?.status && error.status < 500
-    ?error.message
-    : fallback;
+  return publicErrorMessage(error, fallback);
 }
 
 function perfilPodeAvaliar(perfil) {

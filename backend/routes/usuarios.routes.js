@@ -11,15 +11,12 @@ const {
   limiteCadastro,
 } = require("../middlewares/rateLimit.middleware");
 
-// Rotas públicas
 router.post("/login", limiteLoginIp, limiteLogin, usuariosController.login);
 router.post("/cadastro", limiteCadastro, usuariosController.cadastrar);
 
-// Rotas protegidas
 router.get("/perfil", verificarToken, (req, res) => {
   res.json({
     sucesso: true,
-    mensagem: "Rota protegida!",
     usuario: req.usuario,
   });
 });

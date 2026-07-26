@@ -5,6 +5,7 @@
 
 const API_URL = window.PortaCertaConfig.API_URL;
 const resolvePath = window.PortaCertaConfig.resolvePath;
+const publicErrorMessage = window.PortaCertaConfig.getPublicErrorMessage;
 
 const state = {
   dashboard: null,
@@ -141,9 +142,7 @@ async function apiRequest(endpoint, options = {}) {
 
   if (!response.ok) {
     const error = new Error(
-      payload?.mensagem ||
-        payload?.message ||
-        `Erro ${response.status} ao acessar ${endpoint}.`,
+      publicErrorMessage(payload, "Nao foi possivel concluir sua solicitacao."),
     );
     error.status = response.status;
     error.payload = payload;
@@ -288,6 +287,7 @@ function favoritoPassaFiltro(favorito, label) {
 function showToast(type, title, message) {
   const stack = document.getElementById("toastStack");
   if (!stack) return;
+  const safeMessage = publicErrorMessage(message);
 
   const toast = document.createElement("div");
   toast.className = `toast ${type}`;
@@ -295,7 +295,7 @@ function showToast(type, title, message) {
     <i class="fa-solid ${toastIcons[type] || toastIcons.info} t-icon"></i>
     <div>
       <strong>${escapeHtml(title)}</strong>
-      <p>${escapeHtml(message)}</p>
+      <p>${escapeHtml(safeMessage)}</p>
     </div>
     <i class="fa-solid fa-xmark close-t"></i>
   `;

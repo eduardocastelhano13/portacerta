@@ -2,9 +2,10 @@ const crypto = require("crypto");
 const recuperacaoSenhaRepository = require("../repositories/recuperacaoSenha.repository");
 const privacidadeService = require("../services/privacidade.service");
 const { obterBcryptRounds, senhaForte } = require("../utils/security");
+const logger = require("../utils/logger");
 
 const MENSAGEM_RECUPERACAO_INDISPONIVEL =
-  "Recuperacao por e-mail temporariamente indisponivel.";
+  "Nao foi possivel enviar as instrucoes agora.";
 const MENSAGEM_LINK_INVALIDO = "Link invalido ou expirado.";
 
 function gerarTokenHash(token) {
@@ -53,11 +54,11 @@ async function validarTokenRedefinicao(req, res) {
 
     return res.status(200).json({ sucesso: true, valido: true });
   } catch (error) {
-    console.error("Erro ao validar token de redefinicao:", error.message);
+    logger.error("Erro ao validar token de redefinicao.", error);
 
     return res.status(500).json({
       valido: false,
-      mensagem: "Falha interna ao validar o link.",
+      mensagem: "Nao foi possivel validar o link.",
     });
   }
 }
@@ -73,7 +74,7 @@ async function redefinirSenha(req, res) {
   if (!token || !novaSenha || confirmarSenha === undefined) {
     return res.status(400).json({
       sucesso: false,
-      mensagem: "Informe o token, a nova senha e a confirmacao.",
+      mensagem: "Link invalido ou expirado.",
     });
   }
 
@@ -118,11 +119,11 @@ async function redefinirSenha(req, res) {
       mensagem: "Senha redefinida com sucesso.",
     });
   } catch (error) {
-    console.error("Erro ao redefinir senha:", error.message);
+    logger.error("Erro ao redefinir senha.", error);
 
     return res.status(500).json({
       sucesso: false,
-      mensagem: "Falha interna ao redefinir a senha.",
+      mensagem: "Nao foi possivel redefinir a senha.",
     });
   }
 }

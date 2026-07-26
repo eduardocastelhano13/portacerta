@@ -1,4 +1,4 @@
-const jwt = require("jsonwebtoken");
+﻿const jwt = require("jsonwebtoken");
 const privacidadeRepository = require("../repositories/privacidade.repository");
 const { TERMOS_VERSION } = require("../config/lgpd");
 
@@ -26,7 +26,7 @@ async function verificarToken(req, res, next) {
   if (!authHeader || !authHeader.startsWith("Bearer ")) {
     return res.status(401).json({
       sucesso: false,
-      mensagem: "Token não informado.",
+      mensagem: "Faca login para continuar.",
     });
   }
 
@@ -35,13 +35,13 @@ async function verificarToken(req, res, next) {
   if (!token) {
     return res.status(401).json({
       sucesso: false,
-      mensagem: "Token inválido.",
+      mensagem: "Sessao invalida. Faca login novamente.",
     });
   }
 
   try {
     if (!process.env.JWT_SECRET) {
-      throw new Error("JWT_SECRET não configurado.");
+      throw new Error("JWT_SECRET nÃ£o configurado.");
     }
 
     req.usuario = jwt.verify(token, process.env.JWT_SECRET, {
@@ -51,7 +51,9 @@ async function verificarToken(req, res, next) {
     return res.status(401).json({
       sucesso: false,
       mensagem:
-        error.name === "TokenExpiredError" ? "Token expirado." : "Token inválido.",
+        error.name === "TokenExpiredError"
+          ? "Sessao expirada. Faca login novamente."
+          : "Sessao invalida. Faca login novamente.",
     });
   }
 
@@ -63,7 +65,7 @@ async function verificarToken(req, res, next) {
     if (!usuarioPrivacidade || Number(usuarioPrivacidade.conta_excluida || 0) === 1) {
       return res.status(401).json({
         sucesso: false,
-        mensagem: "Conta inativa ou token invalido.",
+        mensagem: "Conta inativa. Faca login novamente.",
       });
     }
 
@@ -73,7 +75,7 @@ async function verificarToken(req, res, next) {
           sucesso: false,
           codigo: "TERMOS_PENDENTES",
           mensagem:
-            "É necessário aceitar os Termos de Uso e a Política de Privacidade atualizados para continuar.",
+            "Ã‰ necessÃ¡rio aceitar os Termos de Uso e a PolÃ­tica de Privacidade atualizados para continuar.",
         });
       }
     }
@@ -88,3 +90,4 @@ async function verificarToken(req, res, next) {
 }
 
 module.exports = verificarToken;
+

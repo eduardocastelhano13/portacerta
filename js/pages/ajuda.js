@@ -1,4 +1,5 @@
 document.addEventListener("DOMContentLoaded", () => {
+  const FORM_ENDPOINT = "https://formspree.io/f/xgogpdvn";
   const navbar = document.getElementById("helpNavbar");
   const menuButton = document.getElementById("menuButton");
   const mobileMenu = document.getElementById("mobileMenu");
@@ -8,7 +9,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const clearSearchButton = document.getElementById("clearSearch");
   const resultSummary = document.getElementById("resultSummary");
   const emptyState = document.getElementById("emptyState");
-  const supportForm = document.getElementById("supportForm");
+  const supportForm = document.getElementById("form-contato");
 
   const faqItems = [...document.querySelectorAll(".faq-item")];
   const faqGroups = [...document.querySelectorAll(".faq-group")];
@@ -240,29 +241,32 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  function handleSupportSubmit(event) {
+  async function handleSupportSubmit(event) {
     event.preventDefault();
+
+    const submitButton = supportForm.querySelector(".form-submit");
+    if (submitButton?.disabled) return;
 
     const fields = [
       {
-        element: document.getElementById("supportName"),
+        element: document.getElementById("nome"),
         message: "Informe seu nome.",
       },
       {
-        element: document.getElementById("supportEmail"),
+        element: document.getElementById("email"),
         message: "Informe um e-mail válido.",
         validate: (value) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value),
       },
       {
-        element: document.getElementById("supportSubject"),
+        element: document.getElementById("assunto"),
         message: "Informe o assunto.",
       },
       {
-        element: document.getElementById("supportCategory"),
+        element: document.getElementById("categoria"),
         message: "Selecione uma categoria.",
       },
       {
-        element: document.getElementById("supportMessage"),
+        element: document.getElementById("mensagem"),
         message: "Escreva uma mensagem com pelo menos 12 caracteres.",
         validate: (value) => value.length >= 12,
       },
@@ -277,25 +281,57 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (firstInvalid) {
       firstInvalid.element?.focus();
-      showToast("error", "Revise o formulário", "Preencha os campos destacados para preparar sua mensagem.");
+      showFormFeedback("error", "Preencha os campos destacados para enviar sua mensagem.");
+      showToast("error", "Revise o formulário", "Preencha os campos destacados para enviar sua mensagem.");
       return;
     }
 
-    const submitButton = supportForm.querySelector(".form-submit");
+    const buttonText = submitButton?.querySelector(".button-text");
+    const originalButtonText = buttonText?.textContent || "Enviar mensagem";
+
     submitButton?.classList.add("is-loading");
     submitButton?.setAttribute("disabled", "true");
+    if (buttonText) buttonText.textContent = "Enviando...";
+    clearFormFeedback();
 
-    window.setTimeout(() => {
-      submitButton?.classList.remove("is-loading");
-      submitButton?.removeAttribute("disabled");
+    try {
+      const response = await fetch(FORM_ENDPOINT, {
+        method: "POST",
+        body: new FormData(supportForm),
+        headers: {
+          Accept: "application/json",
+        },
+      });
+
+      if (!response.ok) {
+showFormFeedback(
+          "error",
+          "Não foi possível enviar sua mensagem. Tente novamente em alguns instantes.",
+        );
+        return;
+      }
+
       supportForm.reset();
       fields.forEach(({ element }) => setFieldError(element, ""));
+      showFormFeedback(
+        "success",
+        "Mensagem enviada com sucesso! Nossa equipe entrará em contato em breve.",
+      );
       showToast(
         "success",
-        "Mensagem preparada",
-        "Mensagem preparada com sucesso. A integração com o suporte será adicionada em breve.",
+        "Mensagem enviada",
+        "Mensagem enviada com sucesso! Nossa equipe entrará em contato em breve.",
       );
-    }, 650);
+    } catch (error) {
+showFormFeedback(
+        "error",
+        "Não foi possível enviar sua mensagem. Tente novamente em alguns instantes.",
+      );
+    } finally {
+      submitButton?.classList.remove("is-loading");
+      submitButton?.removeAttribute("disabled");
+      if (buttonText) buttonText.textContent = originalButtonText;
+    }
   }
 
   function setFieldError(element, message) {
@@ -303,7 +339,25 @@ document.addEventListener("DOMContentLoaded", () => {
     const error = field?.querySelector(".field-error");
 
     field?.classList.toggle("has-error", Boolean(message));
+    element?.setAttribute("aria-invalid", String(Boolean(message)));
     if (error) error.textContent = message;
+  }
+
+  function showFormFeedback(type, message) {
+    const feedback = document.getElementById("form-feedback");
+    if (!feedback) return;
+
+    feedback.className = `form-feedback form-feedback--${type}`;
+    feedback.textContent = message;
+    feedback.focus({ preventScroll: true });
+  }
+
+  function clearFormFeedback() {
+    const feedback = document.getElementById("form-feedback");
+    if (!feedback) return;
+
+    feedback.className = "form-feedback";
+    feedback.textContent = "";
   }
 });
 

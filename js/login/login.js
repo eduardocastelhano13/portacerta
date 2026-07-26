@@ -1,11 +1,12 @@
 /* =========================================================================
    PORTA CERTA — Tela de Login — login.js (JavaScript puro)
-   Integrado ao backend existente (POST /api/usuarios/login).
+   Integrado ao endpoint de login da aplicacao.
    Nenhuma rota, controller ou regra de negócio foi alterada.
    ========================================================================= */
 
 const API_URL = window.PortaCertaConfig.API_URL;
 const resolvePath = window.PortaCertaConfig.resolvePath;
+const publicErrorMessage = window.PortaCertaConfig.getPublicErrorMessage;
 
 /* ---------------------------------------------------------------------
    1. REFERÊNCIAS DO DOM
@@ -82,10 +83,10 @@ async function aoEnviarFormulario(evento) {
       return;
     }
 
-    mostrarAlertaFormulario("Erro interno do servidor.");
+    mostrarAlertaFormulario("Nao foi possivel entrar agora. Tente novamente.");
   } catch (erro) {
     mostrarAlertaFormulario(
-      "Não foi possível conectar ao servidor. Verifique se a API está rodando.",
+      publicErrorMessage(erro, "Nao foi possivel entrar agora. Tente novamente."),
     );
   } finally {
     esconderLoading();
@@ -334,7 +335,7 @@ async function realizarLogin() {
     }
 
     if (!resposta.ok) {
-      throw new Error(`Erro na API (${resposta.status})`);
+      throw new Error("Nao foi possivel entrar agora. Tente novamente.");
     }
 
     const dados = await resposta.json();

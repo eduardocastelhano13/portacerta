@@ -1,5 +1,6 @@
 const proprietariosRepository = require("../repositories/proprietarios.repository");
 const pagamentosService = require("../services/pagamentos.service");
+const { publicErrorMessage } = require("../utils/publicErrors");
 
 function getBaseUrl(req) {
   return `${req.protocol}://${req.get("host")}`;
@@ -99,10 +100,10 @@ async function resumoFinanceiro(req, res) {
   } catch (error) {
     return res.status(error.status || 500).json({
       sucesso: false,
-      mensagem:
-        error.status && error.status < 500
-          ? error.message
-          : "Erro ao carregar financeiro do proprietario.",
+      mensagem: publicErrorMessage(
+        error,
+        "Erro ao carregar financeiro do proprietario.",
+      ),
     });
   }
 }
@@ -120,10 +121,10 @@ async function recebimentosFinanceiros(req, res) {
   } catch (error) {
     return res.status(error.status || 500).json({
       sucesso: false,
-      mensagem:
-        error.status && error.status < 500
-          ? error.message
-          : "Erro ao carregar recebimentos do proprietario.",
+      mensagem: publicErrorMessage(
+        error,
+        "Erro ao carregar recebimentos do proprietario.",
+      ),
     });
   }
 }

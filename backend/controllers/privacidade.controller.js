@@ -1,7 +1,8 @@
-const privacidadeService = require("../services/privacidade.service");
+﻿const privacidadeService = require("../services/privacidade.service");
+const { publicErrorMessage } = require("../utils/publicErrors");
 
-function erroPublico(error, fallback = "Erro ao processar a solicitação.") {
-  return error?.message || fallback;
+function erroPublico(error, fallback = "Erro ao processar a solicitacao.") {
+  return publicErrorMessage(error, fallback);
 }
 
 async function termosStatus(req, res) {
@@ -68,3 +69,4 @@ module.exports = {
   exportarMeusDados,
   excluirMinhaConta,
 };
+

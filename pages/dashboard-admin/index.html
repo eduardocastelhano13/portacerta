@@ -10,7 +10,6 @@
     />
     <link rel="stylesheet" href="../../css/pages/adm.css?v=20260723" />
     <link rel="stylesheet" href="../../css/shared/cookies.css?v=20260723" />
-    <link rel="stylesheet" href="../../css/shared/bug-report.css?v=20260723" />
   </head>
   <body>
     <div class="loading-overlay" id="loadingOverlay">
@@ -716,44 +715,6 @@
               </div>
             </div>
 
-            <div class="panel" style="margin-bottom: 22px">
-              <div class="panel-head">
-                <h3>Ações rápidas do sistema financeiro</h3>
-              </div>
-              <div class="head-actions">
-                <button
-                  class="btn btn-primary"
-                  data-payment-unavailable
-                >
-                  <i class="fa-solid fa-circle-plus"></i> Criar cobrança
-                </button>
-                <button
-                  class="btn btn-outline"
-                  data-payment-unavailable
-                >
-                  <i class="fa-solid fa-paper-plane"></i> Enviar cobrança
-                </button>
-                <button
-                  class="btn btn-outline"
-                  data-payment-unavailable
-                >
-                  <i class="fa-solid fa-bell"></i> Enviar lembrete
-                </button>
-                <button
-                  class="btn btn-danger-ghost"
-                  data-payment-unavailable
-                >
-                  <i class="fa-solid fa-rotate-left"></i> Realizar estorno
-                </button>
-                <button
-                  class="btn btn-ghost"
-                  data-payment-unavailable
-                >
-                  <i class="fa-solid fa-download"></i> Baixar recibo
-                </button>
-              </div>
-            </div>
-
             <div class="table-wrap">
               <div class="table-toolbar">
                 <h3
@@ -821,7 +782,7 @@
                       ><input
                         id="adminMpPublicKey"
                         type="text"
-                        placeholder="Configurada via .env"
+                        placeholder="Configurada no ambiente seguro"
                         disabled
                       />
                     </div>
@@ -829,7 +790,7 @@
                       <label>Credenciais privadas</label>
                       <input
                         type="text"
-                        value="Somente no backend (.env)"
+                        value="Protegidas no servidor"
                         disabled
                       />
                     </div>
@@ -838,9 +799,7 @@
                     <div class="field">
                       <label>Ambiente</label
                       ><select id="adminMpAmbiente">
-                        <option value="test">Teste</option>
-                        <option value="producao">Produção</option>
-                        <option value="sandbox">Sandbox</option>
+                        <option value="production">Produção</option>
                       </select>
                     </div>
                     <div class="field">
@@ -848,24 +807,15 @@
                       ><input
                         id="adminMpWebhook"
                         type="text"
-                        placeholder="Configurado por BACKEND_URL"
+                        placeholder="Configurado no ambiente seguro"
                         disabled
                       />
                     </div>
                   </div>
                   <p class="hint">
-                    Configure MP_ACCESS_TOKEN, MP_PUBLIC_KEY, MP_WEBHOOK_SECRET,
-                    MP_ENVIRONMENT, FRONTEND_URL e BACKEND_URL no arquivo .env.
-                    O Access Token nunca é enviado ao frontend.
+                    Configure as credenciais e URLs oficiais no ambiente seguro de producao. As credenciais privadas nunca sao enviadas ao frontend.
                   </p>
                   <div class="divider"></div>
-                  <div class="head-actions">
-                    <button class="btn btn-primary" id="saveAdminMpSettings">
-                      <i class="fa-solid fa-check"></i> Salvar alterações</button
-                    ><button class="btn btn-outline" id="testAdminMpConnection">
-                      <i class="fa-solid fa-plug"></i> Testar conexão
-                    </button>
-                  </div>
                 </div>
 
                 <div class="settings-panel" id="conf-notif">
@@ -982,6 +932,5 @@
 
     <script src="../../js/pages/adm.js?v=20260723"></script>
     <script src="../../js/shared/cookies-consent.js?v=20260723"></script>
-    <script src="../../js/shared/bug-report.js?v=20260723"></script>
   </body>
 </html>

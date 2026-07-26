@@ -1,11 +1,12 @@
 const visitasService = require("../services/visitas.service");
+const logger = require("../utils/logger");
 
 function mensagemPublica(erro, fallback) {
   return erro?.status && erro.status < 500 ? erro.message : fallback;
 }
 
 function responderErro(res, erro, statusPadrao, fallback) {
-  console.error(erro);
+  logger.error("Erro ao processar visita.", erro);
 
   return res.status(erro.status || statusPadrao).json({
     sucesso: false,

@@ -1,5 +1,6 @@
 const API_URL = window.PortaCertaConfig.API_URL;
 const resolvePath = window.PortaCertaConfig.resolvePath;
+const publicErrorMessage = window.PortaCertaConfig.getPublicErrorMessage;
 const API_ORIGIN = new URL(API_URL).origin;
 
 const detailState = {
@@ -78,9 +79,7 @@ async function apiRequest(endpoint, options = {}) {
 
   if (!response.ok) {
     const error = new Error(
-      payload?.mensagem ||
-        payload?.message ||
-        `Erro ${response.status} ao acessar ${endpoint}.`,
+      publicErrorMessage(payload, "Nao foi possivel concluir sua solicitacao."),
     );
     error.status = response.status;
     error.payload = payload;
@@ -90,9 +89,7 @@ async function apiRequest(endpoint, options = {}) {
 
   if (payload?.sucesso === false) {
     const error = new Error(
-      payload?.mensagem ||
-        payload?.message ||
-        `A API retornou erro ao acessar ${endpoint}.`,
+      publicErrorMessage(payload, "Nao foi possivel concluir sua solicitacao."),
     );
     error.status = response.status;
     error.payload = payload;
@@ -296,13 +293,14 @@ function ensureToastStack() {
 
 function showMessage(type, title, message) {
   const stack = ensureToastStack();
+  const safeMessage = publicErrorMessage(message);
   const toast = document.createElement("div");
   toast.className = `home-toast home-toast--${type}`;
   toast.innerHTML = `
     <i class="fa-solid ${type === "success" ?"fa-circle-check" : type === "error" ?"fa-circle-xmark" : "fa-circle-info"}"></i>
     <div>
       <strong>${escapeHtml(title)}</strong>
-      <span>${escapeHtml(message)}</span>
+      <span>${escapeHtml(safeMessage)}</span>
     </div>
     <button type="button" aria-label="Fechar mensagem"><i class="fa-solid fa-xmark"></i></button>
   `;
@@ -437,7 +435,7 @@ function getRentElements() {
 function setRentFeedback(message = "", type = "") {
   const { feedback } = getRentElements();
   if (!feedback) return;
-  feedback.textContent = message;
+  feedback.textContent = publicErrorMessage(message, "");
   feedback.className = type ? `is-${type}` : "";
 }
 
@@ -703,7 +701,7 @@ async function confirmarAluguelAtual() {
       response.initPoint || response.checkout_url || response.sandbox_checkout_url;
 
     if (!checkoutUrl) {
-      throw new Error("Mercado Pago nao retornou uma URL de checkout.");
+      throw new Error("Nao foi possivel preparar o pagamento.");
     }
 
     detailState.rentStatus = {
@@ -800,14 +798,14 @@ function getVisitElements() {
 function setVisitFeedback(message = "", type = "") {
   const { feedback } = getVisitElements();
   if (!feedback) return;
-  feedback.textContent = message;
+  feedback.textContent = publicErrorMessage(message, "");
   feedback.className = type ? `is-${type}` : "";
 }
 
 function setVisitHoursState(message = "", type = "") {
   const { hoursState } = getVisitElements();
   if (!hoursState) return;
-  hoursState.textContent = message;
+  hoursState.textContent = publicErrorMessage(message, "");
   hoursState.className = `visit-hours-state${type ? ` is-${type}` : ""}`;
 }
 
@@ -1106,7 +1104,12 @@ async function submitReview(event) {
       return;
     }
 
-    if (feedback) feedback.textContent = error.message;
+    if (feedback) {
+      feedback.textContent = publicErrorMessage(
+        error,
+        "Nao foi possivel enviar sua avaliacao.",
+      );
+    }
     showMessage("error", "Avaliação", error.message);
   } finally {
     detailState.sendingReview = false;
@@ -1146,11 +1149,12 @@ async function carregarImovel() {
 
     setDetailState("content");
   } catch (erro) {
-    console.error("Erro ao carregar imóvel:", erro);
 
     if (errorMessage) {
-      errorMessage.textContent =
-        erro.message || "Tente novamente em alguns instantes.";
+      errorMessage.textContent = publicErrorMessage(
+        erro,
+        "Tente novamente em alguns instantes.",
+      );
     }
     setDetailState("error");
   }

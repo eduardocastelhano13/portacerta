@@ -46,7 +46,7 @@ async function aoEnviarFormulario(evento) {
     }
 
     if (!resposta.ok) {
-      throw new Error(`Erro na API (${resposta.status})`);
+      throw new Error("Nao foi possivel enviar a solicitacao agora.");
     }
 
     mostrarMensagem(MENSAGEM_GENERICA, "success");

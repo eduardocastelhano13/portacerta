@@ -1,5 +1,6 @@
 const API_URL = window.PortaCertaConfig.API_URL;
 const resolvePath = window.PortaCertaConfig.resolvePath;
+const publicErrorMessage = window.PortaCertaConfig.getPublicErrorMessage;
 
 function getToken() {
   return localStorage.getItem("token");
@@ -44,7 +45,7 @@ function setState(kind, title, message, iconClass) {
   }
 
   if (titleEl) titleEl.textContent = title;
-  if (messageEl) messageEl.textContent = message;
+  if (messageEl) messageEl.textContent = publicErrorMessage(message);
 }
 
 function getDashboardUrl() {
@@ -175,7 +176,7 @@ async function consultarConfirmacao() {
   setState(
     "pending",
     "Estamos confirmando seu pagamento...",
-    "Aguarde enquanto consultamos o backend e o Mercado Pago.",
+    "Aguarde enquanto consultamos o sistema seguro de pagamentos.",
     "fa-spinner fa-spin",
   );
 
@@ -183,7 +184,7 @@ async function consultarConfirmacao() {
     setState(
       "pending",
       "Faca login para consultar o pagamento.",
-      "A confirmacao depende de uma consulta autenticada ao backend.",
+      "A confirmacao depende de uma consulta autenticada ao sistema.",
       "fa-user-lock",
     );
     renderActions();
@@ -198,7 +199,9 @@ async function consultarConfirmacao() {
   const payload = await response.json().catch(() => null);
 
   if (!response.ok) {
-    throw new Error(payload?.mensagem || "Nao foi possivel confirmar o pagamento.");
+    throw new Error(
+      publicErrorMessage(payload, "Nao foi possivel confirmar o pagamento."),
+    );
   }
 
   aplicarResultado(payload);
@@ -208,7 +211,7 @@ consultarConfirmacao().catch((error) => {
   setState(
     "error",
     "Nao foi possivel confirmar o pagamento.",
-    error.message,
+    publicErrorMessage(error, "Nao foi possivel confirmar o pagamento."),
     "fa-triangle-exclamation",
   );
   renderActions();

@@ -8,39 +8,64 @@ const { arquivoPareceImagem } = require("../utils/fileSecurity");
 function criarErro(mensagem, status = 400) {
   const erro = new Error(mensagem);
   erro.status = status;
+  erro.expose = status < 500;
   return erro;
+}
+
+function resolverCaminhoImagem(imovelId, arquivo) {
+  const baseDir = path.resolve(__dirname, "..", "uploads", "imoveis");
+  const caminho = path.resolve(baseDir, String(imovelId), path.basename(arquivo));
+
+  if (!caminho.startsWith(`${baseDir}${path.sep}`)) {
+    throw criarErro("Arquivo invalido.", 400);
+  }
+
+  return caminho;
+}
+
+function removerArquivoImagem(imovelId, arquivo) {
+  if (!arquivo) return;
+
+  const caminho = resolverCaminhoImagem(imovelId, arquivo);
+
+  if (fs.existsSync(caminho)) {
+    fs.unlinkSync(caminho);
+  }
 }
 
 async function upload(req) {
   try {
+    if (!req.files?.length) {
+      throw criarErro("Envie pelo menos uma imagem.", 400);
+    }
+
     const perfil = String(req.usuario?.perfil || "").toLowerCase();
     const isAdmin = perfil === "admin";
     const proprietario = isAdmin
-      ?null
+      ? null
       : await proprietarioRepository.buscarPorUsuarioId(req.usuario.id);
 
     if (!isAdmin && !proprietario) {
-      throw new Error("Apenas proprietários podem enviar imagens.");
+      throw criarErro("Apenas proprietarios podem enviar imagens.", 403);
     }
 
     const imovel = await imovelRepository.buscarPorId(req.params.id);
 
     if (!imovel) {
-      throw new Error("Imóvel não encontrado.");
+      throw criarErro("Imovel nao encontrado.", 404);
     }
 
     if (!isAdmin && imovel.proprietario_id !== proprietario.id) {
-      throw new Error("Este imóvel não pertence ao usuário.");
+      throw criarErro("Este imovel nao pertence ao usuario.", 403);
     }
 
     const quantidadeAtual = await imagensRepository.contarImagens(
       req.params.id,
     );
-
     const quantidadeNovas = req.files.length;
 
     if (quantidadeAtual + quantidadeNovas > 20) {
-      throw new Error("Cada imóvel pode possuir no máximo 20 imagens.");
+      throw criarErro("Cada imovel pode possuir no maximo 20 imagens.", 400);
     }
 
     const arquivoInvalido = req.files.find(
@@ -48,20 +73,17 @@ async function upload(req) {
     );
 
     if (arquivoInvalido) {
-      throw new Error("Arquivo de imagem inválido.");
+      throw criarErro("Arquivo de imagem invalido.", 400);
     }
 
     const possuiPrincipal = await imagensRepository.possuiImagemPrincipal(
       req.params.id,
     );
-
     const imagensSalvas = [];
 
     for (let i = 0; i < req.files.length; i++) {
       const arquivo = req.files[i];
-
       const principal = !possuiPrincipal && i === 0;
-
       const imagem = await imagensRepository.cadastrar(
         req.params.id,
         arquivo.filename,
@@ -79,17 +101,10 @@ async function upload(req) {
   } catch (error) {
     if (req.files) {
       for (const arquivo of req.files) {
-        const caminho = path.join(
-          __dirname,
-          "..",
-          "uploads",
-          "imoveis",
-          String(req.params.id),
-          arquivo.filename,
-        );
-
-        if (fs.existsSync(caminho)) {
-          fs.unlinkSync(caminho);
+        try {
+          removerArquivoImagem(req.params.id, arquivo.filename);
+        } catch (cleanupError) {
+          void cleanupError;
         }
       }
     }
@@ -99,7 +114,7 @@ async function upload(req) {
 }
 
 async function listar(imovelId) {
-  return await imagensRepository.listar(imovelId);
+  return imagensRepository.listar(imovelId);
 }
 
 async function garantirPermissaoImagem(req) {
@@ -132,8 +147,11 @@ async function garantirPermissaoImagem(req) {
 
 async function excluir(req) {
   const imagem = await garantirPermissaoImagem(req);
+  const resultado = await imagensRepository.excluir(imagem.id);
 
-  return await imagensRepository.excluir(imagem.id);
+  removerArquivoImagem(imagem.imovel_id, imagem.arquivo);
+
+  return resultado;
 }
 
 async function definirPrincipal(req) {
@@ -143,7 +161,7 @@ async function definirPrincipal(req) {
     throw criarErro("Imagem nao pertence ao imovel informado.", 400);
   }
 
-  return await imagensRepository.definirPrincipal(imagem.id, imagem.imovel_id);
+  return imagensRepository.definirPrincipal(imagem.id, imagem.imovel_id);
 }
 
 module.exports = {

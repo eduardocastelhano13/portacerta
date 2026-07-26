@@ -26,16 +26,11 @@
     <link rel="stylesheet" href="../../css/pages/ajuda.css?v=20260723" />
     <link rel="stylesheet" href="../../css/pages/navbar-auth.css?v=20260723" />
     <link rel="stylesheet" href="../../css/shared/cookies.css?v=20260723" />
-    <link rel="stylesheet" href="../../css/shared/bug-report.css?v=20260723" />
   </head>
   <body>
     <header class="help-navbar" id="helpNavbar">
       <div class="help-navbar__inner">
-        <a
-          href="../../index.html"
-          class="brand"
-          aria-label="Porta Certa"
-        >
+        <a href="../../index.html" class="brand" aria-label="Porta Certa">
           <svg
             class="brand__home-icon"
             viewBox="0 0 48 48"
@@ -646,8 +641,8 @@
                 </button>
                 <div class="faq-answer">
                   <p>
-                    Use a opção de recuperação na tela de login quando estiver
-                    disponível. Funcionalidade em desenvolvimento.
+                    Use a opcao de recuperacao na tela de login para solicitar
+                    as instrucoes de redefinicao da sua senha.
                   </p>
                 </div>
               </article>
@@ -839,9 +834,7 @@
                 </button>
                 <div class="faq-answer">
                   <p>
-                    O sistema organiza o acompanhamento contratual. Recursos de
-                    assinatura podem depender do fluxo configurado pela
-                    plataforma. Funcionalidade em desenvolvimento.
+                    O sistema organiza o acompanhamento contratual. Recursos de assinatura dependem do fluxo definido para cada contrato.
                   </p>
                 </div>
               </article>
@@ -887,7 +880,7 @@
                   <p>
                     O pagamento é iniciado pelo botão “Alugar agora” ou pelo
                     contrato disponível no painel. O Porta Certa cria uma
-                    cobrança segura no backend, envia o usuário ao Checkout Pro
+                    cobranca segura, envia o usuario ao Checkout Pro
                     do Mercado Pago e registra a transação como pendente até a
                     confirmação oficial.
                   </p>
@@ -1123,35 +1116,53 @@
               A integração com o suporte será adicionada em uma próxima etapa.
             </p>
             <div class="support-actions">
-              <a
-                class="btn btn--gold"
-                href="mailto:suporte@portacerta.com.br?subject=Suporte%20Porta%20Certa"
-              >
+              <a class="btn btn--gold" href="mailto:portacertaa@gmail.com">
                 <i class="fa-regular fa-envelope" aria-hidden="true"></i> Enviar
                 e-mail
               </a>
               <button
                 class="btn btn--glass"
                 type="button"
-                data-scroll-target="supportForm"
+                data-scroll-target="form-contato"
               >
                 Abrir formulário de contato
               </button>
               <a class="btn btn--glass" href="#topo">Voltar para o início</a>
-              <a
-                class="btn btn--glass"
-                href="../../index.html#resultsSection"
+              <a class="btn btn--glass" href="../../index.html#resultsSection"
                 >Ver imóveis</a
               >
             </div>
           </div>
 
-          <form class="support-form reveal" id="supportForm" novalidate>
+          <form
+            class="support-form reveal"
+            id="form-contato"
+            action="https://formspree.io/f/xgogpdvn"
+            method="POST"
+            novalidate
+          >
+            <input
+              type="hidden"
+              name="_subject"
+              value="Novo contato pelo site Porta Certa"
+            />
+            <input
+              type="hidden"
+              name="origem"
+              value="Página de ajuda do Porta Certa"
+            />
+            <input
+              type="text"
+              name="_gotcha"
+              tabindex="-1"
+              autocomplete="off"
+              class="campo-honeypot"
+            />
             <div class="form-grid">
               <div class="form-field">
-                <label for="supportName">Nome</label>
+                <label for="nome">Nome</label>
                 <input
-                  id="supportName"
+                  id="nome"
                   name="nome"
                   type="text"
                   autocomplete="name"
@@ -1160,9 +1171,9 @@
                 <small class="field-error" aria-live="polite"></small>
               </div>
               <div class="form-field">
-                <label for="supportEmail">E-mail</label>
+                <label for="email">E-mail</label>
                 <input
-                  id="supportEmail"
+                  id="email"
                   name="email"
                   type="email"
                   autocomplete="email"
@@ -1172,13 +1183,13 @@
               </div>
             </div>
             <div class="form-field">
-              <label for="supportSubject">Assunto</label>
-              <input id="supportSubject" name="assunto" type="text" required />
+              <label for="assunto">Assunto</label>
+              <input id="assunto" name="assunto" type="text" required />
               <small class="field-error" aria-live="polite"></small>
             </div>
             <div class="form-field">
-              <label for="supportCategory">Categoria</label>
-              <select id="supportCategory" name="categoria" required>
+              <label for="categoria">Categoria</label>
+              <select id="categoria" name="categoria" required>
                 <option value="">Selecione uma categoria</option>
                 <option value="imovel">Encontrar um imóvel</option>
                 <option value="visitas">Agendar visitas</option>
@@ -1192,17 +1203,24 @@
               <small class="field-error" aria-live="polite"></small>
             </div>
             <div class="form-field">
-              <label for="supportMessage">Mensagem</label>
+              <label for="mensagem">Mensagem</label>
               <textarea
-                id="supportMessage"
-                name="mensagem"
+                id="mensagem"
+                name="message"
                 rows="5"
                 required
               ></textarea>
               <small class="field-error" aria-live="polite"></small>
             </div>
+            <div
+              id="form-feedback"
+              class="form-feedback"
+              role="status"
+              aria-live="polite"
+              tabindex="-1"
+            ></div>
             <button class="btn btn--gold form-submit" type="submit">
-              <span class="button-text">Preparar mensagem</span>
+              <span class="button-text">Enviar mensagem</span>
               <span class="button-loader" aria-hidden="true"></span>
             </button>
           </form>
@@ -1267,10 +1285,14 @@
 
         <div class="footer-col">
           <h3>Contato</h3>
-          <a href="mailto:suporte@portacerta.com.br"
-            >suporte@portacerta.com.br</a
+          <a href="mailto:portacertaa@gmail.com"
+            ><i class="fa-solid fa-envelope" aria-hidden="true"></i>
+            portacertaa@gmail.com</a
           >
-          <a href="tel:+5500000000000">(00) 00000-0000</a>
+          <a href="https://wa.me/553498193633"
+            ><i class="fa-brands fa-whatsapp" aria-hidden="true"></i> +55 34
+            9819-3633</a
+          >
           <span>Brasil</span>
         </div>
 
@@ -1309,6 +1331,5 @@
     <script src="../../js/shared/navbar-auth.js?v=20260723"></script>
     <script src="../../js/pages/ajuda.js?v=20260723"></script>
     <script src="../../js/shared/cookies-consent.js?v=20260723"></script>
-    <script src="../../js/shared/bug-report.js?v=20260723"></script>
   </body>
 </html>

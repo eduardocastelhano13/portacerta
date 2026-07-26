@@ -1,3 +1,5 @@
+require("dotenv").config({ quiet: true });
+
 const contratosRoutes = require("./routes/contratos.routes");
 const path = require("path");
 const locatariosRoutes = require("./routes/locatarios.routes");
@@ -18,9 +20,13 @@ const dashboardRoutes = require("./routes/dashboard.routes");
 const avaliacoesRoutes = require("./routes/avaliacoes.routes");
 const privacidadeRoutes = require("./routes/privacidade.routes");
 const { limiteGlobalApi } = require("./middlewares/rateLimit.middleware");
+const { sanitizePublicMessage } = require("./utils/publicErrors");
 
 const app = express();
 const emProducao = process.env.NODE_ENV === "production";
+const trustProxy = Number(process.env.TRUST_PROXY ?? (emProducao ? 1 : 0));
+
+app.set("trust proxy", Number.isFinite(trustProxy) ? trustProxy : 0);
 
 function listarOrigensPermitidas() {
   const origens = new Set(
@@ -38,20 +44,6 @@ function listarOrigensPermitidas() {
 }
 
 const origensPermitidas = listarOrigensPermitidas();
-
-function origemLocalDeDesenvolvimento(origin) {
-  if (process.env.NODE_ENV === "production") return false;
-
-  try {
-    const url = new URL(origin);
-    return (
-      ["http:", "https:"].includes(url.protocol) &&
-      ["localhost", "127.0.0.1", "::1"].includes(url.hostname)
-    );
-  } catch (error) {
-    return false;
-  }
-}
 
 app.disable("x-powered-by");
 morgan.token("safe-url", (req) =>
@@ -113,14 +105,11 @@ app.use(
 
       const origemNormalizada = origin.replace(/\/$/, "");
 
-      if (
-        origensPermitidas.has(origemNormalizada) ||
-        origemLocalDeDesenvolvimento(origemNormalizada)
-      ) {
+      if (origensPermitidas.has(origemNormalizada)) {
         return callback(null, true);
       }
 
-      return callback(new Error("Origem não permitida pelo CORS."));
+      return callback(new Error("ORIGEM_CORS_BLOQUEADA"));
     },
   }),
 );
@@ -145,7 +134,6 @@ app.get("/pages/reset-password/index.html", (req, res) => {
 app.use("/css", express.static(path.join(__dirname, "..", "css")));
 app.use("/js", express.static(path.join(__dirname, "..", "js")));
 app.use("/assets", express.static(path.join(__dirname, "..", "assets")));
-// Rotas
 app.use("/api", limiteGlobalApi);
 app.use("/api/contratos", contratosRoutes);
 app.use("/api/auth", authRoutes);
@@ -160,14 +148,27 @@ app.use("/api/avaliacoes", avaliacoesRoutes);
 app.use("/api/proprietarios", proprietariosRoutes);
 app.use("/api/locatarios", locatariosRoutes);
 app.use("/api/visitas", visitasRoutes);
-require("dotenv").config();
-// Rota inicial
+
 app.get("/", (req, res) => {
   res.json({
     status: "online",
-    mensagem: "API Porta Certa funcionando!",
+    mensagem: "Porta Certa online.",
   });
 });
+
+app.use("/api", (req, res) =>
+  res.status(404).json({
+    sucesso: false,
+    mensagem: "Nao encontramos o recurso solicitado.",
+  }),
+);
+
+app.use((req, res) =>
+  res.status(404).json({
+    sucesso: false,
+    mensagem: "Nao encontramos o recurso solicitado.",
+  }),
+);
 
 app.use((error, req, res, next) => {
   if (!error) {
@@ -181,10 +182,10 @@ app.use((error, req, res, next) => {
     });
   }
 
-  if (String(error.message || "").includes("Origem não permitida")) {
+  if (String(error.message || "") === "ORIGEM_CORS_BLOQUEADA") {
     return res.status(403).json({
       sucesso: false,
-      mensagem: "Origem não permitida.",
+      mensagem: "Nao foi possivel concluir sua solicitacao.",
     });
   }
 
@@ -196,10 +197,8 @@ app.use((error, req, res, next) => {
     error.code === "LIMIT_FILE_SIZE"
       ? "O arquivo excede o tamanho permitido."
       : isUploadError
-        ? error.message || "Arquivo inválido."
-        : process.env.NODE_ENV === "production"
-          ? "Erro interno do servidor."
-          : error.message || "Erro ao processar a requisição.";
+        ? sanitizePublicMessage(error.message, "Arquivo invalido.")
+        : "Algo deu errado. Tente novamente.";
 
   return res.status(isUploadError ? 400 : 500).json({
     sucesso: false,
@@ -208,3 +207,4 @@ app.use((error, req, res, next) => {
 });
 
 module.exports = app;
+

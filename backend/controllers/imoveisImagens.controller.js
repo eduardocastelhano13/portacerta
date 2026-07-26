@@ -1,9 +1,8 @@
 const imagensService = require("../services/imoveisImagens.service");
+const { publicErrorMessage } = require("../utils/publicErrors");
 
 function mensagemPublica(error, fallback) {
-  return error?.status && error.status < 500
-    ?error.message
-    : fallback;
+  return publicErrorMessage(error, fallback);
 }
 
 function getBaseUrl(req) {

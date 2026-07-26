@@ -1,5 +1,6 @@
 const API_URL = window.PortaCertaConfig.API_URL;
 const resolvePath = window.PortaCertaConfig.resolvePath;
+const publicErrorMessage = window.PortaCertaConfig.getPublicErrorMessage;
 const API_ORIGIN = new URL(API_URL).origin;
 
 const state = {
@@ -38,12 +39,13 @@ function hideLoading() {
 function showToast(type, title, message) {
   const stack = document.getElementById("toastStack");
   const toast = document.createElement("div");
+  const safeMessage = publicErrorMessage(message);
   toast.className = `toast ${type}`;
   toast.innerHTML = `
     <i class="fa-solid ${toastIcons[type]} t-icon"></i>
     <div>
       <strong>${escapeHtml(title)}</strong>
-      <p>${escapeHtml(message)}</p>
+      <p>${escapeHtml(safeMessage)}</p>
     </div>
     <i class="fa-solid fa-xmark close-t"></i>
   `;
@@ -305,10 +307,10 @@ async function apiRequest(endpoint, options = {}) {
   }
 
   if (!response.ok) {
-    const message =
-      payload?.mensagem ||
-      payload?.message ||
-      `Erro ${response.status} ao acessar ${endpoint}.`;
+    const message = publicErrorMessage(
+      payload,
+      "Nao foi possivel concluir sua solicitacao.",
+    );
     const error = new Error(message);
     error.status = response.status;
     error.payload = payload;
@@ -343,7 +345,6 @@ async function safeLoad(key, endpoint) {
     state[key] = extractRecords(response, key);
     return true;
   } catch (error) {
-    console.error(`Erro ao carregar ${endpoint}:`, error);
     state[key] = [];
     showToast("warning", "Carga parcial", error.message);
     return false;
@@ -355,7 +356,6 @@ async function loadDashboard() {
     const response = await apiRequest("/admin/dashboard");
     state.dashboard = response?.dashboard ?? response ?? null;
   } catch (error) {
-    console.error("Erro ao carregar dashboard:", error);
     state.dashboard = null;
     showToast("warning", "Dashboard parcial", error.message);
   }
@@ -538,7 +538,7 @@ function renderAdminConfiguracoes() {
 
   const ambiente = document.getElementById("adminMpAmbiente");
   if (ambiente) {
-    ambiente.value = mercadoPago.ambiente || "sandbox";
+    ambiente.value = mercadoPago.ambiente || "production";
   }
 
   setAdminSwitch("notificacoes", notificacoes.ativo);
@@ -703,34 +703,6 @@ function updateNotificationPlaceholders() {
 
   if (notifList) notifList.innerHTML = notificationHtml;
   if (msgList) msgList.innerHTML = notificationHtml;
-}
-
-function neutralizeUnavailableActions() {
-  const unavailableSections = ["page-pagamentos"];
-
-  unavailableSections.forEach((sectionId) => {
-    const section = document.getElementById(sectionId);
-    if (!section) return;
-
-    section.querySelectorAll("[onclick]").forEach((element) => {
-      element.removeAttribute("onclick");
-      element.addEventListener("click", (event) => {
-        event.preventDefault();
-        showToast(
-          "info",
-          "Pagamento",
-          "Pagamento ainda não disponível.",
-        );
-      });
-    });
-  });
-
-  document.querySelectorAll("[data-payment-unavailable]").forEach((button) => {
-    button.addEventListener("click", (event) => {
-      event.preventDefault();
-      showToast("info", "Pagamento", "Crie cobranças pelo checkout do contrato do locatário.");
-    });
-  });
 }
 
 function countImoveisByStatus(status) {
@@ -2022,7 +1994,7 @@ function renderImoveis(list = state.imoveis) {
             <div class="cell-media">
               ${
                 item.imagem_principal_url
-                  ?`<img src="${item.imagem_principal_url}" alt="${escapeHtml(item.titulo)}">`
+                  ?`<img src="${escapeHtml(item.imagem_principal_url)}" alt="${escapeHtml(item.titulo)}">`
                   : `<div class="cell-avatar" style="display:flex;align-items:center;justify-content:center;background:var(--neutral-bg);"><i class="fa-solid fa-image"></i></div>`
               }
               <div class="cell-title">
@@ -2652,72 +2624,6 @@ async function updateVisitStatus(id, action) {
   }
 }
 
-function renderPagamentosUnavailable() {
-  const table = document.getElementById("tablePagamentosFull");
-  const list = document.getElementById("listPagamentosDash");
-
-  // Integração de pagamento será implementada futuramente.
-  renderTextTable(
-    table,
-    [{ label: "Pagamentos", render: () => "" }],
-    [],
-    "Pagamento ainda não disponível.",
-  );
-
-  renderMiniList(list, [], () => "", "Pagamento ainda não disponível.");
-}
-
-function renderPagamentosLegacy(rows = state.pagamentos) {
-  const table = document.getElementById("tablePagamentosFull");
-  const list = document.getElementById("listPagamentosDash");
-
-  renderTextTable(
-    table,
-    [
-      {
-        label: "Pagamento",
-        render: (item) =>
-          `<div class="cell-title"><strong>#${escapeHtml(item.id)}</strong><span>${escapeHtml(item.external_reference || "-")}</span></div>`,
-      },
-      {
-        label: "Contrato",
-        render: (item) => escapeHtml(item.contrato_codigo || item.contrato_id || "-"),
-      },
-      { label: "Locatário", render: (item) => escapeHtml(item.locatario || "-") },
-      {
-        label: "Valor",
-        render: (item) => escapeHtml(formatCurrency(item.valor_total ?? item.valor)),
-      },
-      {
-        label: "Comissão",
-        render: (item) => escapeHtml(formatCurrency(item.valor_comissao || 0)),
-      },
-      { label: "Status", render: (item) => getPagamentoStatusBadge(item.status) },
-      {
-        label: "Criado em",
-        render: (item) => escapeHtml(formatDateTime(item.criado_em)),
-      },
-    ],
-    rows,
-    "Nenhum pagamento encontrado.",
-  );
-
-  renderMiniList(
-    list,
-    state.pagamentos.slice(0, 5),
-    (item) => `
-      <div class="mini-item">
-        <div class="info">
-          <strong>${escapeHtml(item.contrato_codigo || `Pagamento #${item.id}`)}</strong>
-          <span>${escapeHtml(formatCurrency(item.valor_total ?? item.valor))}</span>
-        </div>
-        ${getPagamentoStatusBadge(item.status)}
-      </div>
-    `,
-    "Nenhum pagamento encontrado.",
-  );
-}
-
 function renderPagamentos(rows = state.pagamentos) {
   const table = document.getElementById("tablePagamentosFull");
   const list = document.getElementById("listPagamentosDash");
@@ -3128,9 +3034,6 @@ function attachFilters() {
         statuses.includes(normalizeFilterText(pagamento.status)),
       ),
     );
-    return;
-    renderPagamentos();
-    showToast("info", "Pagamento", "Pagamento ainda não disponível.");
   });
 
   const globalSearch = document.getElementById("globalSearch");
@@ -3141,12 +3044,6 @@ function setupAdminSettings() {
   document.querySelectorAll("[data-admin-config]").forEach((item) => {
     item.addEventListener("click", () => item.classList.toggle("on"));
   });
-
-  document
-    .getElementById("saveAdminMpSettings")
-    ?.addEventListener("click", () => {
-      showToast("info", "Mercado Pago", "Configure as credenciais no arquivo .env.");
-    });
 
   document
     .getElementById("saveAdminNotificationSettings")
@@ -3166,12 +3063,6 @@ function setupAdminSettings() {
       } catch (error) {
         showToast("error", "Segurança", error.message);
       }
-    });
-
-  document
-    .getElementById("testAdminMpConnection")
-    ?.addEventListener("click", () => {
-      showToast("info", "Mercado Pago", "Use o checkout de teste a partir de um contrato.");
     });
 
   document
@@ -3346,7 +3237,6 @@ async function init() {
   attachPageButtons();
   attachFilters();
   setupAdminSettings();
-  neutralizeUnavailableActions();
 
   const originalRefreshAllData = refreshAllData;
   refreshAllData = async () => {

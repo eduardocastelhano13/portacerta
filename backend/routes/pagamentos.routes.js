@@ -48,11 +48,6 @@ router.post(
 );
 
 router.get(
-  "/mercado-pago/sdk-status",
-  pagamentosController.diagnosticarMercadoPagoSdk,
-);
-
-router.get(
   "/mercado-pago/confirmar",
   verificarToken,
   pagamentosController.confirmarRetornoMercadoPago,

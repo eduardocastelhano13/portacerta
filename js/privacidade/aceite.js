@@ -1,5 +1,6 @@
 const API_URL = window.PortaCertaConfig.API_URL;
 const resolvePath = window.PortaCertaConfig.resolvePath;
+const publicErrorMessage = window.PortaCertaConfig.getPublicErrorMessage;
 
 const token = localStorage.getItem("token");
 const acceptBtn = document.getElementById("acceptBtn");
@@ -10,7 +11,7 @@ const alertBox = document.getElementById("acceptAlert");
 const versionInfo = document.getElementById("termsVersionInfo");
 
 function showMessage(message, success = false) {
-  alertBox.textContent = message;
+  alertBox.textContent = publicErrorMessage(message);
   alertBox.classList.toggle("legal-success", success);
   alertBox.classList.add("show");
 }
@@ -55,7 +56,7 @@ async function apiRequest(endpoint, options = {}) {
   const payload = await response.json().catch(() => ({}));
 
   if (!response.ok) {
-    throw new Error(payload?.mensagem || "Não foi possível concluir a operação.");
+    throw new Error(publicErrorMessage(payload, "Nao foi possivel concluir a operacao."));
   }
 
   return payload;

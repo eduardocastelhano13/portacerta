@@ -2,6 +2,7 @@ const crypto = require("crypto");
 
 const mercadoPagoService = require("./mercadoPago.service");
 const pagamentosRepository = require("../repositories/pagamentos.repository");
+const logger = require("../utils/logger");
 
 function criarErro(mensagem, status = 400) {
   const error = new Error(mensagem);
@@ -498,9 +499,12 @@ function getWebhookAction(req) {
 }
 
 function logWebhookSeguro({ paymentId, status, externalReference, action }) {
-  console.info(
-    `[MercadoPago Webhook] payment_id=${paymentId || "-"} status=${status || "-"} external_reference=${externalReference || "-"} action=${action || "-"}`,
-  );
+  logger.info("Webhook Mercado Pago processado.", {
+    paymentId: paymentId || "-",
+    status: status || "-",
+    externalReference: externalReference || "-",
+    action: action || "-",
+  });
 }
 
 function mapearEstadoAluguel(row, usuario) {

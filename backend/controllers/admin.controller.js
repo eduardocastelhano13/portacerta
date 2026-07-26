@@ -1,5 +1,6 @@
 const adminRepository = require("../repositories/admin.repository");
 const pagamentosService = require("../services/pagamentos.service");
+const logger = require("../utils/logger");
 
 async function dashboard(req, res) {
   try {
@@ -10,7 +11,7 @@ async function dashboard(req, res) {
       dashboard: dados,
     });
   } catch (error) {
-    console.error(error);
+    logger.error("Erro ao carregar dashboard administrativo.", error);
 
     return res.status(500).json({
       sucesso: false,
@@ -28,7 +29,7 @@ async function buscarConfiguracoes(req, res) {
       configuracoes,
     });
   } catch (error) {
-    console.error(error);
+    logger.error("Erro ao carregar configuracoes administrativas.", error);
 
     return res.status(500).json({
       sucesso: false,
@@ -46,7 +47,7 @@ async function salvarConfiguracoes(req, res) {
 
     return res.status(200).json(resultado);
   } catch (error) {
-    console.error(error);
+    logger.error("Erro ao salvar configuracoes administrativas.", error);
 
     return res.status(500).json({
       sucesso: false,
@@ -64,7 +65,7 @@ async function dashboardProprietario(req, res) {
       dashboard: dados,
     });
   } catch (error) {
-    console.error(error);
+    logger.error("Erro ao carregar dashboard do proprietario.", error);
 
     return res.status(500).json({
       sucesso: false,
@@ -82,7 +83,7 @@ async function resumoFinanceiro(req, res) {
       resumo,
     });
   } catch (error) {
-    console.error(error);
+    logger.error("Erro ao carregar resumo financeiro administrativo.", error);
 
     return res.status(500).json({
       sucesso: false,
@@ -100,7 +101,7 @@ async function transacoesFinanceiras(req, res) {
       transacoes,
     });
   } catch (error) {
-    console.error(error);
+    logger.error("Erro ao carregar transacoes financeiras administrativas.", error);
 
     return res.status(500).json({
       sucesso: false,

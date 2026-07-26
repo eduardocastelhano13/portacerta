@@ -8,6 +8,7 @@
    ========================================================================= */
 const API_URL = window.PortaCertaConfig.API_URL;
 const resolvePath = window.PortaCertaConfig.resolvePath;
+const publicErrorMessage = window.PortaCertaConfig.getPublicErrorMessage;
 const API_ORIGIN = new URL(API_URL).origin;
 
 const state = {
@@ -47,13 +48,14 @@ function hideLoadingState() {
 function showToast(type, title, message) {
   const stack = document.getElementById("toastStack");
   if (!stack) return;
+  const safeMessage = publicErrorMessage(message);
   const toast = document.createElement("div");
   toast.className = `toast ${type}`;
   toast.innerHTML = `
     <i class="fa-solid ${toastIcons[type]} t-icon"></i>
     <div>
       <strong>${escapeHtml(title)}</strong>
-      <p>${escapeHtml(message)}</p>
+      <p>${escapeHtml(safeMessage)}</p>
     </div>
     <i class="fa-solid fa-xmark close-t"></i>
   `;
@@ -287,10 +289,10 @@ async function apiRequest(endpoint, options = {}) {
   }
 
   if (!response.ok) {
-    const message =
-      payload?.mensagem ||
-      payload?.message ||
-      `Erro ${response.status} ao acessar ${endpoint}.`;
+    const message = publicErrorMessage(
+      payload,
+      "Nao foi possivel concluir sua solicitacao.",
+    );
     const error = new Error(message);
     error.status = response.status;
     error.payload = payload;
@@ -870,7 +872,7 @@ function renderImovelRow(table, rows) {
           <div class="cell-media">
             ${
               item.imagem_principal_url
-                ?`<img src="${item.imagem_principal_url}" alt="${escapeHtml(item.titulo)}">`
+                ?`<img src="${escapeHtml(item.imagem_principal_url)}" alt="${escapeHtml(item.titulo)}">`
                 : `<div class="cell-avatar" style="display:flex;align-items:center;justify-content:center;background:var(--neutral-bg);"><i class="fa-solid fa-image"></i></div>`
             }
             <div class="cell-title">
@@ -911,7 +913,7 @@ function renderImoveis(list = state.imoveis) {
         label: "Foto",
         render: (item) =>
           item.imagem_principal_url
-            ?`<img src="${item.imagem_principal_url}" alt="${escapeHtml(item.titulo)}" style="width:46px;height:46px;border-radius:10px;object-fit:cover;">`
+            ?`<img src="${escapeHtml(item.imagem_principal_url)}" alt="${escapeHtml(item.titulo)}" style="width:46px;height:46px;border-radius:10px;object-fit:cover;">`
             : `<div class="cell-avatar" style="display:flex;align-items:center;justify-content:center;background:var(--neutral-bg);"><i class="fa-solid fa-image"></i></div>`,
       },
       {

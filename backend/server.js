@@ -1,11 +1,12 @@
-require("dotenv").config();
+require("dotenv").config({ quiet: true });
 
 const app = require("./app");
-
-const PORT = process.env.PORT || 3000;
 const db = require("./config/database");
 const mercadoPagoService = require("./services/mercadoPago.service");
 const privacidadeRepository = require("./repositories/privacidade.repository");
+const logger = require("./utils/logger");
+
+const PORT = process.env.PORT || 3000;
 
 function validarAmbiente() {
   const obrigatorias = [
@@ -18,29 +19,31 @@ function validarAmbiente() {
     "FRONTEND_URL",
     "BACKEND_URL",
   ];
-  const obrigatoriasMercadoPago = ["MP_ACCESS_TOKEN"];
+  const obrigatoriasMercadoPago = ["MP_ACCESS_TOKEN", "MP_WEBHOOK_SECRET"];
   const variavelConfigurada = (nome) => {
-    if (nome === "DB_PASSWORD") {
-      return Object.prototype.hasOwnProperty.call(process.env, nome);
-    }
-
     return Boolean(String(process.env[nome] || "").trim());
   };
 
   const faltando = obrigatorias.filter((nome) => !variavelConfigurada(nome));
 
   if (faltando.length) {
-    throw new Error(`Variáveis obrigatórias ausentes: ${faltando.join(", ")}`);
+    throw new Error(`Variaveis obrigatorias ausentes: ${faltando.join(", ")}`);
   }
 
   const faltandoMercadoPago = obrigatoriasMercadoPago.filter(
-    (nome) => !process.env[nome],
+    (nome) => !variavelConfigurada(nome),
   );
 
   if (faltandoMercadoPago.length) {
-    console.warn(
-      `Mercado Pago incompleto: configure ${faltandoMercadoPago.join(", ")} no .env para habilitar pagamentos.`,
-    );
+    if (process.env.NODE_ENV === "production") {
+      throw new Error(
+        `Variaveis Mercado Pago ausentes: ${faltandoMercadoPago.join(", ")}`,
+      );
+    }
+
+    logger.warn("Mercado Pago incompleto.", {
+      variaveisAusentes: faltandoMercadoPago,
+    });
   }
 
   mercadoPagoService.logStatusConfiguracao();
@@ -49,26 +52,29 @@ function validarAmbiente() {
     process.env.NODE_ENV === "production" &&
     String(process.env.JWT_SECRET || "").length < 32
   ) {
-    throw new Error(
-      "JWT_SECRET deve ter pelo menos 32 caracteres em produção.",
-    );
+    throw new Error("JWT_SECRET deve ter pelo menos 32 caracteres em producao.");
   }
 }
 
 async function conectarBanco() {
+  const connection = await db.getConnection();
+  logger.info("Banco de dados conectado.");
+  connection.release();
+  await privacidadeRepository.ensurePrivacidadeSchema();
+  logger.info("Schema de privacidade pronto.");
+}
+
+async function iniciar() {
   try {
-    const connection = await db.getConnection();
-    console.log("✅ Banco de dados conectado com sucesso!");
-    connection.release();
-    await privacidadeRepository.ensurePrivacidadeSchema();
-    console.log("LGPD: schema de privacidade pronto.");
+    validarAmbiente();
+    await conectarBanco();
+    app.listen(PORT, () => {
+      logger.info("Servidor Porta Certa iniciado.");
+    });
   } catch (error) {
-    console.error("❌ Erro ao conectar ao banco:", error.message);
+    logger.error("Falha ao iniciar aplicacao.", error);
+    process.exit(1);
   }
 }
 
-validarAmbiente();
-conectarBanco();
-app.listen(PORT, () => {
-  console.log(`🚀 Servidor rodando em http://localhost:${PORT}`);
-});
+iniciar();

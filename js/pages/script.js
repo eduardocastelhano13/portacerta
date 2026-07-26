@@ -1,5 +1,6 @@
 const API_URL = window.PortaCertaConfig.API_URL;
 const resolvePath = window.PortaCertaConfig.resolvePath;
+const publicErrorMessage = window.PortaCertaConfig.getPublicErrorMessage;
 
 const state = {
   activeMode: "alugar",
@@ -79,9 +80,7 @@ async function apiRequest(endpoint, options = {}) {
 
   if (!response.ok) {
     const error = new Error(
-      payload?.mensagem ||
-        payload?.message ||
-        `Erro ${response.status} ao acessar ${endpoint}.`,
+      publicErrorMessage(payload, "Nao foi possivel concluir sua solicitacao."),
     );
     error.status = response.status;
     error.payload = payload;
@@ -91,9 +90,7 @@ async function apiRequest(endpoint, options = {}) {
 
   if (payload?.sucesso === false) {
     const error = new Error(
-      payload?.mensagem ||
-        payload?.message ||
-        `A API retornou erro ao acessar ${endpoint}.`,
+      publicErrorMessage(payload, "Nao foi possivel concluir sua solicitacao."),
     );
     error.status = response.status;
     error.payload = payload;
@@ -114,23 +111,6 @@ function extractRecords(response, key) {
   if (foundKey) return response[foundKey];
 
   return [];
-}
-
-function getApiErrorMessage(error) {
-  return (
-    error?.payload?.mensagem ||
-    error?.payload?.message ||
-    error?.message ||
-    "Erro desconhecido."
-  );
-}
-
-function logApiError(route, error) {
-  console.error("[Porta Certa] Erro ao chamar API", {
-    rota: `${API_URL}/api${route}`,
-    statusHTTP: error?.status || "sem resposta",
-    mensagem: getApiErrorMessage(error),
-  });
 }
 
 function escapeHtml(value) {
@@ -221,13 +201,14 @@ function ensureToastStack() {
 
 function showMessage(type, title, message) {
   const stack = ensureToastStack();
+  const safeMessage = publicErrorMessage(message);
   const toast = document.createElement("div");
   toast.className = `home-toast home-toast--${type}`;
   toast.innerHTML = `
     <i class="fa-solid ${type === "success" ? "fa-circle-check" : type === "error" ? "fa-circle-xmark" : "fa-circle-info"}"></i>
     <div>
       <strong>${escapeHtml(title)}</strong>
-      <span>${escapeHtml(message)}</span>
+      <span>${escapeHtml(safeMessage)}</span>
     </div>
     <button type="button" aria-label="Fechar mensagem"><i class="fa-solid fa-xmark"></i></button>
   `;
@@ -632,13 +613,10 @@ document.addEventListener("DOMContentLoaded", () => {
       try {
         imoveis = await requestImoveis("/imoveis/disponiveis");
       } catch (error) {
-        logApiError("/imoveis/disponiveis", error);
-
         try {
           const fallbackImoveis = await requestImoveis("/imoveis");
           imoveis = fallbackImoveis.filter(isImovelDisponivel);
         } catch (fallbackError) {
-          logApiError("/imoveis", fallbackError);
           throw fallbackError;
         }
       }
@@ -685,8 +663,10 @@ document.addEventListener("DOMContentLoaded", () => {
     } catch (error) {
       if (searchRequestId !== state.searchRequestId) return;
 
-      resultsErrorMessage.textContent =
-        error.message || "Nao foi possivel carregar os imoveis agora.";
+      resultsErrorMessage.textContent = publicErrorMessage(
+        error,
+        "Nao foi possivel carregar os imoveis agora.",
+      );
       setResultsState("error");
     } finally {
       if (searchRequestId === state.searchRequestId) {

@@ -6,6 +6,7 @@
 
 const API_URL = window.PortaCertaConfig.API_URL;
 const resolvePath = window.PortaCertaConfig.resolvePath;
+const publicErrorMessage = window.PortaCertaConfig.getPublicErrorMessage;
 
 /* ---------------------------------------------------------------------
    1. REFERÊNCIAS DO DOM
@@ -108,7 +109,9 @@ async function aoEnviarFormulario(evento) {
       resultado.mensagem || "Não foi possível realizar o cadastro.",
     );
   } catch (erro) {
-    mostrarAlertaFormulario("Erro interno do servidor.");
+    mostrarAlertaFormulario(
+      publicErrorMessage(erro, "Nao foi possivel concluir o cadastro."),
+    );
   } finally {
     esconderLoading();
   }
@@ -159,6 +162,12 @@ function validarFormulario() {
         campoConfirmarSenha,
         erroConfirmarSenha,
         "As senhas não coincidem.",
+      );
+
+  termosAceitos
+    ? limparErroTermos()
+    : mostrarErroTermos(
+        "E necessario aceitar os Termos de Uso e a Politica de Privacidade para criar sua conta.",
       );
 
   return (
@@ -212,12 +221,6 @@ function validarCPF(cpf) {
 }
 
 function validarSenha(senha) {
-  termosAceitos
-    ? limparErroTermos()
-    : mostrarErroTermos(
-        "É necessário aceitar os Termos de Uso e a Política de Privacidade para criar sua conta.",
-      );
-
   return (
     typeof senha === "string" &&
     senha.length >= 8 &&
@@ -366,14 +369,25 @@ async function realizarCadastro() {
       }
 
       if (dados && dados.mensagem) {
-        return { sucesso: false, mensagem: dados.mensagem };
+        return {
+          sucesso: false,
+          mensagem: publicErrorMessage(
+            dados.mensagem,
+            "Nao foi possivel realizar o cadastro.",
+          ),
+        };
       }
-      throw new Error(`Erro na API (${resposta.status})`);
+      return {
+        sucesso: false,
+        mensagem: "Nao foi possivel realizar o cadastro.",
+      };
     }
 
     return dados;
   } catch (erro) {
-    throw erro;
+    throw new Error(
+      publicErrorMessage(erro, "Nao foi possivel concluir o cadastro."),
+    );
   }
 }
 

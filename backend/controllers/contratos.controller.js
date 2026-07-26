@@ -1,11 +1,23 @@
 const contratosService = require("../services/contratos.service");
 const fs = require("fs");
 const { arquivoParecePdf } = require("../utils/fileSecurity");
+const { publicErrorMessage } = require("../utils/publicErrors");
 
 function mensagemPublica(error, fallback) {
-  return error?.status && error.status < 500
-    ?error.message
-    : fallback;
+  return publicErrorMessage(error, fallback);
+}
+
+function ocultarCamposInternos(contrato) {
+  if (!contrato || typeof contrato !== "object") return contrato;
+
+  const { caminho_arquivo, ...seguro } = contrato;
+  return seguro;
+}
+
+function ocultarCamposInternosLista(contratos) {
+  return Array.isArray(contratos)
+    ? contratos.map((contrato) => ocultarCamposInternos(contrato))
+    : [];
 }
 
 function validarPdfUpload(req, res) {
@@ -27,7 +39,7 @@ async function listarTodos(req, res) {
   try {
     const contratos = await contratosService.listarTodos();
 
-    return res.json(contratos);
+    return res.json(ocultarCamposInternosLista(contratos));
   } catch (error) {
     return res.status(500).json({
       sucesso: false,
@@ -40,7 +52,7 @@ async function meus(req, res) {
   try {
     const contratos = await contratosService.listarMeus(req.usuario.id);
 
-    return res.json(contratos);
+    return res.json(ocultarCamposInternosLista(contratos));
   } catch (error) {
     return res.status(error.status || 500).json({
       sucesso: false,
@@ -63,7 +75,7 @@ async function buscarPorId(req, res) {
       });
     }
 
-    return res.json(contrato);
+    return res.json(ocultarCamposInternos(contrato));
   } catch (error) {
     return res.status(error.status || 500).json({
       sucesso: false,
@@ -103,8 +115,8 @@ async function atualizar(req, res) {
 
     const dados = {
       ...req.body,
-      nome_arquivo: req.file ?req.file.filename : req.body.nome_arquivo,
-      caminho_arquivo: req.file ?req.file.path : req.body.caminho_arquivo,
+      nome_arquivo: req.file ?req.file.filename : undefined,
+      caminho_arquivo: req.file ?req.file.path : undefined,
     };
 
     const resultado = await contratosService.atualizar(req.params.id, dados);

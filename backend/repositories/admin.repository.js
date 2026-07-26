@@ -10,7 +10,7 @@ async function ensureConfiguracoesTable() {
       id INT PRIMARY KEY DEFAULT 1,
       mp_public_key VARCHAR(255) NULL,
       mp_access_token TEXT NULL,
-      mp_ambiente VARCHAR(20) NOT NULL DEFAULT 'sandbox',
+      mp_ambiente VARCHAR(20) NOT NULL DEFAULT 'production',
       mp_webhook VARCHAR(500) NULL,
       notificacoes TINYINT(1) NOT NULL DEFAULT 1,
       email TINYINT(1) NOT NULL DEFAULT 1,
@@ -35,7 +35,7 @@ function normalizarConfiguracoes(row) {
   return {
     mercado_pago: {
       public_key: process.env.MP_PUBLIC_KEY || row.mp_public_key || "",
-      ambiente: process.env.MP_ENVIRONMENT || row.mp_ambiente || "test",
+      ambiente: process.env.MP_ENVIRONMENT || row.mp_ambiente || "production",
       webhook:
         row.mp_webhook ||
         (process.env.BACKEND_URL
@@ -126,7 +126,7 @@ async function salvarConfiguracoes(dados, usuarioId) {
   const atuais = rows[0] || {};
   const mercadoPago = {
     public_key: atuais.mp_public_key || "",
-    ambiente: atuais.mp_ambiente || "sandbox",
+    ambiente: atuais.mp_ambiente || "production",
     webhook: atuais.mp_webhook || "",
     ...(dados.mercado_pago || {}),
   };
@@ -163,7 +163,7 @@ async function salvarConfiguracoes(dados, usuarioId) {
     [
       mercadoPago.public_key || null,
       null,
-      mercadoPago.ambiente || "sandbox",
+      mercadoPago.ambiente || "production",
       mercadoPago.webhook || null,
       notificacoes.ativo ?1 : 0,
       notificacoes.email ?1 : 0,

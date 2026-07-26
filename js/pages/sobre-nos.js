@@ -69,7 +69,7 @@ async function loadInstitutionalStats(API_URL) {
       element.textContent = "0";
     });
   } catch (error) {
-    console.error("[Porta Certa] Erro ao carregar números institucionais", error);
+    return;
   }
 }
 

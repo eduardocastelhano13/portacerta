@@ -1,4 +1,4 @@
-const usuarioRepository = require("../repositories/usuario.repository");
+﻿const usuarioRepository = require("../repositories/usuario.repository");
 const proprietarioRepository = require("../repositories/proprietarios.repository");
 const locatarioRepository = require("../repositories/locatarios.repository");
 const privacidadeService = require("../services/privacidade.service");
@@ -15,6 +15,8 @@ const {
   obterBcryptRounds,
 } = require("../utils/security");
 const { arquivoPareceImagem } = require("../utils/fileSecurity");
+const logger = require("../utils/logger");
+const { publicErrorMessage } = require("../utils/publicErrors");
 
 function getBaseUrl(req) {
   return `${req.protocol}://${req.get("host")}`;
@@ -49,14 +51,17 @@ function removerArquivoLocal(url) {
   if (!rawUrl || /^https?:\/\//i.test(rawUrl)) return;
   if (!rawUrl.startsWith("/uploads/perfis/")) return;
 
-  const caminho = path.join(
-    __dirname,
-    "..",
-    rawUrl.replace(/^\/uploads\//, "uploads/"),
-  );
+  const baseDir = path.resolve(__dirname, "..", "uploads", "perfis");
+  const caminho = path.resolve(baseDir, path.basename(rawUrl));
+
+  if (!caminho.startsWith(`${baseDir}${path.sep}`)) return;
 
   if (fs.existsSync(caminho)) {
-    fs.unlinkSync(caminho);
+    try {
+      fs.unlinkSync(caminho);
+    } catch (error) {
+      logger.warn("Nao foi possivel remover foto antiga.", error);
+    }
   }
 }
 
@@ -84,7 +89,7 @@ async function cadastrar(req, res) {
     if (!perfil) {
       return res.status(400).json({
         sucesso: false,
-        mensagem: "Perfil inválido para cadastro público.",
+        mensagem: "Perfil invÃ¡lido para cadastro pÃºblico.",
       });
     }
 
@@ -105,7 +110,7 @@ async function cadastrar(req, res) {
       return res.status(400).json({
         sucesso: false,
         mensagem:
-          "Dados inválidos. Verifique nome, e-mail, telefone, CPF e senha.",
+          "Dados invÃ¡lidos. Verifique nome, e-mail, telefone, CPF e senha.",
       });
     }
 
@@ -125,20 +130,20 @@ async function cadastrar(req, res) {
 
     return res.status(201).json({
       sucesso: true,
-      mensagem: "Usuário cadastrado com sucesso!",
+      mensagem: "UsuÃ¡rio cadastrado com sucesso!",
       id: usuarioId,
     });
   } catch (error) {
-    console.error("Erro ao cadastrar usuário:", error.message);
+    logger.error("Erro ao cadastrar usuario.", error);
     const duplicado = error?.code === "ER_DUP_ENTRY";
 
     return res.status(error.status || (duplicado ?409 : 500)).json({
       sucesso: false,
       mensagem: duplicado
-        ?"E-mail ou CPF já cadastrado."
+        ?"E-mail ou CPF jÃ¡ cadastrado."
         : error.status
-          ? error.message
-          : "Erro interno ao cadastrar usuário.",
+          ? publicErrorMessage(error, "Nao foi possivel concluir o cadastro.")
+          : "Nao foi possivel concluir o cadastro.",
     });
   }
 }
@@ -148,12 +153,6 @@ async function login(req, res) {
     const resultado = await usuarioRepository.login({
       email: normalizarEmail(req.body?.email),
       senha: req.body?.senha,
-    });
-
-    console.info("Login realizado:", {
-      usuarioId: resultado.usuario?.id,
-      perfil: resultado.usuario?.perfil,
-      ip: req.ip,
     });
     await privacidadeService.registrarLog(
       req,
@@ -166,14 +165,9 @@ async function login(req, res) {
       usuario: normalizarUsuario(req, resultado.usuario),
     });
   } catch (error) {
-    console.info("Login falhou:", {
-      email: `${normalizarEmail(req.body?.email).slice(0, 3)}***`,
-      ip: req.ip,
-    });
-
     return res.status(401).json({
       sucesso: false,
-      mensagem: "E-mail ou senha inválidos.",
+      mensagem: "E-mail ou senha invÃ¡lidos.",
     });
   }
 }
@@ -186,7 +180,7 @@ async function listarTodos(req, res) {
   } catch (error) {
     return res.status(500).json({
       sucesso: false,
-      mensagem: "Erro ao listar usuários.",
+      mensagem: "Erro ao listar usuÃ¡rios.",
     });
   }
 }
@@ -198,7 +192,7 @@ async function buscarPorId(req, res) {
     if (!usuario) {
       return res.status(404).json({
         sucesso: false,
-        mensagem: "Usuário não encontrado.",
+        mensagem: "UsuÃ¡rio nÃ£o encontrado.",
       });
     }
 
@@ -206,7 +200,7 @@ async function buscarPorId(req, res) {
   } catch (error) {
     return res.status(500).json({
       sucesso: false,
-      mensagem: "Erro ao buscar usuário.",
+      mensagem: "Erro ao buscar usuÃ¡rio.",
     });
   }
 }
@@ -218,7 +212,7 @@ async function me(req, res) {
     if (!usuario) {
       return res.status(404).json({
         sucesso: false,
-        mensagem: "Usuário não encontrado.",
+        mensagem: "UsuÃ¡rio nÃ£o encontrado.",
       });
     }
 
@@ -242,7 +236,7 @@ async function atualizarMe(req, res) {
 
       return res.status(404).json({
         sucesso: false,
-        mensagem: "Usuário não encontrado.",
+        mensagem: "UsuÃ¡rio nÃ£o encontrado.",
       });
     }
 
@@ -251,7 +245,7 @@ async function atualizarMe(req, res) {
     if (!dados.nome || !emailValido(dados.email) || dados.telefone.length < 10) {
       return res.status(400).json({
         sucesso: false,
-        mensagem: "Dados inválidos para atualização.",
+        mensagem: "Dados invÃ¡lidos para atualizaÃ§Ã£o.",
       });
     }
 
@@ -289,7 +283,7 @@ async function atualizarFotoPerfil(req, res) {
 
       return res.status(400).json({
         sucesso: false,
-        mensagem: "Arquivo de imagem inválido.",
+        mensagem: "Arquivo de imagem invÃ¡lido.",
       });
     }
 
@@ -298,7 +292,7 @@ async function atualizarFotoPerfil(req, res) {
     if (!usuarioAtual) {
       return res.status(404).json({
         sucesso: false,
-        mensagem: "Usuário não encontrado.",
+        mensagem: "UsuÃ¡rio nÃ£o encontrado.",
       });
     }
 
@@ -344,14 +338,14 @@ async function alterarSenha(req, res) {
     if (!senhaInformada || !novaSenhaInformada || !confirmacaoInformada) {
       return res.status(400).json({
         sucesso: false,
-        mensagem: "Informe senha atual, nova senha e confirmação.",
+        mensagem: "Informe senha atual, nova senha e confirmaÃ§Ã£o.",
       });
     }
 
     if (novaSenhaInformada !== confirmacaoInformada) {
       return res.status(400).json({
         sucesso: false,
-        mensagem: "A confirmação não coincide com a nova senha.",
+        mensagem: "A confirmaÃ§Ã£o nÃ£o coincide com a nova senha.",
       });
     }
 
@@ -359,7 +353,7 @@ async function alterarSenha(req, res) {
       return res.status(400).json({
         sucesso: false,
         mensagem:
-          "A nova senha deve ter pelo menos 8 caracteres, uma letra maiúscula, uma letra minúscula e um número.",
+          "A nova senha deve ter pelo menos 8 caracteres, uma letra maiÃºscula, uma letra minÃºscula e um nÃºmero.",
       });
     }
 
@@ -368,7 +362,7 @@ async function alterarSenha(req, res) {
     if (!usuario) {
       return res.status(404).json({
         sucesso: false,
-        mensagem: "Usuário não encontrado.",
+        mensagem: "UsuÃ¡rio nÃ£o encontrado.",
       });
     }
 
@@ -422,7 +416,7 @@ async function buscarConfiguracoes(req, res) {
   } catch (error) {
     return res.status(500).json({
       sucesso: false,
-      mensagem: "Erro ao buscar configurações.",
+      mensagem: "Erro ao buscar configuraÃ§Ãµes.",
     });
   }
 }
@@ -452,7 +446,7 @@ async function salvarConfiguracoes(req, res) {
   } catch (error) {
     return res.status(500).json({
       sucesso: false,
-      mensagem: "Erro ao salvar configurações.",
+      mensagem: "Erro ao salvar configuraÃ§Ãµes.",
     });
   }
 }
@@ -471,18 +465,13 @@ async function atualizar(req, res) {
     ) {
       return res.status(400).json({
         sucesso: false,
-        mensagem: "Dados inválidos para atualização.",
+        mensagem: "Dados invÃ¡lidos para atualizaÃ§Ã£o.",
       });
     }
 
     const resultado = await usuarioRepository.atualizar(req.params.id, {
       ...dadosPerfil,
       perfil,
-    });
-
-    console.info("Usuário atualizado por admin:", {
-      adminId: req.usuario?.id,
-      usuarioId: req.params.id,
     });
     await privacidadeService.registrarLog(
       req,
@@ -494,7 +483,7 @@ async function atualizar(req, res) {
   } catch (error) {
     return res.status(500).json({
       sucesso: false,
-      mensagem: "Erro ao atualizar usuário.",
+      mensagem: "Erro ao atualizar usuÃ¡rio.",
     });
   }
 }
@@ -502,11 +491,6 @@ async function atualizar(req, res) {
 async function excluir(req, res) {
   try {
     const resultado = await usuarioRepository.excluir(req.params.id);
-
-    console.info("Usuário excluído por admin:", {
-      adminId: req.usuario?.id,
-      usuarioId: req.params.id,
-    });
     await privacidadeService.registrarLog(
       req,
       req.params.id,
@@ -517,7 +501,7 @@ async function excluir(req, res) {
   } catch (error) {
     return res.status(500).json({
       sucesso: false,
-      mensagem: "Erro ao excluir usuário.",
+      mensagem: "Erro ao excluir usuÃ¡rio.",
     });
   }
 }
@@ -536,3 +520,4 @@ module.exports = {
   atualizar,
   excluir,
 };
+

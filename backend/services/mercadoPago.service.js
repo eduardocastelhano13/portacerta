@@ -5,6 +5,7 @@ const {
   Preference,
   WebhookSignatureValidator,
 } = require("mercadopago");
+const logger = require("../utils/logger");
 
 let client = null;
 
@@ -44,10 +45,7 @@ function getRequiredEnv(name) {
 }
 
 function getMercadoPagoEnvironment() {
-  return (
-    getEnv("MP_ENVIRONMENT") ||
-    (process.env.NODE_ENV === "production" ? "production" : "test")
-  ).toLowerCase();
+  return (getEnv("MP_ENVIRONMENT") || "production").toLowerCase();
 }
 
 function getPublicKey() {
@@ -123,14 +121,6 @@ function getPublicBackendUrl() {
 }
 
 function validarConfiguracaoCheckout() {
-  console.log("Diagnóstico Mercado Pago:", {
-    tokenConfigurado: Boolean(process.env.MP_ACCESS_TOKEN?.trim()),
-    publicKeyConfigurada: Boolean(process.env.MP_PUBLIC_KEY?.trim()),
-    ambiente: process.env.MP_ENVIRONMENT,
-    frontendUrl: process.env.FRONTEND_URL,
-    backendUrl: process.env.BACKEND_URL,
-  });
-
   try {
     getRequiredEnv("MP_ACCESS_TOKEN");
     getPublicFrontendUrl();
@@ -141,11 +131,6 @@ function validarConfiguracaoCheckout() {
       ambiente: getMercadoPagoEnvironment(),
     };
   } catch (error) {
-    console.error("Falha na configuração do Mercado Pago:", {
-      message: error.message,
-      etapa: "validar_configuracao_checkout",
-    });
-
     throw error;
   }
 }
@@ -171,13 +156,13 @@ function logStatusConfiguracao() {
   const diagnostico = diagnosticarSdk();
 
   if (!diagnostico.configurado) {
-    console.warn(
-      "Mercado Pago nao configurado: defina MP_ACCESS_TOKEN no arquivo .env.",
-    );
+    logger.warn("Mercado Pago nao configurado.");
     return diagnostico;
   }
 
-  console.log(`Mercado Pago configurado em ambiente de ${diagnostico.ambiente}.`);
+  logger.info("Mercado Pago configurado.", {
+    ambiente: diagnostico.ambiente,
+  });
   return diagnostico;
 }
 
@@ -220,7 +205,9 @@ async function consultarPagamento(paymentId) {
 function validarAssinaturaWebhook(req) {
   const secret = getEnv("MP_WEBHOOK_SECRET");
 
-  if (!secret) return true;
+  if (!secret) {
+    return process.env.NODE_ENV !== "production";
+  }
 
   const xSignature = req.headers["x-signature"];
   const xRequestId = req.headers["x-request-id"];

@@ -1,13 +1,146 @@
-ALTER TABLE usuarios
-  ADD COLUMN aceitou_termos TINYINT(1) NOT NULL DEFAULT 0,
-  ADD COLUMN data_aceite DATETIME NULL,
-  ADD COLUMN ip_aceite VARCHAR(45) NULL,
-  ADD COLUMN versao_termos VARCHAR(20) NULL,
-  ADD COLUMN user_agent_aceite VARCHAR(255) NULL,
-  ADD COLUMN aceitou_marketing TINYINT(1) NOT NULL DEFAULT 0,
-  ADD COLUMN data_aceite_marketing DATETIME NULL,
-  ADD COLUMN conta_excluida TINYINT(1) NOT NULL DEFAULT 0,
-  ADD COLUMN data_exclusao DATETIME NULL;
+SET @add_aceitou_termos = (
+  SELECT IF(
+    COUNT(*) = 0,
+    'ALTER TABLE usuarios ADD COLUMN aceitou_termos TINYINT(1) NOT NULL DEFAULT 0',
+    'SELECT 1'
+  )
+  FROM information_schema.COLUMNS
+  WHERE TABLE_SCHEMA = DATABASE()
+    AND TABLE_NAME = 'usuarios'
+    AND COLUMN_NAME = 'aceitou_termos'
+);
+
+PREPARE stmt FROM @add_aceitou_termos;
+EXECUTE stmt;
+DEALLOCATE PREPARE stmt;
+
+SET @add_data_aceite = (
+  SELECT IF(
+    COUNT(*) = 0,
+    'ALTER TABLE usuarios ADD COLUMN data_aceite DATETIME NULL',
+    'SELECT 1'
+  )
+  FROM information_schema.COLUMNS
+  WHERE TABLE_SCHEMA = DATABASE()
+    AND TABLE_NAME = 'usuarios'
+    AND COLUMN_NAME = 'data_aceite'
+);
+
+PREPARE stmt FROM @add_data_aceite;
+EXECUTE stmt;
+DEALLOCATE PREPARE stmt;
+
+SET @add_ip_aceite = (
+  SELECT IF(
+    COUNT(*) = 0,
+    'ALTER TABLE usuarios ADD COLUMN ip_aceite VARCHAR(45) NULL',
+    'SELECT 1'
+  )
+  FROM information_schema.COLUMNS
+  WHERE TABLE_SCHEMA = DATABASE()
+    AND TABLE_NAME = 'usuarios'
+    AND COLUMN_NAME = 'ip_aceite'
+);
+
+PREPARE stmt FROM @add_ip_aceite;
+EXECUTE stmt;
+DEALLOCATE PREPARE stmt;
+
+SET @add_versao_termos = (
+  SELECT IF(
+    COUNT(*) = 0,
+    'ALTER TABLE usuarios ADD COLUMN versao_termos VARCHAR(20) NULL',
+    'SELECT 1'
+  )
+  FROM information_schema.COLUMNS
+  WHERE TABLE_SCHEMA = DATABASE()
+    AND TABLE_NAME = 'usuarios'
+    AND COLUMN_NAME = 'versao_termos'
+);
+
+PREPARE stmt FROM @add_versao_termos;
+EXECUTE stmt;
+DEALLOCATE PREPARE stmt;
+
+SET @add_user_agent_aceite = (
+  SELECT IF(
+    COUNT(*) = 0,
+    'ALTER TABLE usuarios ADD COLUMN user_agent_aceite VARCHAR(255) NULL',
+    'SELECT 1'
+  )
+  FROM information_schema.COLUMNS
+  WHERE TABLE_SCHEMA = DATABASE()
+    AND TABLE_NAME = 'usuarios'
+    AND COLUMN_NAME = 'user_agent_aceite'
+);
+
+PREPARE stmt FROM @add_user_agent_aceite;
+EXECUTE stmt;
+DEALLOCATE PREPARE stmt;
+
+SET @add_aceitou_marketing = (
+  SELECT IF(
+    COUNT(*) = 0,
+    'ALTER TABLE usuarios ADD COLUMN aceitou_marketing TINYINT(1) NOT NULL DEFAULT 0',
+    'SELECT 1'
+  )
+  FROM information_schema.COLUMNS
+  WHERE TABLE_SCHEMA = DATABASE()
+    AND TABLE_NAME = 'usuarios'
+    AND COLUMN_NAME = 'aceitou_marketing'
+);
+
+PREPARE stmt FROM @add_aceitou_marketing;
+EXECUTE stmt;
+DEALLOCATE PREPARE stmt;
+
+SET @add_data_aceite_marketing = (
+  SELECT IF(
+    COUNT(*) = 0,
+    'ALTER TABLE usuarios ADD COLUMN data_aceite_marketing DATETIME NULL',
+    'SELECT 1'
+  )
+  FROM information_schema.COLUMNS
+  WHERE TABLE_SCHEMA = DATABASE()
+    AND TABLE_NAME = 'usuarios'
+    AND COLUMN_NAME = 'data_aceite_marketing'
+);
+
+PREPARE stmt FROM @add_data_aceite_marketing;
+EXECUTE stmt;
+DEALLOCATE PREPARE stmt;
+
+SET @add_conta_excluida = (
+  SELECT IF(
+    COUNT(*) = 0,
+    'ALTER TABLE usuarios ADD COLUMN conta_excluida TINYINT(1) NOT NULL DEFAULT 0',
+    'SELECT 1'
+  )
+  FROM information_schema.COLUMNS
+  WHERE TABLE_SCHEMA = DATABASE()
+    AND TABLE_NAME = 'usuarios'
+    AND COLUMN_NAME = 'conta_excluida'
+);
+
+PREPARE stmt FROM @add_conta_excluida;
+EXECUTE stmt;
+DEALLOCATE PREPARE stmt;
+
+SET @add_data_exclusao = (
+  SELECT IF(
+    COUNT(*) = 0,
+    'ALTER TABLE usuarios ADD COLUMN data_exclusao DATETIME NULL',
+    'SELECT 1'
+  )
+  FROM information_schema.COLUMNS
+  WHERE TABLE_SCHEMA = DATABASE()
+    AND TABLE_NAME = 'usuarios'
+    AND COLUMN_NAME = 'data_exclusao'
+);
+
+PREPARE stmt FROM @add_data_exclusao;
+EXECUTE stmt;
+DEALLOCATE PREPARE stmt;
 
 CREATE TABLE IF NOT EXISTS logs_privacidade (
   id INT AUTO_INCREMENT PRIMARY KEY,
@@ -24,5 +157,18 @@ CREATE TABLE IF NOT EXISTS logs_privacidade (
     ON DELETE SET NULL
 ) ENGINE=InnoDB;
 
-ALTER TABLE usuario_configuracoes
-  ADD COLUMN marketing TINYINT(1) NOT NULL DEFAULT 0;
+SET @add_marketing_config = (
+  SELECT IF(
+    COUNT(*) = 0,
+    'ALTER TABLE usuario_configuracoes ADD COLUMN marketing TINYINT(1) NOT NULL DEFAULT 0',
+    'SELECT 1'
+  )
+  FROM information_schema.COLUMNS
+  WHERE TABLE_SCHEMA = DATABASE()
+    AND TABLE_NAME = 'usuario_configuracoes'
+    AND COLUMN_NAME = 'marketing'
+);
+
+PREPARE stmt FROM @add_marketing_config;
+EXECUTE stmt;
+DEALLOCATE PREPARE stmt;

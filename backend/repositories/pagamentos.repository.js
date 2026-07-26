@@ -223,7 +223,7 @@ async function ensurePagamentosSchema() {
     "pagamentos",
     pagamentoColumns,
     "ambiente",
-    "ambiente VARCHAR(20) NOT NULL DEFAULT 'test' AFTER forma_pagamento",
+    "ambiente VARCHAR(20) NOT NULL DEFAULT 'production' AFTER forma_pagamento",
   );
   await addColumnIfMissing(
     "pagamentos",

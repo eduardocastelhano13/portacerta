@@ -1,48 +1,9 @@
-const pagamentosService = require("../services/pagamentos.service");
-const mercadoPagoService = require("../services/mercadoPago.service");
+﻿const pagamentosService = require("../services/pagamentos.service");
+const logger = require("../utils/logger");
+const { publicErrorMessage } = require("../utils/publicErrors");
 
 function mensagemPublica(error, fallback) {
-  return error?.status && error.status < 500 ? error.message : fallback;
-}
-
-function sanitizarErroLog(value, depth = 0) {
-  if (value === null || value === undefined) return value;
-  if (depth > 4) return "[truncated]";
-
-  if (Array.isArray(value)) {
-    return value.map((item) => sanitizarErroLog(item, depth + 1));
-  }
-
-  if (typeof value === "string") {
-    return value
-      .replace(/\b\d{3}\.?\d{3}\.?\d{3}-?\d{2}\b/g, "[cpf redacted]")
-      .replace(/\b(?:APP_USR|TEST)-[A-Za-z0-9_-]+\b/g, "[mercado-pago-key redacted]")
-      .replace(/\bBearer\s+[A-Za-z0-9._-]+\b/gi, "Bearer [redacted]")
-      .replace(/\beyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\b/g, "[jwt redacted]");
-  }
-
-  if (typeof value === "object") {
-    return Object.entries(value).reduce((acc, [key, item]) => {
-      const normalizedKey = key.toLowerCase();
-      const sensitiveKey =
-        normalizedKey.includes("token") ||
-        normalizedKey.includes("authorization") ||
-        normalizedKey.includes("password") ||
-        normalizedKey.includes("senha") ||
-        normalizedKey.includes("secret") ||
-        normalizedKey.includes("jwt") ||
-        normalizedKey.includes("public_key") ||
-        normalizedKey.includes("publickey") ||
-        normalizedKey.includes("access_token") ||
-        normalizedKey.includes("card") ||
-        normalizedKey.includes("cpf");
-
-      acc[key] = sensitiveKey ? "[redacted]" : sanitizarErroLog(item, depth + 1);
-      return acc;
-    }, {});
-  }
-
-  return value;
+  return publicErrorMessage(error, fallback);
 }
 
 function isErroMysql(error) {
@@ -87,29 +48,17 @@ function respostaErroCriarPreferencia(error) {
       status: error.status,
       body: {
         sucesso: false,
-        mensagem: error.message,
-        codigo,
+        mensagem: publicErrorMessage(error, "Nao foi possivel preparar o pagamento."),
       },
     };
   }
 
-  const body = {
-    sucesso: false,
-    mensagem: "Erro ao preparar pagamento.",
-    codigo,
-  };
-
-  if (process.env.NODE_ENV !== "production") {
-    body.detalhes = {
-      etapa: error?.etapa,
-      message: error?.message,
-      status: error?.status,
-    };
-  }
-
   return {
-    status: 500,
-    body,
+    status: codigo === "ERRO_CONFIGURACAO_MERCADO_PAGO" ? 503 : 500,
+    body: {
+      sucesso: false,
+      mensagem: "Nao foi possivel preparar o pagamento. Tente novamente.",
+    },
   };
 }
 
@@ -128,13 +77,6 @@ async function listarTodos(req, res) {
 
 async function criarPreferenciaMercadoPago(req, res) {
   try {
-    console.log("Configuração segura Mercado Pago:", {
-      accessTokenConfigurado: Boolean(process.env.MP_ACCESS_TOKEN?.trim()),
-      ambiente: process.env.MP_ENVIRONMENT,
-      frontendUrl: process.env.FRONTEND_URL,
-      backendUrl: process.env.BACKEND_URL,
-    });
-
     const resultado = await pagamentosService.criarPreferencia({
       contratoId: req.body?.contratoId ?? req.body?.contrato_id,
       imovelId: req.body?.imovelId ?? req.body?.imovel_id,
@@ -143,26 +85,17 @@ async function criarPreferenciaMercadoPago(req, res) {
 
     return res.status(201).json(resultado);
   } catch (error) {
-    console.error("Erro ao criar preferência:", {
-      message: error?.message,
+    logger.error("Erro ao criar preferencia Mercado Pago.", {
+      error,
       status: error?.status,
       codigo: error?.codigo,
       etapa: error?.etapa,
-      cause: sanitizarErroLog(error?.cause),
-      apiResponse: sanitizarErroLog(error?.response?.data),
-      stack: error?.stack,
+      cause: error?.cause,
+      apiResponse: error?.response?.data,
     });
+    const resposta = respostaErroCriarPreferencia(error);
 
-    return res.status(error?.status || 500).json({
-      sucesso: false,
-      mensagem: error?.message || "Erro ao preparar pagamento.",
-      codigo: error?.codigo || "ERRO_CRIAR_PREFERENCIA",
-      etapa: error?.etapa || null,
-      detalhes:
-        process.env.NODE_ENV === "production"
-          ? null
-          : sanitizarErroLog(error?.response?.data || error?.cause || null),
-    });
+    return res.status(resposta.status).json(resposta.body);
   }
 }
 
@@ -198,17 +131,6 @@ async function confirmarRetornoMercadoPago(req, res) {
       mensagem: mensagemPublica(error, "Erro ao confirmar pagamento."),
     });
   }
-}
-
-async function diagnosticarMercadoPagoSdk(req, res) {
-  if (process.env.NODE_ENV === "production") {
-    return res.status(404).json({
-      sucesso: false,
-      mensagem: "Rota disponivel apenas em desenvolvimento.",
-    });
-  }
-
-  return res.json(mercadoPagoService.diagnosticarSdk());
 }
 
 async function consultarStatusAluguelImovel(req, res) {
@@ -339,7 +261,7 @@ async function webhookMercadoPago(req, res) {
       return res.sendStatus(401);
     }
 
-    console.error("[MercadoPago Webhook] erro interno ao processar notificacao.");
+    logger.error("Falha ao processar webhook Mercado Pago.", error);
     return res.sendStatus(500);
   }
 }
@@ -347,7 +269,6 @@ async function webhookMercadoPago(req, res) {
 module.exports = {
   buscarPorId,
   confirmarRetornoMercadoPago,
-  diagnosticarMercadoPagoSdk,
   consultarStatusAluguelImovel,
   consultarStatusMercadoPago,
   consultarStatusPorId,
@@ -359,3 +280,4 @@ module.exports = {
   resumoFinanceiroUsuario,
   webhookMercadoPago,
 };
+

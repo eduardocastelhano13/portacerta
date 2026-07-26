@@ -1,11 +1,10 @@
 const imovelRepository = require("../repositories/imoveis.repository");
 const proprietarioRepository = require("../repositories/proprietarios.repository");
 const { normalizarTexto } = require("../utils/security");
+const { publicErrorMessage } = require("../utils/publicErrors");
 
 function mensagemPublica(error, fallback) {
-  return error?.status && error.status < 500
-    ?error.message
-    : fallback;
+  return publicErrorMessage(error, fallback);
 }
 
 function getBaseUrl(req) {

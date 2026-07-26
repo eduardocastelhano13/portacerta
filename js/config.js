@@ -34,6 +34,31 @@
     return `https://wa.me/${PORTA_CERTA_WHATSAPP}${text ? `?text=${text}` : ""}`;
   }
 
+  const DEFAULT_PUBLIC_ERROR_MESSAGE = "Algo deu errado. Tente novamente.";
+  const TECHNICAL_ERROR_PATTERN =
+    /(stack|sql|jwt|node|referenceerror|typeerror|syntaxerror|internal server error|erro interno|cannot get|cannot post|unexpected token|undefined|null|backend|localhost|127\.0\.0\.1|\/api\/|erro\s+\d+|erro na api|api retornou|failed to fetch|networkerror|mercado pago nao retornou|url de checkout|mp_access_token|mp_public_key|mp_webhook_secret|db_host|db_name|db_user|db_password|\.env)/i;
+
+  function sanitizePublicMessage(message, fallback = DEFAULT_PUBLIC_ERROR_MESSAGE) {
+    const text = String(message || "").trim();
+
+    if (!text || TECHNICAL_ERROR_PATTERN.test(text)) {
+      return fallback;
+    }
+
+    return text;
+  }
+
+  function getPublicErrorMessage(value, fallback = DEFAULT_PUBLIC_ERROR_MESSAGE) {
+    if (value && typeof value === "object") {
+      return sanitizePublicMessage(
+        value.mensagem || value.message || value.erro || value.error,
+        fallback,
+      );
+    }
+
+    return sanitizePublicMessage(value, fallback);
+  }
+
   window.PortaCertaConfig = Object.freeze({
     API_URL,
     API_BASE_URL,
@@ -42,6 +67,7 @@
     appBasePath,
     resolvePath,
     getWhatsAppUrl,
+    getPublicErrorMessage,
   });
 
   window.API_URL = API_URL;
@@ -49,4 +75,5 @@
   window.PORTA_CERTA_WHATSAPP = PORTA_CERTA_WHATSAPP;
   window.getPortaCertaWhatsAppUrl = getWhatsAppUrl;
   window.resolvePortaCertaPath = resolvePath;
+  window.getPortaCertaPublicErrorMessage = getPublicErrorMessage;
 })(window);

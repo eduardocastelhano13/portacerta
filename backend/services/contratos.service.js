@@ -122,38 +122,42 @@ async function atualizar(id, dados) {
   const contrato = await contratosRepository.buscarPorId(id);
 
   if (!contrato) {
-    throw new Error("Contrato não encontrado.");
+    throw new Error("Contrato nao encontrado.");
   }
 
-  // Validação das datas
-  const dataInicio = new Date(dados.data_inicio);
-  const dataFim = new Date(dados.data_fim);
+  const dadosAtualizacao = {
+    ...dados,
+    nome_arquivo: dados.nome_arquivo ?? contrato.nome_arquivo ?? null,
+    caminho_arquivo: dados.caminho_arquivo ?? contrato.caminho_arquivo ?? null,
+  };
+
+  const dataInicio = new Date(dadosAtualizacao.data_inicio);
+  const dataFim = new Date(dadosAtualizacao.data_fim);
 
   if (isNaN(dataInicio.getTime())) {
-    throw new Error("Data de início inválida.");
+    throw new Error("Data de inicio invalida.");
   }
 
   if (isNaN(dataFim.getTime())) {
-    throw new Error("Data de término inválida.");
+    throw new Error("Data de termino invalida.");
   }
 
   if (dataInicio >= dataFim) {
-    throw new Error("A data de início deve ser anterior à data de término.");
+    throw new Error("A data de inicio deve ser anterior a data de termino.");
   }
 
-  await contratosRepository.atualizar(id, dados);
+  await contratosRepository.atualizar(id, dadosAtualizacao);
 
-  // Atualiza status do imóvel
-  if (dados.status && dados.status.toLowerCase() === "ativo") {
-    await imoveisRepository.atualizarStatus(dados.id_imovel, "Alugado");
+  if (dadosAtualizacao.status && dadosAtualizacao.status.toLowerCase() === "ativo") {
+    await imoveisRepository.atualizarStatus(dadosAtualizacao.id_imovel, "Alugado");
   }
 
   if (
-    dados.status &&
-    (dados.status.toLowerCase() === "finalizado" ||
-      dados.status.toLowerCase() === "cancelado")
+    dadosAtualizacao.status &&
+    (dadosAtualizacao.status.toLowerCase() === "finalizado" ||
+      dadosAtualizacao.status.toLowerCase() === "cancelado")
   ) {
-    await imoveisRepository.atualizarStatus(dados.id_imovel, "Disponível");
+    await imoveisRepository.atualizarStatus(dadosAtualizacao.id_imovel, "Disponivel");
   }
 
   return {
