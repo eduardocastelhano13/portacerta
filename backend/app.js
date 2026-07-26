@@ -40,6 +40,13 @@ function listarOrigensPermitidas() {
     origens.add(process.env.FRONTEND_URL.replace(/\/$/, ""));
   }
 
+  if (!emProducao) {
+    origens.add("http://localhost:3000");
+    origens.add("http://localhost:5500");
+    origens.add("http://127.0.0.1:3000");
+    origens.add("http://127.0.0.1:5500");
+  }
+
   return origens;
 }
 
