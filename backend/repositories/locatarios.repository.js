@@ -27,6 +27,7 @@ async function listarTodos() {
     FROM locatarios l
     INNER JOIN usuarios u
       ON u.id = l.usuario_id
+    WHERE COALESCE(u.conta_excluida, 0) = 0
     ORDER BY u.nome
   `);
 
@@ -52,6 +53,7 @@ async function buscarPorId(id) {
     INNER JOIN usuarios u
       ON u.id = l.usuario_id
     WHERE l.id = ?
+      AND COALESCE(u.conta_excluida, 0) = 0
     `,
     [id],
   );
@@ -63,10 +65,13 @@ async function buscarPorUsuarioId(usuarioId) {
   const [rows] = await db.execute(
     `
     SELECT
-      id,
-      usuario_id
-    FROM locatarios
-    WHERE usuario_id = ?
+      l.id,
+      l.usuario_id
+    FROM locatarios l
+    INNER JOIN usuarios u
+      ON u.id = l.usuario_id
+    WHERE l.usuario_id = ?
+      AND COALESCE(u.conta_excluida, 0) = 0
     `,
     [usuarioId],
   );

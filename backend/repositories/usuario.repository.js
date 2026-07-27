@@ -216,6 +216,7 @@ async function listarTodos() {
       aceitou_marketing,
       conta_excluida
     FROM usuarios
+    WHERE COALESCE(conta_excluida, 0) = 0
     ORDER BY id DESC
   `);
 
@@ -243,6 +244,7 @@ async function buscarPorId(id) {
       conta_excluida
     FROM usuarios
     WHERE id = ?
+      AND COALESCE(conta_excluida, 0) = 0
     `,
     [id],
   );
@@ -279,6 +281,7 @@ async function buscarPorEmail(email) {
       foto_url
     FROM usuarios
     WHERE LOWER(email) = LOWER(?)
+      AND COALESCE(conta_excluida, 0) = 0
     LIMIT 1
     `,
     [email],
@@ -460,16 +463,11 @@ async function atualizar(id, usuario) {
 }
 
 async function excluir(id) {
-  await db.execute(
-    `
-    DELETE FROM usuarios
-    WHERE id = ?
-    `,
-    [id],
-  );
+  const resultado = await privacidadeRepository.anonimizarConta(id);
 
   return {
     sucesso: true,
+    ja_excluida: Boolean(resultado.jaExcluida),
     mensagem: "Usuário excluído com sucesso!",
   };
 }

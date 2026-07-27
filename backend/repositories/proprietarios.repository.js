@@ -28,6 +28,7 @@ async function listarTodos() {
       ON u.id = p.usuario_id
     LEFT JOIN imoveis i
       ON i.proprietario_id = p.id
+    WHERE COALESCE(u.conta_excluida, 0) = 0
     GROUP BY
       p.id,
       p.usuario_id,
@@ -64,6 +65,7 @@ async function buscarPorId(id) {
     LEFT JOIN imoveis i
       ON i.proprietario_id = p.id
     WHERE p.id = ?
+      AND COALESCE(u.conta_excluida, 0) = 0
     GROUP BY
       p.id,
       p.usuario_id,
@@ -155,9 +157,12 @@ async function excluir(id) {
 async function buscarPorUsuarioId(usuarioId) {
   const [rows] = await db.execute(
     `
-    SELECT id
-    FROM proprietarios
-    WHERE usuario_id = ?
+    SELECT p.id
+    FROM proprietarios p
+    INNER JOIN usuarios u
+      ON u.id = p.usuario_id
+    WHERE p.usuario_id = ?
+      AND COALESCE(u.conta_excluida, 0) = 0
     `,
     [usuarioId],
   );
