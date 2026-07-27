@@ -30,6 +30,22 @@ PREPARE stmt FROM @add_quantidade_visita;
 EXECUTE stmt;
 DEALLOCATE PREPARE stmt;
 
+SET @add_criado_por_admin_visita = (
+  SELECT IF(
+    COUNT(*) = 0,
+    'ALTER TABLE visitas ADD COLUMN criado_por_admin_id INT NULL AFTER criado_por',
+    'SELECT 1'
+  )
+  FROM information_schema.COLUMNS
+  WHERE TABLE_SCHEMA = DATABASE()
+    AND TABLE_NAME = 'visitas'
+    AND COLUMN_NAME = 'criado_por_admin_id'
+);
+
+PREPARE stmt FROM @add_criado_por_admin_visita;
+EXECUTE stmt;
+DEALLOCATE PREPARE stmt;
+
 SET @add_idx_visitas_agenda = (
   SELECT IF(
     COUNT(*) = 0,

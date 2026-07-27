@@ -2,6 +2,7 @@ const db = require("../config/database");
 
 let configuracoesTableReady = false;
 let usuariosColumnsCache = null;
+const tableColumnsCache = new Map();
 
 function criarErro(mensagem, status = 400) {
   const error = new Error(mensagem);
@@ -24,6 +25,62 @@ async function obterColunasUsuarios() {
   usuariosColumnsCache = new Set(columns.map((column) => column.Field));
 
   return usuariosColumnsCache;
+}
+
+async function obterColunasTabela(tableName) {
+  if (tableColumnsCache.has(tableName)) {
+    return tableColumnsCache.get(tableName);
+  }
+
+  const [columns] = await db.execute(`SHOW COLUMNS FROM \`${tableName}\``);
+  const result = new Set(columns.map((column) => column.Field));
+  tableColumnsCache.set(tableName, result);
+
+  return result;
+}
+
+function montarFiltrosContaAtiva(columns, alias = "") {
+  const prefix = alias ? `${alias}.` : "";
+  const filtros = [];
+
+  if (columns.has("conta_excluida")) {
+    filtros.push(`COALESCE(${prefix}conta_excluida, 0) = 0`);
+  }
+
+  if (columns.has("status")) {
+    filtros.push(`
+      LOWER(COALESCE(${prefix}status, 'ativo')) NOT IN (
+        'removido',
+        'removida',
+        'bloqueado',
+        'bloqueada',
+        'inativo',
+        'inativa',
+        'excluido',
+        'excluida',
+        'suspenso',
+        'suspensa'
+      )
+    `);
+  }
+
+  if (columns.has("ativo")) {
+    filtros.push(`COALESCE(${prefix}ativo, 1) = 1`);
+  }
+
+  if (columns.has("bloqueado")) {
+    filtros.push(`COALESCE(${prefix}bloqueado, 0) = 0`);
+  }
+
+  if (columns.has("removido")) {
+    filtros.push(`COALESCE(${prefix}removido, 0) = 0`);
+  }
+
+  if (columns.has("inativo")) {
+    filtros.push(`COALESCE(${prefix}inativo, 0) = 0`);
+  }
+
+  return filtros;
 }
 
 function montarFiltrosUsuariosDisponiveis(columns, busca, administradorId) {
@@ -390,6 +447,209 @@ async function listarUsuariosDisponiveisParaAdmin({
   };
 }
 
+async function listarImoveisDisponiveisVisita({
+  busca = "",
+  pagina = 1,
+  limite = 20,
+} = {}) {
+  const imoveisColumns = await obterColunasTabela("imoveis");
+  const proprietariosColumns = await obterColunasTabela("proprietarios");
+  const usuariosColumns = await obterColunasUsuarios();
+  const paginaAtual = Math.max(1, Number.parseInt(pagina, 10) || 1);
+  const limiteAtual = Math.min(
+    50,
+    Math.max(1, Number.parseInt(limite, 10) || 20),
+  );
+  const offset = (paginaAtual - 1) * limiteAtual;
+  const filtros = [
+    "i.proprietario_id IS NOT NULL",
+    "p.id IS NOT NULL",
+    "u.id IS NOT NULL",
+    "LOWER(COALESCE(i.status, '')) LIKE 'dispon%'",
+    ...montarFiltrosContaAtiva(imoveisColumns, "i"),
+    ...montarFiltrosContaAtiva(usuariosColumns, "u"),
+  ];
+  const params = [];
+
+  if (proprietariosColumns.has("status")) {
+    filtros.push(`
+      LOWER(COALESCE(p.status, 'ativo')) NOT IN (
+        'removido',
+        'removida',
+        'bloqueado',
+        'bloqueada',
+        'inativo',
+        'inativa',
+        'excluido',
+        'excluida',
+        'suspenso',
+        'suspensa'
+      )
+    `);
+  }
+
+  const buscaNormalizada = String(busca || "").trim().toLowerCase();
+
+  if (buscaNormalizada) {
+    const termo = `%${buscaNormalizada}%`;
+    filtros.push(`
+      (
+        LOWER(COALESCE(i.titulo, '')) LIKE ?
+        OR LOWER(COALESCE(i.endereco, '')) LIKE ?
+        OR LOWER(COALESCE(i.bairro, '')) LIKE ?
+        OR LOWER(COALESCE(i.cidade, '')) LIKE ?
+        OR LOWER(COALESCE(i.estado, '')) LIKE ?
+        OR LOWER(COALESCE(u.nome, '')) LIKE ?
+      )
+    `);
+    params.push(termo, termo, termo, termo, termo, termo);
+  }
+
+  const where = filtros.join(" AND ");
+  const [[totalRow]] = await db.execute(
+    `
+    SELECT COUNT(*) AS total
+    FROM imoveis i
+    INNER JOIN proprietarios p
+      ON p.id = i.proprietario_id
+    INNER JOIN usuarios u
+      ON u.id = p.usuario_id
+    WHERE ${where}
+    `,
+    params,
+  );
+
+  const [imoveis] = await db.execute(
+    `
+    SELECT
+      i.id,
+      i.titulo,
+      CONCAT_WS(', ', i.endereco, i.numero, i.bairro) AS endereco,
+      i.cidade,
+      i.estado,
+      (
+        SELECT CONCAT('/uploads/imoveis/', i.id, '/', img.arquivo)
+        FROM imoveis_imagens img
+        WHERE img.imovel_id = i.id
+        ORDER BY img.principal DESC, img.criado_em ASC, img.id ASC
+        LIMIT 1
+      ) AS foto,
+      i.proprietario_id,
+      u.nome AS proprietario_nome,
+      i.status
+    FROM imoveis i
+    INNER JOIN proprietarios p
+      ON p.id = i.proprietario_id
+    INNER JOIN usuarios u
+      ON u.id = p.usuario_id
+    WHERE ${where}
+    ORDER BY i.titulo ASC, i.id ASC
+    LIMIT ? OFFSET ?
+    `,
+    [...params, limiteAtual, offset],
+  );
+
+  const total = Number(totalRow?.total || 0);
+
+  return {
+    imoveis: imoveis.map((imovel) => ({
+      ...imovel,
+      status: "disponivel",
+    })),
+    paginacao: {
+      pagina: paginaAtual,
+      limite: limiteAtual,
+      total,
+      total_paginas: Math.max(1, Math.ceil(total / limiteAtual)),
+    },
+  };
+}
+
+async function listarUsuariosDisponiveisVisita({
+  busca = "",
+  pagina = 1,
+  limite = 20,
+} = {}) {
+  const columns = await obterColunasUsuarios();
+  const paginaAtual = Math.max(1, Number.parseInt(pagina, 10) || 1);
+  const limiteAtual = Math.min(
+    50,
+    Math.max(1, Number.parseInt(limite, 10) || 20),
+  );
+  const offset = (paginaAtual - 1) * limiteAtual;
+  const filtros = [
+    "LOWER(COALESCE(u.perfil, '')) NOT IN ('admin', 'administrador')",
+    `
+      (
+        LOWER(COALESCE(u.perfil, '')) IN ('usuario', 'locatario')
+        OR l.id IS NOT NULL
+      )
+    `,
+    ...montarFiltrosContaAtiva(columns, "u"),
+  ];
+  const params = [];
+  const buscaNormalizada = String(busca || "").trim().toLowerCase();
+
+  if (buscaNormalizada) {
+    const termo = `%${buscaNormalizada}%`;
+    filtros.push(`
+      (
+        LOWER(COALESCE(u.nome, '')) LIKE ?
+        OR LOWER(COALESCE(u.email, '')) LIKE ?
+        OR COALESCE(u.telefone, '') LIKE ?
+      )
+    `);
+    params.push(termo, termo, termo);
+  }
+
+  const where = filtros.join(" AND ");
+  const fotoSelect = columns.has("foto_url") ? "u.foto_url" : "NULL";
+  const statusSelect = columns.has("status") ? "u.status" : "'ativo'";
+
+  const [[totalRow]] = await db.execute(
+    `
+    SELECT COUNT(DISTINCT u.id) AS total
+    FROM usuarios u
+    LEFT JOIN locatarios l
+      ON l.usuario_id = u.id
+    WHERE ${where}
+    `,
+    params,
+  );
+
+  const [usuarios] = await db.execute(
+    `
+    SELECT DISTINCT
+      u.id,
+      u.nome,
+      u.email,
+      u.telefone,
+      ${fotoSelect} AS foto,
+      u.perfil,
+      ${statusSelect} AS status
+    FROM usuarios u
+    LEFT JOIN locatarios l
+      ON l.usuario_id = u.id
+    WHERE ${where}
+    ORDER BY u.nome ASC, u.id ASC
+    LIMIT ? OFFSET ?
+    `,
+    [...params, limiteAtual, offset],
+  );
+
+  const total = Number(totalRow?.total || 0);
+
+  return {
+    usuarios,
+    paginacao: {
+      pagina: paginaAtual,
+      limite: limiteAtual,
+      total,
+      total_paginas: Math.max(1, Math.ceil(total / limiteAtual)),
+    },
+  };
+}
+
 async function buscarAdministradorComSenha(id) {
   const columns = await obterColunasUsuarios();
   const contaExcluidaSelect = columns.has("conta_excluida")
@@ -585,6 +845,8 @@ module.exports = {
   buscarConfiguracoes,
   salvarConfiguracoes,
   listarUsuariosDisponiveisParaAdmin,
+  listarImoveisDisponiveisVisita,
+  listarUsuariosDisponiveisVisita,
   buscarAdministradorComSenha,
   promoverUsuarioParaAdministrador,
   dashboardProprietario,

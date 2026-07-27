@@ -112,6 +112,14 @@ const limitePromoverAdministrador = criarRateLimit({
   skipSuccessfulRequests: true,
 });
 
+const limiteAgendarVisitaAdmin = criarRateLimit({
+  janelaMs: 15 * 60 * 1000,
+  limite: 30,
+  mensagem: "Muitas tentativas de agendamento.",
+  keyGenerator: (req) =>
+    `${ipKeyGenerator(req.ip)}:${req.usuario?.id || "admin-desconhecido"}`,
+});
+
 module.exports = {
   criarRateLimit,
   limiteGlobalApi,
@@ -123,4 +131,5 @@ module.exports = {
   limiteRedefinirSenha,
   limiteCriarPreferenciaPagamento,
   limitePromoverAdministrador,
+  limiteAgendarVisitaAdmin,
 };

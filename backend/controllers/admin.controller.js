@@ -1,6 +1,7 @@
 const bcrypt = require("bcrypt");
 const adminRepository = require("../repositories/admin.repository");
 const pagamentosService = require("../services/pagamentos.service");
+const visitasService = require("../services/visitas.service");
 const logger = require("../utils/logger");
 
 function normalizarId(valor) {
@@ -165,6 +166,79 @@ async function promoverUsuarioAdministrador(req, res) {
   }
 }
 
+async function listarImoveisDisponiveisVisita(req, res) {
+  try {
+    const resultado = await adminRepository.listarImoveisDisponiveisVisita({
+      busca: req.query?.busca,
+      pagina: req.query?.pagina,
+      limite: req.query?.limite,
+    });
+
+    return res.status(200).json({
+      sucesso: true,
+      imoveis: resultado.imoveis,
+      paginacao: resultado.paginacao,
+    });
+  } catch (error) {
+    logger.error("Erro ao listar imoveis disponiveis para visita.", error);
+
+    return res.status(500).json({
+      sucesso: false,
+      mensagem: "Erro ao carregar imóveis disponíveis.",
+    });
+  }
+}
+
+async function listarUsuariosDisponiveisVisita(req, res) {
+  try {
+    const resultado = await adminRepository.listarUsuariosDisponiveisVisita({
+      busca: req.query?.busca,
+      pagina: req.query?.pagina,
+      limite: req.query?.limite,
+    });
+
+    return res.status(200).json({
+      sucesso: true,
+      usuarios: resultado.usuarios,
+      paginacao: resultado.paginacao,
+    });
+  } catch (error) {
+    logger.error("Erro ao listar usuarios disponiveis para visita.", error);
+
+    return res.status(500).json({
+      sucesso: false,
+      mensagem: "Erro ao carregar usuários disponíveis.",
+    });
+  }
+}
+
+async function agendarVisitaAdmin(req, res) {
+  try {
+    const resultado = await visitasService.agendarPorAdmin(req.body, req.usuario, {
+      ipOrigem: req.ip,
+      userAgent: req.get("user-agent"),
+    });
+
+    return res.status(201).json(resultado);
+  } catch (error) {
+    logger.error("Erro ao agendar visita pelo admin.", error);
+
+    const status = Number(error.status || 500);
+
+    if ([400, 401, 403, 404, 409, 422, 429].includes(status)) {
+      return res.status(status).json({
+        sucesso: false,
+        mensagem: error.message,
+      });
+    }
+
+    return res.status(500).json({
+      sucesso: false,
+      mensagem: "Não foi possível agendar a visita. Tente novamente.",
+    });
+  }
+}
+
 async function dashboardProprietario(req, res) {
   try {
     const dados = await adminRepository.dashboardProprietario(req.usuario.id);
@@ -224,6 +298,9 @@ module.exports = {
   salvarConfiguracoes,
   listarUsuariosDisponiveisParaAdmin,
   promoverUsuarioAdministrador,
+  listarImoveisDisponiveisVisita,
+  listarUsuariosDisponiveisVisita,
+  agendarVisitaAdmin,
   dashboardProprietario,
   resumoFinanceiro,
   transacoesFinanceiras,

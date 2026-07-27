@@ -97,6 +97,13 @@ async function ensureVisitasSchema() {
     `);
   }
 
+  if (!(await columnExists("criado_por_admin_id"))) {
+    await db.execute(`
+      ALTER TABLE visitas
+      ADD COLUMN criado_por_admin_id INT NULL AFTER criado_por
+    `);
+  }
+
   if (!(await indexExists("idx_visitas_agenda"))) {
     await db.execute(`
       ALTER TABLE visitas
@@ -227,6 +234,102 @@ async function cadastrar(dados) {
   );
 
   return result.insertId;
+}
+
+async function cadastrarPorAdminComAuditoria(dados, auditoria) {
+  await ensureVisitasSchema();
+
+  const connection = await db.getConnection();
+
+  try {
+    await connection.beginTransaction();
+
+    const [result] = await connection.query(
+      `
+      INSERT INTO visitas
+      (
+        codigo,
+        id_imovel,
+        id_locatario,
+        id_proprietario,
+        criado_por,
+        criado_por_admin_id,
+        origem,
+        data_visita,
+        horario,
+        telefone,
+        quantidade_pessoas,
+        observacoes,
+        observacao_interna,
+        prazo_resposta,
+        status
+      )
+      VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+      `,
+      [
+        dados.codigo,
+        dados.id_imovel,
+        dados.id_locatario,
+        dados.id_proprietario,
+        dados.criado_por,
+        dados.criado_por_admin_id,
+        dados.origem,
+        dados.data_visita,
+        dados.horario,
+        dados.telefone,
+        dados.quantidade_pessoas,
+        dados.observacoes,
+        dados.observacao_interna,
+        dados.prazo_resposta,
+        dados.status,
+      ],
+    );
+
+    const visitaId = result.insertId;
+
+    await connection.execute(
+      `
+      INSERT INTO auditoria_admin
+      (
+        administrador_id,
+        usuario_alvo_id,
+        acao,
+        dados_anteriores,
+        dados_novos,
+        ip_origem,
+        user_agent
+      )
+      VALUES (?,?,?,?,?,?,?)
+      `,
+      [
+        auditoria.administrador_id,
+        auditoria.usuario_alvo_id,
+        "agendamento_visita_admin",
+        null,
+        JSON.stringify({
+          visita_id: visitaId,
+          imovel_id: dados.id_imovel,
+          locatario_id: dados.id_locatario,
+          proprietario_id: dados.id_proprietario,
+          data_visita: dados.data_visita,
+          horario: dados.horario,
+          origem: dados.origem,
+          status: dados.status,
+        }),
+        auditoria.ip_origem || null,
+        String(auditoria.user_agent || "").slice(0, 255) || null,
+      ],
+    );
+
+    await connection.commit();
+
+    return visitaId;
+  } catch (error) {
+    await connection.rollback();
+    throw error;
+  } finally {
+    connection.release();
+  }
 }
 
 async function listarPendentes() {
@@ -395,6 +498,30 @@ async function buscarHorarioOcupado(idImovel, dataVisita, horario) {
   return rows[0];
 }
 
+async function buscarConflitoHorarioImovel(
+  idImovel,
+  dataVisita,
+  horario,
+  duracaoMinutos = 60,
+) {
+  await ensureVisitasSchema();
+
+  const [rows] = await db.query(
+    `
+    SELECT id
+    FROM visitas
+    WHERE id_imovel = ?
+      AND data_visita = ?
+      AND status IN ('PENDENTE', 'APROVADA')
+      AND ABS(TIME_TO_SEC(TIMEDIFF(TIME(horario), TIME(?)))) < ?
+    LIMIT 1
+    `,
+    [idImovel, dataVisita, horario, Number(duracaoMinutos) * 60],
+  );
+
+  return rows[0];
+}
+
 async function listarHorariosOcupados(idImovel, dataVisita) {
   await ensureVisitasSchema();
 
@@ -418,6 +545,7 @@ module.exports = {
   listarTodos,
   buscarPorId,
   cadastrar,
+  cadastrarPorAdminComAuditoria,
   listarPendentes,
   listarPorLocatario,
   listarPorProprietario,
@@ -426,5 +554,6 @@ module.exports = {
   excluir,
   buscarSolicitacaoAtiva,
   buscarHorarioOcupado,
+  buscarConflitoHorarioImovel,
   listarHorariosOcupados,
 };

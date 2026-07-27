@@ -5,6 +5,7 @@ const adminController = require("../controllers/admin.controller");
 const authMiddleware = require("../middlewares/auth.middleware");
 const verificarAdmin = require("../middlewares/admin.middleware");
 const {
+  limiteAgendarVisitaAdmin,
   limitePromoverAdministrador,
 } = require("../middlewares/rateLimit.middleware");
 
@@ -39,6 +40,25 @@ router.post(
   verificarAdmin,
   limitePromoverAdministrador,
   adminController.promoverUsuarioAdministrador,
+);
+router.get(
+  "/imoveis-disponiveis-visita",
+  authMiddleware,
+  verificarAdmin,
+  adminController.listarImoveisDisponiveisVisita,
+);
+router.get(
+  "/usuarios-disponiveis-visita",
+  authMiddleware,
+  verificarAdmin,
+  adminController.listarUsuariosDisponiveisVisita,
+);
+router.post(
+  "/visitas",
+  authMiddleware,
+  verificarAdmin,
+  limiteAgendarVisitaAdmin,
+  adminController.agendarVisitaAdmin,
 );
 router.get(
   "/financeiro/resumo",

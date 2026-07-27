@@ -1,3 +1,4 @@
+const crypto = require("crypto");
 const visitasRepository = require("../repositories/visitas.repository");
 const imoveisRepository = require("../repositories/imoveis.repository");
 const locatariosRepository = require("../repositories/locatarios.repository");
@@ -73,6 +74,39 @@ function perfilAdmin(usuario) {
   return normalizarTexto(usuario?.perfil) === "admin";
 }
 
+function usuarioEstaIndisponivel(usuario) {
+  const statusIndisponiveis = new Set([
+    "removido",
+    "removida",
+    "bloqueado",
+    "bloqueada",
+    "inativo",
+    "inativa",
+    "excluido",
+    "excluida",
+    "suspenso",
+    "suspensa",
+  ]);
+
+  return (
+    Number(usuario?.conta_excluida || 0) === 1 ||
+    Number(usuario?.ativo ?? 1) === 0 ||
+    Number(usuario?.bloqueado || 0) === 1 ||
+    Number(usuario?.removido || 0) === 1 ||
+    Number(usuario?.inativo || 0) === 1 ||
+    statusIndisponiveis.has(normalizarTexto(usuario?.status))
+  );
+}
+
+function perfilPodeReceberVisita(usuario, locatario = null) {
+  const perfil = normalizarTexto(usuario?.perfil);
+
+  if (["admin", "administrador"].includes(perfil)) return false;
+  if (perfil === "usuario" || perfil === "locatario") return true;
+
+  return Boolean(locatario);
+}
+
 function validarId(id, nome = "id") {
   const numero = Number(id);
   if (!Number.isInteger(numero) || numero <= 0) {
@@ -99,6 +133,28 @@ function validarDataHorario(data, horario) {
   if (Number.isNaN(dataHora.getTime()) || dataHora <= new Date()) {
     throw criarErroValidacao("A visita deve ser agendada para uma data e horario futuros.");
   }
+}
+
+function validarDataHorarioAdmin(data, horario) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(data)) {
+    throw criarErroValidacao("Informe uma data valida.", 422);
+  }
+
+  if (!/^([01]\d|2[0-3]):([0-5]\d)$/.test(horario)) {
+    throw criarErroValidacao("Informe um horario valido.", 422);
+  }
+
+  const dataHora = montarDataHora(data, horario);
+
+  if (Number.isNaN(dataHora.getTime()) || dataHora <= new Date()) {
+    throw criarErroValidacao("A data da visita nao pode estar no passado.", 422);
+  }
+}
+
+function gerarCodigoVisitaAdmin() {
+  const random = crypto.randomBytes(3).toString("hex").toUpperCase();
+
+  return `VIS-ADM-${Date.now()}-${random}`;
 }
 
 function normalizarStatusDb(status) {
@@ -310,6 +366,133 @@ async function cadastrar(dados, usuario) {
   });
 }
 
+async function agendarPorAdmin(dados, administrador, contexto = {}) {
+  if (!administrador) throw criarErroAcesso("Voce precisa estar autenticado.");
+  if (!perfilAdmin(administrador)) {
+    throw criarErroAcesso("Apenas administradores podem agendar visitas.");
+  }
+
+  const idImovel = validarId(
+    dados.imovel_id || dados.id_imovel || dados.imovelId,
+    "imovel",
+  );
+  const idUsuario = validarId(
+    dados.usuario_id || dados.usuarioId,
+    "usuario",
+  );
+  const imovel = await imoveisRepository.buscarPorId(idImovel);
+
+  if (!imovel) {
+    throw criarErroValidacao("Imovel nao encontrado.", 404);
+  }
+
+  if (!imovelEstaDisponivel(imovel.status)) {
+    throw criarErroValidacao("Este imovel nao esta disponivel para visita.", 400);
+  }
+
+  const proprietario = await proprietariosRepository.buscarPorId(
+    imovel.proprietario_id,
+  );
+
+  if (!proprietario) {
+    throw criarErroValidacao("Proprietario nao encontrado.", 404);
+  }
+
+  const usuarioDestino = await usuarioRepository.buscarComSenhaPorId(idUsuario);
+
+  if (!usuarioDestino) {
+    throw criarErroValidacao("Usuario nao encontrado.", 404);
+  }
+
+  if (usuarioEstaIndisponivel(usuarioDestino)) {
+    throw criarErroValidacao("Este usuario nao pode receber uma visita.", 400);
+  }
+
+  let locatario = await locatariosRepository.buscarPorUsuarioId(usuarioDestino.id);
+
+  if (!perfilPodeReceberVisita(usuarioDestino, locatario)) {
+    throw criarErroValidacao("Este usuario nao pode receber uma visita.", 400);
+  }
+
+  if (Number(proprietario.usuario_id) === Number(usuarioDestino.id)) {
+    throw criarErroValidacao("Este usuario nao pode receber uma visita.", 400);
+  }
+
+  if (!locatario) {
+    locatario = await obterLocatarioParaUsuario(usuarioDestino);
+  }
+
+  if (!locatario) {
+    throw criarErroValidacao("Nao foi possivel vincular o usuario a visita.", 422);
+  }
+
+  const dataVisita = normalizarData(dados.data_visita || dados.data);
+  const horario = normalizarHorario(dados.horario || dados.hora);
+  validarDataHorarioAdmin(dataVisita, horario);
+
+  const solicitacaoAtiva = await visitasRepository.buscarSolicitacaoAtiva(
+    imovel.id,
+    locatario.id,
+    dataVisita,
+    horario,
+  );
+
+  if (solicitacaoAtiva) {
+    throw criarErroValidacao(
+      "Ja existe uma visita ativa para este usuario nesse horario.",
+      409,
+    );
+  }
+
+  const horarioConflitante = await visitasRepository.buscarConflitoHorarioImovel(
+    imovel.id,
+    dataVisita,
+    horario,
+    60,
+  );
+
+  if (horarioConflitante) {
+    throw criarErroValidacao(
+      "Ja existe uma visita agendada para este imovel nesse horario.",
+      409,
+    );
+  }
+
+  const visitaId = await visitasRepository.cadastrarPorAdminComAuditoria(
+    {
+      codigo: gerarCodigoVisitaAdmin(),
+      id_imovel: imovel.id,
+      id_locatario: locatario.id,
+      id_proprietario: proprietario.id,
+      criado_por: administrador.id,
+      criado_por_admin_id: administrador.id,
+      origem: "ADMIN",
+      data_visita: dataVisita,
+      horario,
+      telefone: String(usuarioDestino.telefone || "").trim().slice(0, 30),
+      quantidade_pessoas: 1,
+      observacoes: String(dados.observacoes || dados.observacao || "")
+        .trim()
+        .slice(0, 1000),
+      observacao_interna: null,
+      prazo_resposta: null,
+      status: "APROVADA",
+    },
+    {
+      administrador_id: administrador.id,
+      usuario_alvo_id: usuarioDestino.id,
+      ip_origem: contexto.ipOrigem,
+      user_agent: contexto.userAgent,
+    },
+  );
+
+  return {
+    sucesso: true,
+    mensagem: "Visita agendada e aprovada com sucesso.",
+    id: visitaId,
+  };
+}
+
 async function atualizar(id, dados) {
   const visita = await visitasRepository.buscarPorId(validarId(id));
 
@@ -508,6 +691,7 @@ module.exports = {
   listarMinhas,
   listarMinhasDoProprietario,
   cadastrar,
+  agendarPorAdmin,
   atualizar,
   excluir,
 

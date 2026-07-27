@@ -682,9 +682,18 @@ function countImoveisByStatus(status) {
 }
 
 function countVisitasByStatus(status) {
+  const normalizedTarget = String(status || "").toLowerCase();
+
   return state.visitas.filter(
-    (visita) =>
-      String(visita.status || "").toLowerCase() === status.toLowerCase(),
+    (visita) => {
+      const normalized = String(visita.status || "").toLowerCase();
+
+      if (normalizedTarget === "aprovada") {
+        return normalized === "aprovada" || normalized === "aceita";
+      }
+
+      return normalized === normalizedTarget;
+    },
   ).length;
 }
 
@@ -808,6 +817,7 @@ function getVisitaStatusBadge(status) {
   const meta = {
     PENDENTE: ["Pendente", "badge-amber"],
     APROVADA: ["Aprovada", "badge-green"],
+    ACEITA: ["Aprovada", "badge-green"],
     RECUSADA: ["Recusada", "badge-red"],
     CANCELADA: ["Cancelada", "badge-red"],
     VISITA_LIBERADA: ["Visita liberada", "badge-blue"],
@@ -2435,7 +2445,7 @@ function renderContratos(rows = state.contratos) {
         render: (item) => escapeHtml(item.proprietario || "-"),
       },
       {
-        label: "Locatário",
+        label: "Usuário",
         render: (item) => escapeHtml(item.locatario || "-"),
       },
       {
@@ -2613,7 +2623,7 @@ function renderVisitas(rows = state.visitas) {
           `<div class="cell-title"><strong>${escapeHtml(item.codigo || `#${item.id}`)}</strong><span>${escapeHtml(item.imovel || "-")}</span></div>`,
       },
       {
-        label: "Locatário",
+        label: "Usuário",
         render: (item) => escapeHtml(item.locatario || "-"),
       },
       {
@@ -2625,6 +2635,15 @@ function renderVisitas(rows = state.visitas) {
         render: (item) => escapeHtml(formatDate(item.data_visita)),
       },
       { label: "Horário", render: (item) => escapeHtml(item.horario || "-") },
+      {
+        label: "Origem",
+        render: (item) =>
+          escapeHtml(
+            String(item.origem || "").toUpperCase() === "ADMIN"
+              ? "Admin"
+              : item.origem || "-",
+          ),
+      },
       { label: "Status", render: (item) => getVisitaStatusBadge(item.status) },
       {
         label: "Ações",
@@ -2679,17 +2698,21 @@ async function openVisitDetails(id) {
     openModal(
       visit.codigo || `Visita #${id}`,
       buildDetailGrid([
-        { label: "ID", value: escapeHtml(visit.id) },
-        { label: "Imóvel ID", value: escapeHtml(visit.id_imovel || "-") },
-        { label: "Locatário ID", value: escapeHtml(visit.id_locatario || "-") },
-        {
-          label: "Proprietário ID",
-          value: escapeHtml(visit.id_proprietario || "-"),
-        },
+        { label: "Código", value: escapeHtml(visit.codigo || `#${visit.id}`) },
+        { label: "Imóvel", value: escapeHtml(visit.imovel || visit.titulo || "-") },
+        { label: "Usuário", value: escapeHtml(visit.locatario || visit.visitante || "-") },
+        { label: "Proprietário", value: escapeHtml(visit.proprietario || "-") },
         { label: "Data", value: escapeHtml(formatDate(visit.data_visita)) },
         { label: "Horário", value: escapeHtml(visit.horario || "-") },
-        { label: "Status", value: escapeHtml(visit.status || "-") },
-        { label: "Origem", value: escapeHtml(visit.origem || "-") },
+        {
+          label: "Origem",
+          value: escapeHtml(
+            String(visit.origem || "").toUpperCase() === "ADMIN"
+              ? "Admin"
+              : visit.origem || "-",
+          ),
+        },
+        { label: "Status", value: getVisitaStatusBadge(visit.status) },
         { label: "Observações", value: escapeHtml(visit.observacoes || "-") },
       ]),
       `<button class="btn btn-outline" data-close-modal>Fechar</button>`,
@@ -2702,40 +2725,103 @@ async function openVisitDetails(id) {
   }
 }
 
-function openVisitForm(id = null) {
-  const visit = id
-    ?state.visitas.find((item) => String(item.id) === String(id))
-    : null;
-  const currentUser = getStoredUser();
+function getAdminVisitErrorMessage(error) {
+  const message = String(error?.message || "");
+
+  if (error.status === 409) {
+    return "Já existe uma visita agendada para este imóvel nesse horário.";
+  }
+
+  if (message.toLowerCase().includes("imovel") || message.toLowerCase().includes("imóvel")) {
+    return message || "Este imóvel não está disponível para visita.";
+  }
+
+  if (message.toLowerCase().includes("usuario") || message.toLowerCase().includes("usuário")) {
+    return message || "Este usuário não pode receber uma visita.";
+  }
+
+  if ([400, 422, 429].includes(error.status)) {
+    return message || "Não foi possível agendar a visita. Tente novamente.";
+  }
+
+  return "Não foi possível agendar a visita. Tente novamente.";
+}
+
+function formatAdminVisitAddress(imovel) {
+  return [imovel?.endereco, imovel?.cidade, imovel?.estado]
+    .filter(Boolean)
+    .join(" - ");
+}
+
+function renderAdminVisitImovel(imovel, selectedId) {
+  const selected = String(imovel.id) === String(selectedId);
+  const foto = normalizeUploadUrl(imovel.foto) || imovel.foto || "";
+  const image = foto
+    ? `<img class="admin-visit-thumb" src="${escapeHtml(foto)}" alt="${escapeHtml(imovel.titulo || "Imóvel")}" />`
+    : `<span class="admin-visit-thumb empty"><i class="fa-solid fa-house"></i></span>`;
+
+  return `
+    <button
+      type="button"
+      class="admin-visit-option${selected ? " active" : ""}"
+      data-admin-visit-imovel="${escapeHtml(imovel.id)}"
+      aria-pressed="${selected ? "true" : "false"}"
+    >
+      ${image}
+      <span class="admin-visit-option-body">
+        <strong>${escapeHtml(imovel.titulo || `Imóvel #${imovel.id}`)}</strong>
+        <span>${escapeHtml(formatAdminVisitAddress(imovel) || "Endereço não informado")}</span>
+        <small>${escapeHtml(imovel.proprietario_nome || "Proprietário não informado")}</small>
+      </span>
+    </button>
+  `;
+}
+
+function renderAdminVisitUsuario(usuario, selectedId) {
+  const selected = String(usuario.id) === String(selectedId);
+
+  return `
+    <button
+      type="button"
+      class="admin-visit-option${selected ? " active" : ""}"
+      data-admin-visit-usuario="${escapeHtml(usuario.id)}"
+      aria-pressed="${selected ? "true" : "false"}"
+    >
+      ${renderUserPhotoName(usuario, usuario.email || `#${usuario.id}`)}
+      <span class="admin-visit-option-meta">${escapeHtml(usuario.telefone || "-")}</span>
+    </button>
+  `;
+}
+
+function openVisitEditForm(id) {
+  const visit = state.visitas.find((item) => String(item.id) === String(id));
+
+  if (!visit) {
+    showToast("error", "Visita", "Visita não encontrada.");
+    return;
+  }
 
   openModal(
-    visit ?"Editar visita" : "Agendar visita",
+    "Editar visita",
     `
-      <form id="visitForm">
+      <form id="visitEditForm">
         <div class="field-row">
-          <div class="field"><label>Código</label><input name="codigo" value="${escapeHtml(visit?.codigo || "")}" /></div>
-          <div class="field"><label>ID do imóvel</label><input name="id_imovel" type="number" value="${escapeHtml(visit?.id_imovel || "")}" required /></div>
+          <div class="field">
+            <label>Data da visita</label>
+            <input name="data_visita" type="date" value="${escapeHtml((visit.data_visita || "").slice(0, 10))}" required />
+          </div>
+          <div class="field">
+            <label>Horário</label>
+            <input name="horario" type="time" value="${escapeHtml((visit.horario || "").slice(0, 5))}" required />
+          </div>
         </div>
-        <div class="field-row">
-          <div class="field"><label>ID do locatário</label><input name="id_locatario" type="number" value="${escapeHtml(visit?.id_locatario || "")}" required /></div>
-          <div class="field"><label>ID do proprietário</label><input name="id_proprietario" type="number" value="${escapeHtml(visit?.id_proprietario || "")}" required /></div>
+        <div class="field">
+          <label>Observações</label>
+          <input name="observacoes" value="${escapeHtml(visit.observacoes || "")}" />
         </div>
-        <div class="field-row">
-          <div class="field"><label>Data da visita</label><input name="data_visita" type="date" value="${escapeHtml((visit?.data_visita || "").slice(0, 10))}" required /></div>
-          <div class="field"><label>Horário</label><input name="horario" value="${escapeHtml(visit?.horario || "")}" required /></div>
-        </div>
-        <div class="field-row">
-          <div class="field"><label>Origem</label><input name="origem" value="${escapeHtml(visit?.origem || "SITE")}" /></div>
-          <div class="field"><label>Status</label><input name="status" value="${escapeHtml(visit?.status || "PENDENTE")}" /></div>
-        </div>
-        <div class="field-row">
-          <div class="field"><label>Observações</label><input name="observacoes" value="${escapeHtml(visit?.observacoes || "")}" /></div>
-          <div class="field"><label>Observação interna</label><input name="observacao_interna" value="${escapeHtml(visit?.observacao_interna || "")}" /></div>
-        </div>
-        <input type="hidden" name="criado_por" value="${escapeHtml(currentUser?.id || "")}" />
         <div class="modal-foot" style="padding: 0; border-top: none; margin-top: 18px;">
           <button type="button" class="btn btn-outline" data-close-modal>Cancelar</button>
-          <button type="submit" class="btn btn-primary">${visit ?"Salvar" : "Agendar"}</button>
+          <button type="submit" class="btn btn-primary">Salvar</button>
         </div>
       </form>
     `,
@@ -2744,23 +2830,417 @@ function openVisitForm(id = null) {
   modalBox
     .querySelector("[data-close-modal]")
     ?.addEventListener("click", closeModal);
-  bindModalForm(async (formData) => {
-    const endpoint = visit ?`/visitas/${visit.id}` : "/visitas";
-    const method = visit ?"PUT" : "POST";
 
-    await apiRequest(endpoint, {
-      method,
-      body: JSON.stringify(Object.fromEntries(formData.entries())),
+  bindModalForm(async (formData) => {
+    await apiRequest(`/visitas/${visit.id}`, {
+      method: "PUT",
+      body: JSON.stringify({
+        data_visita: formData.get("data_visita"),
+        horario: formData.get("horario"),
+        observacoes: formData.get("observacoes"),
+      }),
     });
 
     closeModal();
-    showToast(
-      "success",
-      visit ?"Visita atualizada" : "Visita agendada",
-      "Operação concluída com sucesso.",
-    );
+    showToast("success", "Visita atualizada", "Operação concluída com sucesso.");
     await refreshAllData();
   });
+}
+
+function openVisitForm(id = null) {
+  if (id) {
+    openVisitEditForm(id);
+    return;
+  }
+
+  let imoveis = [];
+  let usuarios = [];
+  let selectedImovel = null;
+  let selectedUsuario = null;
+  let imovelPagina = 1;
+  let usuarioPagina = 1;
+  let imovelTotalPaginas = 1;
+  let usuarioTotalPaginas = 1;
+  let imovelSearchTimer = null;
+  let usuarioSearchTimer = null;
+  let reviewMode = false;
+  let submitting = false;
+  const hoje = new Date(Date.now() - new Date().getTimezoneOffset() * 60000)
+    .toISOString()
+    .slice(0, 10);
+
+  openModal(
+    "Agendar visita",
+    `
+      <form id="adminVisitForm" class="admin-visit-form">
+        <p class="admin-visit-description">
+          Selecione um imóvel e um usuário para criar uma visita aprovada.
+        </p>
+
+        <div class="admin-visit-section">
+          <div class="field">
+            <label>Buscar imóvel</label>
+            <input id="adminVisitImovelSearch" type="search" placeholder="Título, endereço, cidade ou proprietário" autocomplete="off" />
+          </div>
+          <label>Lista de imóveis disponíveis</label>
+          <div id="adminVisitImovelResults" class="admin-visit-results"></div>
+          <button type="button" class="btn btn-outline btn-sm admin-visit-more" id="adminVisitImovelMore" hidden>Carregar mais</button>
+        </div>
+
+        <div class="admin-visit-section">
+          <label>Imóvel selecionado</label>
+          <div id="adminVisitSelectedImovel" class="admin-visit-selected empty">Nenhum imóvel selecionado.</div>
+        </div>
+
+        <div class="admin-visit-section">
+          <div class="field">
+            <label>Buscar usuário</label>
+            <input id="adminVisitUsuarioSearch" type="search" placeholder="Nome, e-mail ou telefone" autocomplete="off" />
+          </div>
+          <label>Lista de usuários</label>
+          <div id="adminVisitUsuarioResults" class="admin-visit-results"></div>
+          <button type="button" class="btn btn-outline btn-sm admin-visit-more" id="adminVisitUsuarioMore" hidden>Carregar mais</button>
+        </div>
+
+        <div class="admin-visit-section">
+          <label>Usuário selecionado</label>
+          <div id="adminVisitSelectedUsuario" class="admin-visit-selected empty">Nenhum usuário selecionado.</div>
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label>Data da visita</label>
+            <input id="adminVisitDate" name="data_visita" type="date" min="${escapeHtml(hoje)}" required />
+          </div>
+          <div class="field">
+            <label>Horário</label>
+            <input id="adminVisitTime" name="horario" type="time" step="900" required />
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Observações opcionais</label>
+          <input id="adminVisitNotes" name="observacoes" maxlength="1000" />
+        </div>
+
+        <div id="adminVisitConfirmation" class="admin-visit-confirmation" hidden></div>
+        <p id="adminVisitFeedback" class="admin-visit-feedback" hidden></p>
+
+        <div class="modal-foot" style="padding: 0; border-top: none; margin-top: 18px;">
+          <button type="button" class="btn btn-outline" id="adminVisitBack" hidden>Voltar</button>
+          <button type="button" class="btn btn-outline" data-close-modal id="adminVisitCancel">Cancelar</button>
+          <button type="submit" class="btn btn-primary" id="adminVisitSubmit">Revisar agendamento</button>
+        </div>
+      </form>
+    `,
+  );
+
+  modalBox.classList.add("modal-admin-visit");
+
+  const form = modalBox.querySelector("#adminVisitForm");
+  const imovelSearch = modalBox.querySelector("#adminVisitImovelSearch");
+  const usuarioSearch = modalBox.querySelector("#adminVisitUsuarioSearch");
+  const imovelResults = modalBox.querySelector("#adminVisitImovelResults");
+  const usuarioResults = modalBox.querySelector("#adminVisitUsuarioResults");
+  const selectedImovelBox = modalBox.querySelector("#adminVisitSelectedImovel");
+  const selectedUsuarioBox = modalBox.querySelector("#adminVisitSelectedUsuario");
+  const imovelMore = modalBox.querySelector("#adminVisitImovelMore");
+  const usuarioMore = modalBox.querySelector("#adminVisitUsuarioMore");
+  const dateInput = modalBox.querySelector("#adminVisitDate");
+  const timeInput = modalBox.querySelector("#adminVisitTime");
+  const notesInput = modalBox.querySelector("#adminVisitNotes");
+  const confirmationBox = modalBox.querySelector("#adminVisitConfirmation");
+  const feedback = modalBox.querySelector("#adminVisitFeedback");
+  const backButton = modalBox.querySelector("#adminVisitBack");
+  const cancelButton = modalBox.querySelector("#adminVisitCancel");
+  const submitButton = modalBox.querySelector("#adminVisitSubmit");
+
+  modalBox
+    .querySelector("[data-close-modal]")
+    ?.addEventListener("click", closeModal);
+
+  function setFeedback(message = "") {
+    feedback.hidden = !message;
+    feedback.textContent = message;
+  }
+
+  function resetReview() {
+    if (!reviewMode) return;
+    reviewMode = false;
+    confirmationBox.hidden = true;
+    confirmationBox.innerHTML = "";
+    backButton.hidden = true;
+    cancelButton.hidden = false;
+    submitButton.textContent = "Revisar agendamento";
+  }
+
+  function validateVisitSelection() {
+    if (!selectedImovel) return "Selecione um imóvel disponível.";
+    if (!selectedUsuario) return "Selecione um usuário.";
+    if (!dateInput.value) return "Informe a data da visita.";
+    if (!timeInput.value) return "Informe o horário da visita.";
+
+    const dataHora = new Date(`${dateInput.value}T${timeInput.value}:00`);
+
+    if (Number.isNaN(dataHora.getTime()) || dataHora <= new Date()) {
+      return "A data da visita não pode estar no passado.";
+    }
+
+    return "";
+  }
+
+  function renderSelectedBoxes() {
+    if (selectedImovel) {
+      selectedImovelBox.className = "admin-visit-selected";
+      selectedImovelBox.innerHTML = `
+        <strong>${escapeHtml(selectedImovel.titulo || `Imóvel #${selectedImovel.id}`)}</strong>
+        <span>${escapeHtml(formatAdminVisitAddress(selectedImovel) || "Endereço não informado")}</span>
+        <small>${escapeHtml(selectedImovel.proprietario_nome || "Proprietário não informado")}</small>
+      `;
+    } else {
+      selectedImovelBox.className = "admin-visit-selected empty";
+      selectedImovelBox.textContent = "Nenhum imóvel selecionado.";
+    }
+
+    if (selectedUsuario) {
+      selectedUsuarioBox.className = "admin-visit-selected";
+      selectedUsuarioBox.innerHTML = `
+        <strong>${escapeHtml(selectedUsuario.nome || `Usuário #${selectedUsuario.id}`)}</strong>
+        <span>${escapeHtml(selectedUsuario.email || "-")}</span>
+        <small>${escapeHtml(selectedUsuario.telefone || "-")}</small>
+      `;
+    } else {
+      selectedUsuarioBox.className = "admin-visit-selected empty";
+      selectedUsuarioBox.textContent = "Nenhum usuário selecionado.";
+    }
+  }
+
+  function renderConfirmation() {
+    confirmationBox.hidden = false;
+    confirmationBox.innerHTML = `
+      <strong>Você deseja realmente agendar esta visita?</strong>
+      <div>
+        <span>Imóvel: ${escapeHtml(selectedImovel.titulo || `Imóvel #${selectedImovel.id}`)}</span>
+        <span>Código: #${escapeHtml(selectedImovel.id)}</span>
+        <span>Endereço: ${escapeHtml(formatAdminVisitAddress(selectedImovel) || "-")}</span>
+        <span>Proprietário: ${escapeHtml(selectedImovel.proprietario_nome || "-")}</span>
+      </div>
+      <div>
+        <span>Usuário: ${escapeHtml(selectedUsuario.nome || "-")}</span>
+        <span>E-mail: ${escapeHtml(selectedUsuario.email || "-")}</span>
+        <span>Telefone: ${escapeHtml(selectedUsuario.telefone || "-")}</span>
+      </div>
+      <div>
+        <span>Data: ${escapeHtml(formatDate(dateInput.value))}</span>
+        <span>Horário: ${escapeHtml(timeInput.value)}</span>
+      </div>
+      <p>Esta visita será registrada como aprovada e ficará disponível no painel do usuário selecionado.</p>
+    `;
+    reviewMode = true;
+    backButton.hidden = false;
+    cancelButton.hidden = true;
+    submitButton.textContent = "Confirmar agendamento";
+  }
+
+  function bindImovelSelection() {
+    imovelResults.querySelectorAll("[data-admin-visit-imovel]").forEach((button) => {
+      button.addEventListener("click", () => {
+        selectedImovel = imoveis.find(
+          (imovel) => String(imovel.id) === String(button.dataset.adminVisitImovel),
+        );
+        setFeedback("");
+        resetReview();
+        renderImoveis();
+        renderSelectedBoxes();
+      });
+    });
+  }
+
+  function bindUsuarioSelection() {
+    usuarioResults.querySelectorAll("[data-admin-visit-usuario]").forEach((button) => {
+      button.addEventListener("click", () => {
+        selectedUsuario = usuarios.find(
+          (usuario) => String(usuario.id) === String(button.dataset.adminVisitUsuario),
+        );
+        setFeedback("");
+        resetReview();
+        renderUsuarios();
+        renderSelectedBoxes();
+      });
+    });
+  }
+
+  function renderImoveis() {
+    if (!imoveis.length) {
+      imovelResults.innerHTML = '<p class="finance-note">Nenhum imóvel disponível encontrado.</p>';
+      imovelMore.hidden = true;
+      return;
+    }
+
+    imovelResults.innerHTML = imoveis
+      .map((imovel) => renderAdminVisitImovel(imovel, selectedImovel?.id))
+      .join("");
+    imovelMore.hidden = imovelPagina >= imovelTotalPaginas;
+    bindImovelSelection();
+  }
+
+  function renderUsuarios() {
+    if (!usuarios.length) {
+      usuarioResults.innerHTML = '<p class="finance-note">Nenhum usuário encontrado.</p>';
+      usuarioMore.hidden = true;
+      return;
+    }
+
+    usuarioResults.innerHTML = usuarios
+      .map((usuario) => renderAdminVisitUsuario(usuario, selectedUsuario?.id))
+      .join("");
+    usuarioMore.hidden = usuarioPagina >= usuarioTotalPaginas;
+    bindUsuarioSelection();
+  }
+
+  async function loadImoveis({ pagina = 1, append = false } = {}) {
+    if (!append) {
+      imovelResults.innerHTML = '<p class="finance-note">Carregando imóveis...</p>';
+    }
+
+    const params = new URLSearchParams({ pagina: String(pagina), limite: "8" });
+    const busca = String(imovelSearch.value || "").trim();
+
+    if (busca) params.set("busca", busca);
+
+    try {
+      const response = await apiRequest(`/admin/imoveis-disponiveis-visita?${params.toString()}`);
+      const novos = Array.isArray(response?.imoveis) ? response.imoveis : [];
+      imoveis = append ? [...imoveis, ...novos] : novos;
+      imovelPagina = Number(response?.paginacao?.pagina || pagina);
+      imovelTotalPaginas = Number(response?.paginacao?.total_paginas || 1);
+      renderImoveis();
+    } catch (error) {
+      imoveis = append ? imoveis : [];
+      imovelResults.innerHTML = '<p class="finance-note">Não foi possível carregar os imóveis.</p>';
+      imovelMore.hidden = true;
+      setFeedback(error.message || "Não foi possível carregar os imóveis.");
+    }
+  }
+
+  async function loadUsuarios({ pagina = 1, append = false } = {}) {
+    if (!append) {
+      usuarioResults.innerHTML = '<p class="finance-note">Carregando usuários...</p>';
+    }
+
+    const params = new URLSearchParams({ pagina: String(pagina), limite: "8" });
+    const busca = String(usuarioSearch.value || "").trim();
+
+    if (busca) params.set("busca", busca);
+
+    try {
+      const response = await apiRequest(`/admin/usuarios-disponiveis-visita?${params.toString()}`);
+      const novos = Array.isArray(response?.usuarios) ? response.usuarios : [];
+      usuarios = append ? [...usuarios, ...novos] : novos;
+      usuarioPagina = Number(response?.paginacao?.pagina || pagina);
+      usuarioTotalPaginas = Number(response?.paginacao?.total_paginas || 1);
+      renderUsuarios();
+    } catch (error) {
+      usuarios = append ? usuarios : [];
+      usuarioResults.innerHTML = '<p class="finance-note">Não foi possível carregar os usuários.</p>';
+      usuarioMore.hidden = true;
+      setFeedback(error.message || "Não foi possível carregar os usuários.");
+    }
+  }
+
+  imovelSearch.addEventListener("input", () => {
+    window.clearTimeout(imovelSearchTimer);
+    imovelSearchTimer = window.setTimeout(() => {
+      selectedImovel = null;
+      imovelPagina = 1;
+      resetReview();
+      renderSelectedBoxes();
+      loadImoveis({ pagina: 1 });
+    }, 300);
+  });
+
+  usuarioSearch.addEventListener("input", () => {
+    window.clearTimeout(usuarioSearchTimer);
+    usuarioSearchTimer = window.setTimeout(() => {
+      selectedUsuario = null;
+      usuarioPagina = 1;
+      resetReview();
+      renderSelectedBoxes();
+      loadUsuarios({ pagina: 1 });
+    }, 300);
+  });
+
+  [dateInput, timeInput, notesInput].forEach((input) => {
+    input.addEventListener("input", () => {
+      setFeedback("");
+      resetReview();
+    });
+  });
+
+  imovelMore.addEventListener("click", () => {
+    loadImoveis({ pagina: imovelPagina + 1, append: true });
+  });
+  usuarioMore.addEventListener("click", () => {
+    loadUsuarios({ pagina: usuarioPagina + 1, append: true });
+  });
+  backButton.addEventListener("click", resetReview);
+
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+
+    if (submitting) return;
+
+    const validationMessage = validateVisitSelection();
+
+    if (validationMessage) {
+      setFeedback(validationMessage);
+      return;
+    }
+
+    if (!reviewMode) {
+      setFeedback("");
+      renderConfirmation();
+      return;
+    }
+
+    submitting = true;
+    submitButton.disabled = true;
+    submitButton.textContent = "Agendando...";
+    setFeedback("");
+
+    try {
+      await apiRequest("/admin/visitas", {
+        method: "POST",
+        body: JSON.stringify({
+          imovel_id: selectedImovel.id,
+          usuario_id: selectedUsuario.id,
+          data_visita: dateInput.value,
+          horario: timeInput.value,
+          observacoes: notesInput.value,
+        }),
+      });
+
+      closeModal();
+      showToast(
+        "success",
+        "Visita agendada",
+        "Visita agendada e aprovada com sucesso.",
+      );
+      await refreshAllData();
+    } catch (error) {
+      const message = getAdminVisitErrorMessage(error);
+      setFeedback(message);
+      showToast("error", "Visita", message);
+    } finally {
+      submitting = false;
+      submitButton.disabled = false;
+      submitButton.textContent = "Confirmar agendamento";
+    }
+  });
+
+  renderSelectedBoxes();
+  loadImoveis();
+  loadUsuarios();
 }
 
 function openVisitReasonModal(id, action) {
