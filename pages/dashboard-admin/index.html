@@ -746,8 +746,7 @@
                 <span class="eyebrow">Sistema</span>
                 <h1>Configurações</h1>
                 <p class="sub">
-                  Gerencie integrações, notificações, usuários administrativos e
-                  permissões.
+                  Gerencie integrações, usuários administrativos e permissões.
                 </p>
               </div>
             </div>
@@ -755,9 +754,6 @@
               <div class="settings-nav">
                 <button class="active" data-settings="conf-mp">
                   <i class="fa-solid fa-credit-card"></i> Pagamentos
-                </button>
-                <button data-settings="conf-notif">
-                  <i class="fa-solid fa-bell"></i> Notificações
                 </button>
                 <button data-settings="conf-users">
                   <i class="fa-solid fa-user-shield"></i> Usuários &amp;
@@ -817,69 +813,6 @@
                   </p>
                   <div class="divider"></div>
                 </div>
-
-                <div class="settings-panel" id="conf-notif">
-                  <h3
-                    style="
-                      font-family: var(--font-body);
-                      font-size: 16px;
-                      margin-bottom: 6px;
-                    "
-                  >
-                    Canais de notificação
-                  </h3>
-                  <div class="toggle-row">
-                    <div>
-                      <strong>Notificações do painel</strong
-                      ><span>Ativar ou pausar avisos administrativos do sistema.</span>
-                    </div>
-                    <div class="switch on" data-admin-config="notificacoes"></div>
-                  </div>
-                  <div class="toggle-row">
-                    <div>
-                      <strong>Notificações por e-mail</strong
-                      ><span
-                        >Envio de confirmações, cobranças e alertas por
-                        e-mail.</span
-                      >
-                    </div>
-                    <div class="switch on" data-admin-config="email"></div>
-                  </div>
-                  <div class="toggle-row">
-                    <div>
-                      <strong>Notificações por WhatsApp</strong
-                      ><span
-                        >Lembretes de pagamento e visitas via WhatsApp
-                        Business.</span
-                      >
-                    </div>
-                    <div class="switch" data-admin-config="whatsapp"></div>
-                  </div>
-                  <div class="toggle-row">
-                    <div>
-                      <strong>Notificações push</strong
-                      ><span
-                        >Alertas em tempo real no painel administrativo.</span
-                      >
-                    </div>
-                    <div class="switch on" data-admin-config="push"></div>
-                  </div>
-                  <div class="toggle-row">
-                    <div>
-                      <strong>Resumo semanal por e-mail</strong
-                      ><span
-                        >Envio de relatório consolidado toda
-                        segunda-feira.</span
-                      >
-                    </div>
-                    <div class="switch on" data-admin-config="resumo_semanal"></div>
-                  </div>
-                  <div class="divider"></div>
-                  <button class="btn btn-primary" id="saveAdminNotificationSettings">
-                    <i class="fa-solid fa-check"></i> Salvar preferências
-                  </button>
-                </div>
-
                 <div class="settings-panel" id="conf-users">
                   <h3
                     style="
@@ -890,28 +823,11 @@
                   >
                     Administradores e permissões
                   </h3>
-                  <div class="toggle-row">
-                    <div>
-                      <strong>Autenticação em duas etapas</strong>
-                      <span
-                        >Exigir confirmação adicional para contas
-                        administrativas.</span
-                      >
-                    </div>
-                    <div
-                      class="switch"
-                      data-admin-config="autenticacao_duas_etapas"
-                    ></div>
-                  </div>
-                  <div class="divider"></div>
                   <div class="table-scroll">
                     <table id="tableAdmins"></table>
                   </div>
                   <div class="divider"></div>
                   <div class="head-actions">
-                    <button class="btn btn-primary" id="saveAdminSecuritySettings">
-                      <i class="fa-solid fa-check"></i> Salvar segurança
-                    </button>
                     <button class="btn btn-gold" id="inviteAdminBtn">
                       <i class="fa-solid fa-user-plus"></i> Convidar administrador
                     </button>

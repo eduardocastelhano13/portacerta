@@ -276,6 +276,17 @@ async function apiRequest(endpoint, options = {}) {
     payload = null;
   }
 
+  if (response.status === 401 && options.preserveSessionOn401) {
+    const message = publicErrorMessage(
+      payload,
+      "NÃ£o foi possivel concluir sua solicitacao.",
+    );
+    const error = new Error(message);
+    error.status = response.status;
+    error.payload = payload;
+    throw error;
+  }
+
   if (response.status === 401) {
     showToast(
       "error",
@@ -530,8 +541,6 @@ function getAdminSwitch(key) {
 function renderAdminConfiguracoes() {
   const config = state.configuracoesAdmin || {};
   const mercadoPago = config.mercado_pago || {};
-  const notificacoes = config.notificacoes || {};
-  const seguranca = config.seguranca || {};
 
   setInputValue("adminMpPublicKey", mercadoPago.public_key);
   setInputValue("adminMpWebhook", mercadoPago.webhook);
@@ -540,46 +549,6 @@ function renderAdminConfiguracoes() {
   if (ambiente) {
     ambiente.value = mercadoPago.ambiente || "production";
   }
-
-  setAdminSwitch("notificacoes", notificacoes.ativo);
-  setAdminSwitch("email", notificacoes.email);
-  setAdminSwitch("whatsapp", notificacoes.whatsapp);
-  setAdminSwitch("push", notificacoes.push);
-  setAdminSwitch("resumo_semanal", notificacoes.resumo_semanal);
-  setAdminSwitch(
-    "autenticacao_duas_etapas",
-    seguranca.autenticacao_duas_etapas,
-  );
-}
-
-function collectAdminConfiguracoes() {
-  return {
-    notificacoes: {
-      ativo: getAdminSwitch("notificacoes"),
-      email: getAdminSwitch("email"),
-      whatsapp: getAdminSwitch("whatsapp"),
-      push: getAdminSwitch("push"),
-      resumo_semanal: getAdminSwitch("resumo_semanal"),
-    },
-    seguranca: {
-      autenticacao_duas_etapas: getAdminSwitch("autenticacao_duas_etapas"),
-    },
-  };
-}
-
-async function salvarAdminConfiguracoes(title = "Configurações salvas") {
-  const response = await apiRequest("/admin/configuracoes", {
-    method: "PUT",
-    body: JSON.stringify(collectAdminConfiguracoes()),
-  });
-
-  state.configuracoesAdmin = response?.configuracoes || state.configuracoesAdmin;
-  renderAdminConfiguracoes();
-  showToast(
-    "success",
-    title,
-    response?.mensagem || "As preferências administrativas foram atualizadas.",
-  );
 }
 
 function renderProfile() {
@@ -1028,6 +997,7 @@ function renderAdminFinanceiro() {
 }
 
 function openModal(title, bodyHtml, footerHtml = "") {
+  modalBox.className = "modal";
   modalBox.innerHTML = `
     <div class="modal-head">
       <h3>${escapeHtml(title)}</h3>
@@ -1323,76 +1293,293 @@ function openUserForm(id = null) {
   });
 }
 
+function getAdminPromotionErrorMessage(error) {
+  if (error.status === 401) return "Senha de confirmação incorreta.";
+  if (error.status === 409) {
+    return "Este usuário já possui acesso administrativo.";
+  }
+  if (error.status === 429) {
+    return error.message || "Muitas tentativas. Aguarde alguns instantes.";
+  }
+  if ([400, 403, 404].includes(error.status)) {
+    return error.message || "Não foi possível concluir a promoção.";
+  }
+
+  return "Não foi possível concluir a promoção. Tente novamente.";
+}
+
+function renderAdminPromotionUser(user, selectedUserId) {
+  const selected = String(user.id) === String(selectedUserId);
+
+  return `
+    <button
+      type="button"
+      class="admin-promotion-user${selected ? " active" : ""}"
+      data-admin-promotion-user="${escapeHtml(user.id)}"
+      aria-pressed="${selected ? "true" : "false"}"
+    >
+      ${renderUserPhotoName(user, user.email || `#${user.id}`)}
+      <span class="admin-promotion-phone">${escapeHtml(user.telefone || "-")}</span>
+    </button>
+  `;
+}
+
 function openAdminInviteModal() {
+  let usuarios = [];
+  let selectedUser = null;
+  let paginaAtual = 1;
+  let totalPaginas = 1;
+  let searchTimer = null;
+
   openModal(
-    "Convidar administrador",
+    "Promover usuário a administrador",
     `
-      <form id="adminInviteForm">
-        <div class="field-row">
-          <div class="field">
-            <label>Nome</label>
-            <input name="nome" required />
-          </div>
-          <div class="field">
-            <label>E-mail</label>
-            <input name="email" type="email" required />
+      <form id="adminPromotionForm" class="admin-promotion-form">
+        <p class="admin-promotion-description">
+          Selecione um usuário e confirme sua senha para conceder acesso administrativo.
+        </p>
+
+        <div class="field">
+          <label>Busca de usuário</label>
+          <input
+            id="adminPromotionSearch"
+            type="search"
+            placeholder="Nome, e-mail ou telefone"
+            autocomplete="off"
+          />
+        </div>
+
+        <div class="admin-promotion-section">
+          <label>Lista de usuários encontrados</label>
+          <div id="adminPromotionResults" class="admin-promotion-results"></div>
+          <button
+            type="button"
+            class="btn btn-outline btn-sm admin-promotion-more"
+            id="adminPromotionLoadMore"
+            hidden
+          >
+            Carregar mais
+          </button>
+        </div>
+
+        <div class="admin-promotion-section">
+          <label>Usuário selecionado</label>
+          <div id="adminPromotionSelected" class="admin-promotion-selected empty">
+            Nenhum usuário selecionado.
           </div>
         </div>
-        <div class="field-row">
-          <div class="field">
-            <label>Telefone</label>
-            <input name="telefone" />
-          </div>
-          <div class="field">
-            <label>CPF</label>
-            <input name="cpf" />
-          </div>
+
+        <div id="adminPromotionConfirmation" class="admin-promotion-confirmation" hidden></div>
+
+        <div class="field">
+          <label>Senha do administrador atual</label>
+          <input
+            id="adminPromotionPassword"
+            name="senha_confirmacao"
+            type="password"
+            autocomplete="current-password"
+            required
+          />
         </div>
-        <div class="field-row">
-          <div class="field">
-            <label>Senha provisória</label>
-            <input name="senha" type="password" minlength="6" required />
-          </div>
-          <div class="field">
-            <label>Perfil</label>
-            <input value="Administrador" disabled />
-          </div>
-        </div>
+
+        <p id="adminPromotionFeedback" class="admin-promotion-feedback" hidden></p>
+
         <div class="modal-foot" style="padding: 0; border-top: none; margin-top: 18px;">
           <button type="button" class="btn btn-outline" data-close-modal>Cancelar</button>
-          <button type="submit" class="btn btn-primary">Convidar</button>
+          <button type="submit" class="btn btn-primary" id="adminPromotionSubmit" disabled>
+            Confirmar promoção
+          </button>
         </div>
       </form>
     `,
   );
 
+  modalBox.classList.add("modal-admin-promotion");
+
+  const form = modalBox.querySelector("#adminPromotionForm");
+  const searchInput = modalBox.querySelector("#adminPromotionSearch");
+  const passwordInput = modalBox.querySelector("#adminPromotionPassword");
+  const submitButton = modalBox.querySelector("#adminPromotionSubmit");
+  const resultsBox = modalBox.querySelector("#adminPromotionResults");
+  const selectedBox = modalBox.querySelector("#adminPromotionSelected");
+  const confirmationBox = modalBox.querySelector("#adminPromotionConfirmation");
+  const feedback = modalBox.querySelector("#adminPromotionFeedback");
+  const loadMoreButton = modalBox.querySelector("#adminPromotionLoadMore");
+
   modalBox
     .querySelector("[data-close-modal]")
     ?.addEventListener("click", closeModal);
 
-  bindModalForm(async (formData) => {
-    await apiRequest("/usuarios/cadastro", {
-      method: "POST",
-      body: JSON.stringify({
-        nome: formData.get("nome"),
-        email: formData.get("email"),
-        telefone: formData.get("telefone"),
-        cpf: formData.get("cpf"),
-        senha: formData.get("senha"),
-        perfil: "admin",
-        aceitou_termos: true,
-        aceitou_marketing: false,
-      }),
-    });
+  function setFeedback(message = "", type = "error") {
+    feedback.hidden = !message;
+    feedback.textContent = message;
+    feedback.className = `admin-promotion-feedback ${type}`;
+  }
 
-    closeModal();
-    showToast(
-      "success",
-      "Administrador convidado",
-      "A conta administrativa foi criada com sucesso.",
+  function updateSubmitState() {
+    submitButton.disabled =
+      !selectedUser || !String(passwordInput.value || "").trim();
+  }
+
+  function renderSelectedUser() {
+    if (!selectedUser) {
+      selectedBox.className = "admin-promotion-selected empty";
+      selectedBox.textContent = "Nenhum usuário selecionado.";
+      confirmationBox.hidden = true;
+      confirmationBox.innerHTML = "";
+      updateSubmitState();
+      return;
+    }
+
+    selectedBox.className = "admin-promotion-selected";
+    selectedBox.innerHTML = renderUserPhotoName(
+      selectedUser,
+      selectedUser.email || `#${selectedUser.id}`,
     );
-    await refreshAllData();
+    confirmationBox.hidden = false;
+    confirmationBox.innerHTML = `
+      <strong>Você está prestes a conceder acesso administrativo a:</strong>
+      <span>Nome: ${escapeHtml(selectedUser.nome || "-")}</span>
+      <span>E-mail: ${escapeHtml(selectedUser.email || "-")}</span>
+      <p>Essa pessoa poderá acessar áreas restritas e executar ações administrativas.</p>
+    `;
+    updateSubmitState();
+  }
+
+  function bindUserSelection() {
+    resultsBox
+      .querySelectorAll("[data-admin-promotion-user]")
+      .forEach((button) => {
+        button.addEventListener("click", () => {
+          selectedUser = usuarios.find(
+            (user) => String(user.id) === String(button.dataset.adminPromotionUser),
+          );
+          setFeedback("");
+          renderUsersList();
+          renderSelectedUser();
+        });
+      });
+  }
+
+  function renderUsersList() {
+    if (!usuarios.length) {
+      resultsBox.innerHTML =
+        '<p class="finance-note">Nenhum usuário encontrado.</p>';
+      loadMoreButton.hidden = true;
+      return;
+    }
+
+    resultsBox.innerHTML = usuarios
+      .map((user) => renderAdminPromotionUser(user, selectedUser?.id))
+      .join("");
+    loadMoreButton.hidden = paginaAtual >= totalPaginas;
+    bindUserSelection();
+  }
+
+  async function loadUsers({ pagina = 1, append = false } = {}) {
+    if (!append) {
+      resultsBox.innerHTML =
+        '<p class="finance-note">Carregando usuários...</p>';
+    }
+
+    const params = new URLSearchParams({
+      pagina: String(pagina),
+      limite: "10",
+    });
+    const busca = String(searchInput.value || "").trim();
+
+    if (busca) {
+      params.set("busca", busca);
+    }
+
+    try {
+      const response = await apiRequest(
+        `/admin/usuarios-disponiveis-para-admin?${params.toString()}`,
+      );
+      const novosUsuarios = Array.isArray(response?.usuarios)
+        ? response.usuarios
+        : [];
+      usuarios = append ? [...usuarios, ...novosUsuarios] : novosUsuarios;
+      paginaAtual = Number(response?.paginacao?.pagina || pagina);
+      totalPaginas = Number(response?.paginacao?.total_paginas || 1);
+      renderUsersList();
+    } catch (error) {
+      usuarios = append ? usuarios : [];
+      resultsBox.innerHTML =
+        '<p class="finance-note">Não foi possível carregar os usuários.</p>';
+      loadMoreButton.hidden = true;
+      setFeedback(error.message || "Não foi possível carregar os usuários.");
+    }
+  }
+
+  searchInput.addEventListener("input", () => {
+    window.clearTimeout(searchTimer);
+    searchTimer = window.setTimeout(() => {
+      paginaAtual = 1;
+      selectedUser = null;
+      renderSelectedUser();
+      loadUsers({ pagina: 1 });
+    }, 300);
   });
+
+  passwordInput.addEventListener("input", updateSubmitState);
+  loadMoreButton.addEventListener("click", () => {
+    loadUsers({ pagina: paginaAtual + 1, append: true });
+  });
+
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+
+    if (!selectedUser) {
+      setFeedback("Selecione um usuário para promover.");
+      passwordInput.value = "";
+      updateSubmitState();
+      return;
+    }
+
+    const senha = String(passwordInput.value || "");
+
+    if (!senha) {
+      setFeedback("Informe sua senha para confirmar.");
+      updateSubmitState();
+      return;
+    }
+
+    const originalText = submitButton.textContent;
+    submitButton.disabled = true;
+    submitButton.textContent = "Confirmando...";
+    setFeedback("");
+
+    try {
+      await apiRequest(
+        `/admin/usuarios/${selectedUser.id}/promover-administrador`,
+        {
+          method: "POST",
+          preserveSessionOn401: true,
+          body: JSON.stringify({ senha_confirmacao: senha }),
+        },
+      );
+
+      closeModal();
+      showToast(
+        "success",
+        "Usuário promovido",
+        "Usuário promovido a administrador com sucesso.",
+      );
+      await refreshAllData();
+    } catch (error) {
+      const message = getAdminPromotionErrorMessage(error);
+      setFeedback(message);
+      showToast("error", "Promoção", message);
+    } finally {
+      passwordInput.value = "";
+      submitButton.textContent = originalText;
+      updateSubmitState();
+    }
+  });
+
+  renderSelectedUser();
+  loadUsers();
 }
 
 function confirmDeleteUser(id) {
@@ -3044,26 +3231,6 @@ function setupAdminSettings() {
   document.querySelectorAll("[data-admin-config]").forEach((item) => {
     item.addEventListener("click", () => item.classList.toggle("on"));
   });
-
-  document
-    .getElementById("saveAdminNotificationSettings")
-    ?.addEventListener("click", async () => {
-      try {
-        await salvarAdminConfiguracoes("Preferências salvas");
-      } catch (error) {
-        showToast("error", "Notificações", error.message);
-      }
-    });
-
-  document
-    .getElementById("saveAdminSecuritySettings")
-    ?.addEventListener("click", async () => {
-      try {
-        await salvarAdminConfiguracoes("Segurança salva");
-      } catch (error) {
-        showToast("error", "Segurança", error.message);
-      }
-    });
 
   document
     .getElementById("inviteAdminBtn")

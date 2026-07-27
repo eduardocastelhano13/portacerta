@@ -1345,6 +1345,105 @@ tbody tr:hover {
   justify-content: flex-end;
   gap: 10px;
 }
+.modal-admin-promotion {
+  max-width: 680px;
+}
+.admin-promotion-form {
+  display: grid;
+  gap: 16px;
+}
+.admin-promotion-description {
+  color: var(--ink-600);
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+.admin-promotion-section {
+  display: grid;
+  gap: 8px;
+}
+.admin-promotion-section > label {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink-600);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.admin-promotion-results {
+  border: 1px solid var(--line-soft);
+  border-radius: 8px;
+  max-height: 260px;
+  overflow-y: auto;
+  background: #fff;
+}
+.admin-promotion-user {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--line-soft);
+  text-align: left;
+  background: #fff;
+  transition:
+    background 0.18s,
+    box-shadow 0.18s;
+}
+.admin-promotion-user:last-child {
+  border-bottom: none;
+}
+.admin-promotion-user:hover,
+.admin-promotion-user.active {
+  background: var(--bg);
+  box-shadow: inset 3px 0 0 var(--gold-600);
+}
+.admin-promotion-phone {
+  color: var(--ink-600);
+  font-size: 12.5px;
+  white-space: nowrap;
+}
+.admin-promotion-more {
+  justify-self: flex-start;
+}
+.admin-promotion-selected {
+  border: 1px solid var(--line-soft);
+  border-radius: 8px;
+  padding: 12px 14px;
+  background: #fff;
+}
+.admin-promotion-selected.empty {
+  color: var(--ink-600);
+  background: var(--bg);
+  font-size: 13.5px;
+}
+.admin-promotion-confirmation {
+  display: grid;
+  gap: 5px;
+  padding: 13px 14px;
+  border: 1px solid var(--gold-300);
+  border-radius: 8px;
+  background: var(--gold-100);
+  color: var(--ink-800);
+  font-size: 13px;
+  line-height: 1.45;
+}
+.admin-promotion-confirmation strong {
+  color: var(--navy-900);
+}
+.admin-promotion-confirmation p {
+  margin-top: 4px;
+  color: var(--ink-700);
+}
+.admin-promotion-feedback {
+  font-size: 13px;
+  font-weight: 600;
+}
+.admin-promotion-feedback.error {
+  color: var(--danger);
+}
+.admin-promotion-feedback.success {
+  color: var(--success);
+}
 .modal-property-img {
   width: 100%;
   height: 190px;
@@ -1514,7 +1613,7 @@ tbody tr:hover {
 }
 
 .finance-note {
-  color: var(--ink-500);
+  color: var(--ink-600);
   font-size: 12.5px;
   line-height: 1.5;
 }
@@ -1556,7 +1655,7 @@ tbody tr:hover {
 }
 
 .finance-payment-card p {
-  color: var(--ink-500);
+  color: var(--ink-600);
   font-size: 13px;
 }
 
@@ -1728,6 +1827,13 @@ tbody tr:hover {
   }
   .detail-grid {
     grid-template-columns: 1fr;
+  }
+  .admin-promotion-user {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .admin-promotion-phone {
+    white-space: normal;
   }
   .owner-property-item {
     grid-template-columns: 1fr;

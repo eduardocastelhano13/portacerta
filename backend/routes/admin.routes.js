@@ -4,6 +4,9 @@ const router = express.Router();
 const adminController = require("../controllers/admin.controller");
 const authMiddleware = require("../middlewares/auth.middleware");
 const verificarAdmin = require("../middlewares/admin.middleware");
+const {
+  limitePromoverAdministrador,
+} = require("../middlewares/rateLimit.middleware");
 
 // Dashboard
 router.get(
@@ -23,6 +26,19 @@ router.put(
   authMiddleware,
   verificarAdmin,
   adminController.salvarConfiguracoes,
+);
+router.get(
+  "/usuarios-disponiveis-para-admin",
+  authMiddleware,
+  verificarAdmin,
+  adminController.listarUsuariosDisponiveisParaAdmin,
+);
+router.post(
+  "/usuarios/:usuarioId/promover-administrador",
+  authMiddleware,
+  verificarAdmin,
+  limitePromoverAdministrador,
+  adminController.promoverUsuarioAdministrador,
 );
 router.get(
   "/financeiro/resumo",

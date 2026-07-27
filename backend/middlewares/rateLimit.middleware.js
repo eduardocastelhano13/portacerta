@@ -103,6 +103,15 @@ const limiteCriarPreferenciaPagamento = criarRateLimit({
   mensagem: "Muitas tentativas de pagamento.",
 });
 
+const limitePromoverAdministrador = criarRateLimit({
+  janelaMs: 15 * 60 * 1000,
+  limite: 5,
+  mensagem: "Muitas tentativas de confirmação.",
+  keyGenerator: (req) =>
+    `${ipKeyGenerator(req.ip)}:${req.usuario?.id || "admin-desconhecido"}`,
+  skipSuccessfulRequests: true,
+});
+
 module.exports = {
   criarRateLimit,
   limiteGlobalApi,
@@ -113,4 +122,5 @@ module.exports = {
   limiteEsqueciSenha,
   limiteRedefinirSenha,
   limiteCriarPreferenciaPagamento,
+  limitePromoverAdministrador,
 };

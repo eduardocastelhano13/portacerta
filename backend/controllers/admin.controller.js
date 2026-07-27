@@ -1,6 +1,19 @@
+const bcrypt = require("bcrypt");
 const adminRepository = require("../repositories/admin.repository");
 const pagamentosService = require("../services/pagamentos.service");
 const logger = require("../utils/logger");
+
+function normalizarId(valor) {
+  const id = Number.parseInt(valor, 10);
+
+  return Number.isInteger(id) && id > 0 ? id : null;
+}
+
+function perfilAdmin(perfil) {
+  return ["admin", "administrador"].includes(
+    String(perfil || "").trim().toLowerCase(),
+  );
+}
 
 async function dashboard(req, res) {
   try {
@@ -52,6 +65,102 @@ async function salvarConfiguracoes(req, res) {
     return res.status(500).json({
       sucesso: false,
       mensagem: "Erro ao salvar configurações administrativas.",
+    });
+  }
+}
+
+async function listarUsuariosDisponiveisParaAdmin(req, res) {
+  try {
+    const resultado = await adminRepository.listarUsuariosDisponiveisParaAdmin({
+      busca: req.query?.busca,
+      pagina: req.query?.pagina,
+      limite: req.query?.limite,
+      administradorId: req.usuario.id,
+    });
+
+    return res.status(200).json({
+      sucesso: true,
+      usuarios: resultado.usuarios,
+      paginacao: resultado.paginacao,
+    });
+  } catch (error) {
+    logger.error("Erro ao listar usuarios disponiveis para promocao.", error);
+
+    return res.status(500).json({
+      sucesso: false,
+      mensagem: "Erro ao carregar usuários disponíveis.",
+    });
+  }
+}
+
+async function promoverUsuarioAdministrador(req, res) {
+  try {
+    const usuarioId = normalizarId(req.params.usuarioId);
+    const senhaConfirmacao = String(req.body?.senha_confirmacao || "");
+
+    if (!usuarioId) {
+      return res.status(400).json({
+        sucesso: false,
+        mensagem: "Usuário inválido.",
+      });
+    }
+
+    if (!senhaConfirmacao) {
+      return res.status(400).json({
+        sucesso: false,
+        mensagem: "Informe sua senha para confirmar.",
+      });
+    }
+
+    const administrador = await adminRepository.buscarAdministradorComSenha(
+      req.usuario.id,
+    );
+
+    if (
+      !administrador ||
+      !perfilAdmin(administrador.perfil) ||
+      Number(administrador.conta_excluida || 0) === 1
+    ) {
+      return res.status(403).json({
+        sucesso: false,
+        mensagem: "Acesso negado.",
+      });
+    }
+
+    const senhaValida =
+      Boolean(administrador.senha) &&
+      (await bcrypt.compare(senhaConfirmacao, administrador.senha));
+
+    if (!senhaValida) {
+      return res.status(401).json({
+        sucesso: false,
+        mensagem: "Senha de confirmação incorreta.",
+      });
+    }
+
+    const resultado = await adminRepository.promoverUsuarioParaAdministrador({
+      usuarioId,
+      administradorId: req.usuario.id,
+      ipOrigem: req.ip,
+      userAgent: req.get("user-agent"),
+    });
+
+    return res.status(200).json(resultado);
+  } catch (error) {
+    logger.error("Erro ao promover usuario a administrador.", error);
+
+    const status = Number(error.status || 500);
+
+    if ([400, 403, 404, 409].includes(status)) {
+      return res.status(status).json({
+        sucesso: false,
+        mensagem: error.message,
+      });
+    }
+
+    return res.status(500).json({
+      sucesso: false,
+      mensagem: "Não foi possível concluir a promoção. Tente novamente.",
     });
   }
 }
@@ -113,6 +222,8 @@ module.exports = {
   dashboard,
   buscarConfiguracoes,
   salvarConfiguracoes,
+  listarUsuariosDisponiveisParaAdmin,
+  promoverUsuarioAdministrador,
   dashboardProprietario,
   resumoFinanceiro,
   transacoesFinanceiras,
