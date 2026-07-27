@@ -192,7 +192,8 @@ async function atualizar(id, imovel) {
             bairro=?,
             cidade=?,
             estado=?,
-            cep=?
+            cep=?,
+            status=?
         WHERE id = ? AND proprietario_id = ?
     `;
 
@@ -217,6 +218,7 @@ async function atualizar(id, imovel) {
     imovel.cidade,
     imovel.estado,
     imovel.cep,
+    imovel.status,
     id,
     imovel.proprietario_id,
   ];

@@ -1278,7 +1278,10 @@ function openUserForm(id = null) {
     if (user) {
       await apiRequest(`/usuarios/${user.id}`, {
         method: "PUT",
-        body: JSON.stringify(payload),
+        body: JSON.stringify({
+          ...payload,
+          perfil: user.perfil,
+        }),
       });
       showToast("success", "Usuário atualizado", "As alterações foram salvas.");
     } else {
