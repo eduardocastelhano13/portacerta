@@ -1021,8 +1021,8 @@ function openModal(title, bodyHtml, footerHtml = "") {
 
   modalOverlay.classList.add("open");
   modalBox
-    .querySelector("[data-close-modal]")
-    ?.addEventListener("click", closeModal);
+    .querySelectorAll("[data-close-modal]")
+    .forEach((button) => button.addEventListener("click", closeModal));
 }
 
 function closeModal() {
@@ -1249,12 +1249,6 @@ function openUserForm(id = null) {
               </div>
             `
         }
-        <div class="field-row">
-          <div class="field">
-            <label>Perfil</label>
-            <input value="Endpoint atual não permite definir perfil pelo frontend com segurança." disabled />
-          </div>
-        </div>
         <div class="modal-foot" style="padding: 0; border-top: none; margin-top: 18px;">
           <button type="button" class="btn btn-outline" data-close-modal>Cancelar</button>
           <button type="submit" class="btn btn-primary">${user ?"Salvar" : "Cadastrar"}</button>
@@ -3441,12 +3435,6 @@ function attachPageButtons() {
       event.preventDefault();
       openAdminProfileModal();
     });
-  document
-    .querySelector("#page-usuarios .btn-gold")
-    ?.addEventListener("click", () => openUserForm());
-  document
-    .querySelector("#page-proprietarios .btn-gold")
-    ?.addEventListener("click", () => openOwnerForm());
   document
     .querySelector("#page-imoveis .btn-gold")
     ?.addEventListener("click", () => openImovelForm());

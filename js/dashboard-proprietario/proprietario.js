@@ -755,8 +755,8 @@ function openModal(title, bodyHtml, footerHtml = "") {
   `;
   modalOverlay.classList.add("open");
   modalBox
-    .querySelector("[data-close-modal]")
-    ?.addEventListener("click", closeModal);
+    .querySelectorAll("[data-close-modal]")
+    .forEach((button) => button.addEventListener("click", closeModal));
 }
 
 function closeModal() {

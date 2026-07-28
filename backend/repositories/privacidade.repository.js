@@ -1,7 +1,21 @@
 const db = require("../config/database");
 const { TERMOS_VERSION } = require("../config/lgpd");
 
-let schemaReady = false;
+// ALTERADO: "schemaReady" era um booleano simples, sem controle de
+// concorrência. Quando várias requisições chegavam ao mesmo tempo (ex.: o
+// painel admin dispara várias chamadas em paralelo) logo após o processo
+// subir com as tabelas recém-limpas, cada requisição via "schemaReady =
+// false" e disparava novamente os ALTER TABLE / CREATE TABLE, causando
+// erros de coluna/índice duplicado (ex.: ER_DUP_FIELDNAME) que estouravam
+// como exceção e viravam 500 no middleware de autenticação.
+//
+// Agora usamos uma Promise em cache: a primeira chamada inicia a
+// configuração do schema, e qualquer chamada concorrente aguarda essa
+// mesma Promise em vez de repetir os comandos DDL. Se a inicialização
+// falhar, a Promise é descartada para que a próxima requisição tente de
+// novo (auto-recuperação), em vez de deixar o processo "travado" com erro
+// para sempre até um restart.
+let schemaReadyPromise = null;
 
 async function getColumns(tableName) {
   const [rows] = await db.execute(`SHOW COLUMNS FROM \`${tableName}\``);
@@ -34,9 +48,7 @@ async function ensureInnoDb(tableName) {
   await db.execute(`ALTER TABLE \`${tableName}\` ENGINE=InnoDB`);
 }
 
-async function ensurePrivacidadeSchema() {
-  if (schemaReady) return;
-
+async function executarSetupSchema() {
   await ensureInnoDb("usuarios");
 
   const usuarioColumns = await getColumns("usuarios");
@@ -138,8 +150,20 @@ async function ensurePrivacidadeSchema() {
     "marketing",
     "TINYINT(1) NOT NULL DEFAULT 0",
   );
+}
 
-  schemaReady = true;
+// ALTERADO: função pública agora delega para uma Promise cacheada,
+// garantindo que o setup do schema rode uma única vez mesmo sob
+// concorrência, e se auto-recupera em caso de falha.
+async function ensurePrivacidadeSchema() {
+  if (!schemaReadyPromise) {
+    schemaReadyPromise = executarSetupSchema().catch((error) => {
+      schemaReadyPromise = null;
+      throw error;
+    });
+  }
+
+  return schemaReadyPromise;
 }
 
 async function registrarLog({ usuarioId = null, acao, ip = null, userAgent = null }) {
