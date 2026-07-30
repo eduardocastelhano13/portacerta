@@ -68,7 +68,7 @@ async function verificarToken(req, res, next) {
     ) {
       return res.status(401).json({
         sucesso: false,
-        mensagem: "Conta inativa. Faca login novamente.",
+        mensagem: "Conta inativa. Faça login novamente.",
       });
     }
 
