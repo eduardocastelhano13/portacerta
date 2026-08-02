@@ -81,6 +81,12 @@ function addMonths(value, months) {
   return date;
 }
 
+function subtractDays(value, days) {
+  const date = value instanceof Date ? new Date(value) : new Date(value);
+  date.setDate(date.getDate() - days);
+  return date;
+}
+
 function arredondarCentavos(value) {
   return Math.round(Number(value || 0) * 100);
 }
@@ -89,6 +95,39 @@ function normalizarStatusMercadoPago(status) {
   const normalized = String(status || "pending").trim().toLowerCase();
   if (normalized === "canceled") return "cancelled";
   return normalized;
+}
+
+function metadataValor(metadata, campo) {
+  const value = metadata?.[campo];
+  if (value === undefined || value === null || value === "") return null;
+  return String(value);
+}
+
+function validarMetadataPagamentoOficial(payment, pagamento) {
+  const metadata = payment?.metadata || {};
+  const comparacoes = [
+    ["pagamento_id", pagamento.id],
+    ["contrato_id", pagamento.contrato_id],
+    ["imovel_id", pagamento.imovel_id],
+    ["locatario_id", pagamento.locatario_id],
+    ["proprietario_id", pagamento.proprietario_id],
+    ["referencia_mes", pagamento.referencia_mes],
+    ["numero_parcela", pagamento.numero_parcela],
+    ["tipo_pagamento", pagamento.tipo_pagamento],
+  ];
+
+  for (const [campo, esperado] of comparacoes) {
+    const recebido = metadataValor(metadata, campo);
+
+    if (recebido !== null && String(esperado ?? "") !== recebido) {
+      const error = new Error(
+        "Metadata oficial do pagamento nao corresponde ao registro interno.",
+      );
+      error.status = 403;
+      error.expose = true;
+      throw error;
+    }
+  }
 }
 
 async function ensurePagamentosSchema() {
@@ -430,7 +469,7 @@ async function buscarContratosBloqueadoresDoImovel(connection, imovelId) {
 async function criarContratoAguardandoPagamento(connection, imovel, locatarioId) {
   const hoje = new Date();
   const dataInicio = formatDateOnly(hoje);
-  const dataFim = formatDateOnly(addMonths(hoje, 12));
+  const dataFim = formatDateOnly(subtractDays(addMonths(hoje, 12), 1));
   const codigo = `CON-${Date.now()}-${Math.floor(Math.random() * 1000)}`;
 
   const [result] = await connection.execute(
@@ -527,22 +566,203 @@ async function prepararContratoPorImovelParaPagamentoComLock(connection, imovelI
   return buscarContratoParaPagamentoComLock(connection, contratoId);
 }
 
-async function buscarPagamentoAberto(connection, contratoId, usuarioId) {
+async function listarContratosGeraveisPorLocatarioUsuario(
+  usuarioId,
+  connection = db,
+) {
+  await ensurePagamentosSchema();
+
+  const [rows] = await connection.execute(
+    `
+    SELECT
+      c.*,
+      i.titulo AS imovel,
+      i.id AS imovel_id,
+      COALESCE(c.valor_aluguel, i.valor) AS valor_aluguel,
+      l.usuario_id AS locatario_usuario_id,
+      ul.email AS locatario_email,
+      ul.nome AS locatario_nome,
+      up.nome AS proprietario_nome,
+      p.usuario_id AS proprietario_usuario_id
+    FROM contratos c
+    LEFT JOIN imoveis i
+      ON i.id = c.id_imovel
+    LEFT JOIN locatarios l
+      ON l.id = c.id_locatario
+    LEFT JOIN usuarios ul
+      ON ul.id = l.usuario_id
+    LEFT JOIN proprietarios p
+      ON p.id = c.id_proprietario
+    LEFT JOIN usuarios up
+      ON up.id = p.usuario_id
+    WHERE l.usuario_id = ?
+      AND c.status IN ('ativo', 'aguardando_pagamento')
+    ORDER BY c.data_inicio ASC, c.id ASC
+    `,
+    [usuarioId],
+  );
+
+  return rows;
+}
+
+async function listarContratosGeraveisPorProprietarioUsuario(
+  usuarioId,
+  connection = db,
+) {
+  await ensurePagamentosSchema();
+
+  const [rows] = await connection.execute(
+    `
+    SELECT
+      c.*,
+      i.titulo AS imovel,
+      i.id AS imovel_id,
+      COALESCE(c.valor_aluguel, i.valor) AS valor_aluguel,
+      l.usuario_id AS locatario_usuario_id,
+      ul.email AS locatario_email,
+      ul.nome AS locatario_nome,
+      up.nome AS proprietario_nome,
+      p.usuario_id AS proprietario_usuario_id
+    FROM contratos c
+    LEFT JOIN imoveis i
+      ON i.id = c.id_imovel
+    LEFT JOIN locatarios l
+      ON l.id = c.id_locatario
+    LEFT JOIN usuarios ul
+      ON ul.id = l.usuario_id
+    LEFT JOIN proprietarios p
+      ON p.id = c.id_proprietario
+    LEFT JOIN usuarios up
+      ON up.id = p.usuario_id
+    WHERE p.usuario_id = ?
+      AND c.status IN ('ativo', 'aguardando_pagamento')
+    ORDER BY c.data_inicio ASC, c.id ASC
+    `,
+    [usuarioId],
+  );
+
+  return rows;
+}
+
+async function listarContratosGeraveisTodos(connection = db) {
+  await ensurePagamentosSchema();
+
+  const [rows] = await connection.execute(
+    `
+    SELECT
+      c.*,
+      i.titulo AS imovel,
+      i.id AS imovel_id,
+      COALESCE(c.valor_aluguel, i.valor) AS valor_aluguel,
+      l.usuario_id AS locatario_usuario_id,
+      ul.email AS locatario_email,
+      ul.nome AS locatario_nome,
+      up.nome AS proprietario_nome,
+      p.usuario_id AS proprietario_usuario_id
+    FROM contratos c
+    LEFT JOIN imoveis i
+      ON i.id = c.id_imovel
+    LEFT JOIN locatarios l
+      ON l.id = c.id_locatario
+    LEFT JOIN usuarios ul
+      ON ul.id = l.usuario_id
+    LEFT JOIN proprietarios p
+      ON p.id = c.id_proprietario
+    LEFT JOIN usuarios up
+      ON up.id = p.usuario_id
+    WHERE c.status IN ('ativo', 'aguardando_pagamento')
+    ORDER BY c.data_inicio ASC, c.id ASC
+    `,
+  );
+
+  return rows;
+}
+
+async function listarMensalidadesExistentesPorContrato(
+  connection,
+  contratoId,
+) {
+  const [rows] = await connection.execute(
+    `
+    SELECT *
+    FROM pagamentos
+    WHERE contrato_id = ?
+    ORDER BY numero_parcela ASC, vencimento ASC, id ASC
+    FOR UPDATE
+    `,
+    [contratoId],
+  );
+
+  return rows;
+}
+
+async function buscarPagamentoPorContratoReferenciaComLock(
+  connection,
+  contratoId,
+  referenciaMes,
+) {
+  const [rows] = await connection.execute(
+    `
+    SELECT *
+    FROM pagamentos
+    WHERE contrato_id = ?
+      AND referencia_mes = ?
+    LIMIT 1
+    FOR UPDATE
+    `,
+    [contratoId, referenciaMes],
+  );
+
+  return rows[0] || null;
+}
+
+async function existePrimeiroPagamentoComissaoAprovado(connection, contratoId) {
+  const [[row]] = await connection.execute(
+    `
+    SELECT COUNT(*) AS total
+    FROM pagamentos
+    WHERE contrato_id = ?
+      AND status = 'approved'
+      AND (
+        tipo_pagamento = 'primeiro_pagamento_comissao'
+        OR valor_comissao > 0
+      )
+    `,
+    [contratoId],
+  );
+
+  return Number(row?.total || 0) > 0;
+}
+
+async function buscarProximaMensalidadeCobravelComLock(
+  connection,
+  contratoId,
+  usuarioId,
+) {
   const [rows] = await connection.execute(
     `
     SELECT *
     FROM pagamentos
     WHERE contrato_id = ?
       AND usuario_id = ?
-      AND status IN ('pending', 'in_process', 'pendente')
-    ORDER BY id DESC
+      AND status NOT IN ('approved', 'refunded', 'charged_back')
+    ORDER BY
+      CASE
+        WHEN status IN ('pending', 'in_process') THEN 0
+        WHEN status IN ('rejected', 'cancelled', 'canceled') THEN 1
+        ELSE 2
+      END,
+      vencimento IS NULL,
+      vencimento ASC,
+      numero_parcela ASC,
+      id ASC
     LIMIT 1
     FOR UPDATE
     `,
     [contratoId, usuarioId],
   );
 
-  return rows[0];
+  return rows[0] || null;
 }
 
 async function criarPagamento(connection, dados) {
@@ -661,6 +881,70 @@ async function buscarPorPreferenceId(preferenceId, connection = db) {
   );
 
   return rows[0];
+}
+
+async function buscarMensalidadeParaPreferenciaComLock(
+  connection,
+  pagamentoId,
+) {
+  const [rows] = await connection.execute(
+    `
+    SELECT
+      pg.*,
+      c.codigo AS contrato_codigo,
+      c.status AS contrato_status,
+      c.data_inicio,
+      c.data_fim,
+      c.valor_aluguel AS contrato_valor_aluguel,
+      i.titulo AS imovel,
+      i.valor AS imovel_valor,
+      l.usuario_id AS locatario_usuario_id,
+      ul.email AS locatario_email,
+      ul.nome AS locatario_nome,
+      p.usuario_id AS proprietario_usuario_id,
+      up.nome AS proprietario_nome
+    FROM pagamentos pg
+    LEFT JOIN contratos c
+      ON c.id = pg.contrato_id
+    LEFT JOIN imoveis i
+      ON i.id = COALESCE(pg.imovel_id, c.id_imovel)
+    LEFT JOIN locatarios l
+      ON l.id = COALESCE(pg.locatario_id, c.id_locatario)
+    LEFT JOIN usuarios ul
+      ON ul.id = l.usuario_id
+    LEFT JOIN proprietarios p
+      ON p.id = COALESCE(pg.proprietario_id, c.id_proprietario)
+    LEFT JOIN usuarios up
+      ON up.id = p.usuario_id
+    WHERE pg.id = ?
+    LIMIT 1
+    FOR UPDATE
+    `,
+    [pagamentoId],
+  );
+
+  return rows[0] || null;
+}
+
+async function prepararPagamentoParaPreferencia(
+  connection,
+  pagamentoId,
+  { externalReference, idempotencyKey },
+) {
+  await connection.execute(
+    `
+    UPDATE pagamentos
+    SET
+      external_reference = COALESCE(external_reference, ?),
+      idempotency_key = COALESCE(?, idempotency_key),
+      status = CASE
+        WHEN status IN ('approved', 'refunded', 'charged_back') THEN status
+        ELSE 'pending'
+      END
+    WHERE id = ?
+    `,
+    [externalReference, idempotencyKey || null, pagamentoId],
+  );
 }
 
 async function obterPagamentoParaUsuario({ pagamentoId, externalReference, usuarioId, perfil }) {
@@ -794,6 +1078,18 @@ async function listarTodos() {
   return rows;
 }
 
+async function listarMensalidadesTodas() {
+  await ensurePagamentosSchema();
+
+  const [rows] = await db.execute(`
+    ${pagamentosDetalheSql("1 = 1")}
+    ORDER BY pg.vencimento IS NULL, pg.vencimento ASC, pg.numero_parcela ASC, pg.id ASC
+    LIMIT 500
+  `);
+
+  return rows;
+}
+
 function pagamentosDetalheSql(whereSql = "1 = 1") {
   return `
     SELECT
@@ -874,6 +1170,20 @@ async function listarMeusPorUsuario(usuarioId) {
   return rows;
 }
 
+async function listarMensalidadesPorLocatarioUsuario(usuarioId) {
+  await ensurePagamentosSchema();
+
+  const [rows] = await db.execute(
+    `
+    ${pagamentosDetalheSql("l.usuario_id = ?")}
+    ORDER BY pg.vencimento IS NULL, pg.vencimento ASC, pg.numero_parcela ASC, pg.id ASC
+    `,
+    [usuarioId],
+  );
+
+  return rows;
+}
+
 async function listarRecebimentosPorProprietarioUsuario(usuarioId) {
   await ensurePagamentosSchema();
 
@@ -925,6 +1235,9 @@ async function buscarStatusAluguelImovelParaUsuario(imovelId, usuarioId) {
         c.status AS contrato_status,
         pg.id AS pagamento_id,
         pg.status AS pagamento_status,
+        pg.referencia_mes,
+        pg.numero_parcela,
+        pg.vencimento,
         pg.mercado_pago_preference_id,
         pg.checkout_url,
         pg.sandbox_checkout_url,
@@ -937,7 +1250,17 @@ async function buscarStatusAluguelImovelParaUsuario(imovelId, usuarioId) {
        AND pg.usuario_id = ?
       WHERE c.id_imovel = ?
         AND c.id_locatario = ?
-      ORDER BY c.id DESC, pg.id DESC
+      ORDER BY
+        c.id DESC,
+        CASE
+          WHEN pg.status IN ('pending', 'in_process', 'pendente') THEN 0
+          WHEN pg.status IN ('rejected', 'cancelled', 'canceled') THEN 1
+          ELSE 2
+        END,
+        pg.vencimento IS NULL,
+        pg.vencimento ASC,
+        pg.numero_parcela ASC,
+        pg.id ASC
       LIMIT 1
       `,
       [usuarioId, imovelId, locatario.id],
@@ -1237,6 +1560,8 @@ async function processarPagamentoOficial(payment) {
       throw error;
     }
 
+    validarMetadataPagamentoOficial(payment, lockedPagamento);
+
     const [[contrato]] = await connection.execute(
       "SELECT * FROM contratos WHERE id = ? FOR UPDATE",
       [lockedPagamento.contrato_id],
@@ -1268,7 +1593,7 @@ async function processarPagamentoOficial(payment) {
       ],
     );
 
-    if (aprovado && contrato) {
+    if (aprovado && contrato && Number(lockedPagamento.valor_comissao || 0) > 0) {
       const [[contratoAtivoOutro]] = await connection.execute(
         `
         SELECT id
@@ -1375,19 +1700,29 @@ module.exports = {
   atualizarPreferencia,
   buscarContratoParaPagamento,
   buscarContratoParaPagamentoComLock,
-  buscarPagamentoAberto,
+  buscarMensalidadeParaPreferenciaComLock,
+  buscarPagamentoPorContratoReferenciaComLock,
   buscarDetalhePorId,
   buscarPorId,
   buscarPorPreferenceId,
+  buscarProximaMensalidadeCobravelComLock,
   buscarStatusAluguelImovelParaUsuario,
   criarPagamento,
   ensurePagamentosSchema,
+  existePrimeiroPagamentoComissaoAprovado,
+  listarContratosGeraveisTodos,
+  listarContratosGeraveisPorLocatarioUsuario,
+  listarContratosGeraveisPorProprietarioUsuario,
+  listarMensalidadesExistentesPorContrato,
+  listarMensalidadesPorLocatarioUsuario,
+  listarMensalidadesTodas,
   listarMeusPorUsuario,
   listarPorContrato,
   listarRecebimentosPorProprietarioUsuario,
   listarTodos,
   obterPagamentoParaUsuario,
   obterPagamentoRetorno,
+  prepararPagamentoParaPreferencia,
   prepararContratoPorImovelParaPagamentoComLock,
   processarPagamentoOficial,
   resumoAdminFinanceiro,

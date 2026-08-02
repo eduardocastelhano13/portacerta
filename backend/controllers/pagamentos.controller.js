@@ -99,6 +99,29 @@ async function criarPreferenciaMercadoPago(req, res) {
   }
 }
 
+async function criarPreferenciaMensalidadeMercadoPago(req, res) {
+  try {
+    const resultado = await pagamentosService.criarPreferenciaPorMensalidade({
+      pagamentoId: req.params.pagamentoId,
+      usuario: req.usuario,
+    });
+
+    return res.status(201).json(resultado);
+  } catch (error) {
+    logger.error("Erro ao criar preferencia de mensalidade Mercado Pago.", {
+      error,
+      status: error?.status,
+      codigo: error?.codigo,
+      etapa: error?.etapa,
+      cause: error?.cause,
+      apiResponse: error?.response?.data,
+    });
+    const resposta = respostaErroCriarPreferencia(error);
+
+    return res.status(resposta.status).json(resposta.body);
+  }
+}
+
 async function consultarStatusMercadoPago(req, res) {
   try {
     const resultado = await pagamentosService.consultarStatus({
@@ -200,6 +223,24 @@ async function listarMeus(req, res) {
   }
 }
 
+async function listarMensalidades(req, res) {
+  try {
+    const mensalidades = await pagamentosService.listarMensalidades(
+      req.usuario,
+    );
+
+    return res.json({
+      sucesso: true,
+      mensalidades,
+    });
+  } catch (error) {
+    return res.status(error.status || 500).json({
+      sucesso: false,
+      mensagem: mensagemPublica(error, "Erro ao listar mensalidades."),
+    });
+  }
+}
+
 async function listarPorContrato(req, res) {
   try {
     const pagamentos = await pagamentosService.listarPorContrato(
@@ -256,7 +297,9 @@ module.exports = {
   consultarStatusAluguelImovel,
   consultarStatusMercadoPago,
   consultarStatusPorId,
+  criarPreferenciaMensalidadeMercadoPago,
   criarPreferenciaMercadoPago,
+  listarMensalidades,
   listarMeus,
   listarPorContrato,
   listarTodos,

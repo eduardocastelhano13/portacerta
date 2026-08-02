@@ -8,7 +8,8 @@
   },
   "scripts": {
     "start": "node backend/server.js",
-    "dev": "nodemon backend/server.js"
+    "dev": "nodemon backend/server.js",
+    "gerar-mensalidades": "node backend/scripts/gerarMensalidades.js"
   },
   "keywords": [],
   "author": "",

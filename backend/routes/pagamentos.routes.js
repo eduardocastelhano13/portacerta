@@ -20,6 +20,12 @@ router.get(
 );
 
 router.get(
+  "/mensalidades",
+  verificarToken,
+  pagamentosController.listarMensalidades,
+);
+
+router.get(
   "/contrato/:contratoId",
   verificarToken,
   pagamentosController.listarPorContrato,
@@ -38,6 +44,14 @@ router.post(
   autorizarPerfis("locatario"),
   limiteCriarPreferenciaPagamento,
   pagamentosController.criarPreferenciaMercadoPago,
+);
+
+router.post(
+  "/:pagamentoId/mercado-pago/preferencia",
+  verificarToken,
+  autorizarPerfis("locatario"),
+  limiteCriarPreferenciaPagamento,
+  pagamentosController.criarPreferenciaMensalidadeMercadoPago,
 );
 
 router.get(

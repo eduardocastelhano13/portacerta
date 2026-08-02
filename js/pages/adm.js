@@ -856,6 +856,7 @@ function getPagamentoStatusBadge(status) {
     pending: ["Pendente", "badge-amber"],
     pendente: ["Pendente", "badge-amber"],
     in_process: ["Em análise", "badge-blue"],
+    overdue: ["Atrasado", "badge-red"],
     rejected: ["Recusado", "badge-red"],
     cancelled: ["Cancelado", "badge-gray"],
     cancelado: ["Cancelado", "badge-gray"],
@@ -3307,6 +3308,14 @@ function renderPagamentos(rows = state.pagamentos) {
         label: "Contrato",
         render: (item) => escapeHtml(item.contrato_codigo || item.contrato_id || "-"),
       },
+      {
+        label: "Referência",
+        render: (item) => escapeHtml(item.referencia_mes || "-"),
+      },
+      {
+        label: "Parcela",
+        render: (item) => escapeHtml(item.numero_parcela || "-"),
+      },
       { label: "Locatario", render: (item) => escapeHtml(item.locatario || "-") },
       {
         label: "Valor",
@@ -3320,7 +3329,15 @@ function renderPagamentos(rows = state.pagamentos) {
         label: "Proprietario",
         render: (item) => escapeHtml(item.proprietario || "-"),
       },
-      { label: "Status", render: (item) => getPagamentoStatusBadge(item.status) },
+      {
+        label: "Status",
+        render: (item) =>
+          getPagamentoStatusBadge(item.status_exibicao || item.status),
+      },
+      {
+        label: "Vencimento",
+        render: (item) => escapeHtml(formatDate(item.vencimento)),
+      },
       {
         label: "Criado em",
         render: (item) => escapeHtml(formatDateTime(item.criado_em)),
@@ -3352,7 +3369,7 @@ function renderPagamentos(rows = state.pagamentos) {
           <strong>${escapeHtml(item.contrato_codigo || `Pagamento #${item.id}`)}</strong>
           <span>${escapeHtml(formatCurrency(item.valor_total ?? item.valor))}</span>
         </div>
-        ${getPagamentoStatusBadge(item.status)}
+        ${getPagamentoStatusBadge(item.status_exibicao || item.status)}
       </div>
     `,
     "Nenhum pagamento encontrado.",
@@ -3382,13 +3399,16 @@ async function openPagamentoDetails(id) {
         { label: "Mercado Pago", value: escapeHtml(pagamento.mercado_pago_payment_id || pagamento.mercado_pago_id || "-") },
         { label: "Preferencia", value: escapeHtml(pagamento.mercado_pago_preference_id || "-") },
         { label: "Contrato", value: escapeHtml(pagamento.contrato_codigo || pagamento.contrato_id || "-") },
+        { label: "Referência", value: escapeHtml(pagamento.referencia_mes || "-") },
+        { label: "Parcela", value: escapeHtml(pagamento.numero_parcela || "-") },
         { label: "Imovel", value: escapeHtml(pagamento.imovel || "-") },
         { label: "Locatario", value: escapeHtml(pagamento.locatario || "-") },
         { label: "Proprietario", value: escapeHtml(pagamento.proprietario || "-") },
         { label: "Valor total", value: escapeHtml(formatCurrency(pagamento.valor_total ?? pagamento.valor)) },
         { label: "Comissao", value: escapeHtml(formatCurrency(pagamento.valor_comissao || 0)) },
         { label: "Previsto proprietario", value: escapeHtml(formatCurrency(pagamento.valor_proprietario || 0)) },
-        { label: "Status", value: getPagamentoStatusBadge(pagamento.status) },
+        { label: "Status", value: getPagamentoStatusBadge(pagamento.status_exibicao || pagamento.status) },
+        { label: "Vencimento", value: escapeHtml(formatDate(pagamento.vencimento)) },
         { label: "Forma", value: escapeHtml(pagamento.forma_pagamento || pagamento.metodo || "-") },
         { label: "Pago em", value: escapeHtml(formatDateTime(pagamento.pago_em)) },
       ]),
@@ -3591,9 +3611,13 @@ function applyGlobalSearch() {
           item.contrato_codigo,
           item.contrato_id,
           item.external_reference,
+          item.referencia_mes,
+          item.numero_parcela,
+          item.vencimento,
           item.locatario,
           item.proprietario,
           item.status,
+          item.status_exibicao,
         ]),
       );
       break;
@@ -3686,13 +3710,17 @@ function attachFilters() {
     const statusMap = {
       aprovado: ["approved", "aprovado"],
       pendente: ["pending", "in_process", "pendente"],
-      recusado: ["rejected", "cancelled", "charged_back"],
+      atrasado: ["overdue"],
+      recusado: ["rejected", "charged_back"],
+      cancelado: ["cancelled", "canceled", "cancelado"],
     };
     const statuses = statusMap[label] || [];
 
     renderPagamentos(
       state.pagamentos.filter((pagamento) =>
-        statuses.includes(normalizeFilterText(pagamento.status)),
+        statuses.includes(
+          normalizeFilterText(pagamento.status_exibicao || pagamento.status),
+        ),
       ),
     );
   });

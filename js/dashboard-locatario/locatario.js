@@ -13,6 +13,7 @@ const state = {
   favoritos: [],
   contratos: [],
   financeiro: null,
+  mensalidades: [],
   avaliacoes: [],
   perfil: null,
   configuracoes: null,
@@ -366,6 +367,7 @@ function getStatusBadge(status) {
     approved: ["Pago", "badge-green"],
     pending: ["Pendente", "badge-amber"],
     in_process: ["Em análise", "badge-blue"],
+    overdue: ["Atrasado", "badge-red"],
     rejected: ["Rejeitado", "badge-red"],
     cancelled: ["Cancelado", "badge-gray"],
     refunded: ["Reembolsado", "badge-blue"],
@@ -440,6 +442,49 @@ async function loadDashboard() {
   renderDashboard();
 }
 
+async function iniciarPagamentoMensalidade(pagamentoId, trigger = null) {
+  if (!pagamentoId) return;
+
+  const originalHtml = trigger?.innerHTML;
+
+  if (trigger) {
+    trigger.disabled = true;
+    trigger.classList.add("payment-loading");
+    trigger.innerHTML =
+      '<i class="fa-solid fa-spinner fa-spin"></i> Preparando pagamento...';
+  }
+
+  try {
+    const response = await apiRequest(
+      `/pagamentos/${encodeURIComponent(pagamentoId)}/mercado-pago/preferencia`,
+      {
+        method: "POST",
+        body: JSON.stringify({}),
+      },
+    );
+    const checkoutUrl =
+      response.initPoint || response.checkout_url || response.sandbox_checkout_url;
+
+    if (!checkoutUrl) {
+      throw new Error("Mercado Pago nao retornou uma URL de checkout.");
+    }
+
+    window.location.href = checkoutUrl;
+  } catch (error) {
+    if (trigger) {
+      trigger.disabled = false;
+      trigger.classList.remove("payment-loading");
+      trigger.innerHTML = originalHtml;
+    }
+
+    showToast(
+      "error",
+      "Mensalidade",
+      mensagemPagamentoPorStatus(error.status, error.message),
+    );
+  }
+}
+
 async function loadVisitas() {
   state.visitas = extractList(await apiRequest("/visitas/minhas"), "visitas");
   renderVisitas();
@@ -456,9 +501,18 @@ async function loadContratos() {
 }
 
 async function loadFinanceiro() {
-  const response = await apiRequest("/pagamentos/financeiro/locatario/resumo");
+  const [resumoResponse, mensalidadesResponse] = await Promise.all([
+    apiRequest("/pagamentos/financeiro/locatario/resumo"),
+    apiRequest("/pagamentos/mensalidades"),
+  ]);
+  const mensalidades = extractList(mensalidadesResponse, "mensalidades");
 
-  state.financeiro = response?.resumo || response || {};
+  state.mensalidades = mensalidades;
+  state.financeiro = {
+    ...(resumoResponse?.resumo || resumoResponse || {}),
+    mensalidades,
+    historico: mensalidades,
+  };
   renderFinanceiro();
 }
 
@@ -894,27 +948,95 @@ function renderFinanceKpi(icon, label, value, tone = "gold") {
 }
 
 function renderPagamentoAction(pagamento) {
-  const status = normalizeFilterText(pagamento?.status);
+  const status = normalizeFilterText(
+    pagamento?.status_exibicao || pagamento?.status,
+  );
 
   if (["approved", "pago", "aprovado"].includes(status)) {
     return `<button class="view" data-pagamento-view="${escapeHtml(pagamento.id)}" title="Ver detalhes"><i class="fa-solid fa-receipt"></i></button>`;
   }
 
-  if (["pending", "in process", "in_process", "pendente"].includes(status)) {
+  if (["in process", "in_process"].includes(status)) {
     return `<button class="edit" data-pagamento-status="${escapeHtml(pagamento.id)}" title="Consultar status"><i class="fa-solid fa-rotate"></i></button>`;
   }
 
-  if (["rejected", "rejeitado", "cancelled", "cancelado"].includes(status)) {
-    return `<button class="pay" data-contrato-pay="${escapeHtml(pagamento.contrato_id)}" title="Tentar novamente"><i class="fa-solid fa-credit-card"></i></button>`;
+  if (
+    [
+      "pending",
+      "pendente",
+      "overdue",
+      "atrasado",
+      "rejected",
+      "rejeitado",
+      "cancelled",
+      "cancelado",
+    ].includes(status)
+  ) {
+    return `
+      <button class="pay" data-pagamento-pay="${escapeHtml(pagamento.id)}" title="Pagar mensalidade"><i class="fa-solid fa-credit-card"></i></button>
+      <button class="edit" data-pagamento-status="${escapeHtml(pagamento.id)}" title="Consultar status"><i class="fa-solid fa-rotate"></i></button>
+    `;
   }
 
-  return pagamento?.contrato_id
-    ? `<button class="pay" data-contrato-pay="${escapeHtml(pagamento.contrato_id)}" title="Pagar agora"><i class="fa-solid fa-credit-card"></i></button>`
-    : `<button class="view" data-pagamento-view="${escapeHtml(pagamento.id)}" title="Ver detalhes"><i class="fa-solid fa-eye"></i></button>`;
+  return `<button class="view" data-pagamento-view="${escapeHtml(pagamento.id)}" title="Ver detalhes"><i class="fa-solid fa-eye"></i></button>`;
+}
+
+function parseDateOnlyForGroup(value) {
+  if (!value) return null;
+
+  const match = String(value).match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (!match) return null;
+
+  return new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
+}
+
+function categorizarMensalidades(mensalidades) {
+  const hoje = new Date();
+  const hojeLocal = new Date(
+    hoje.getFullYear(),
+    hoje.getMonth(),
+    hoje.getDate(),
+  );
+  const grupos = {
+    abertas: [],
+    atrasadas: [],
+    futuras: [],
+    pagas: [],
+  };
+
+  mensalidades.forEach((mensalidade) => {
+    const status = normalizeFilterText(
+      mensalidade.status_exibicao || mensalidade.status,
+    );
+    const vencimento = parseDateOnlyForGroup(mensalidade.vencimento);
+
+    if (["approved", "pago", "aprovado"].includes(status)) {
+      grupos.pagas.push(mensalidade);
+      return;
+    }
+
+    if (status === "overdue" || (vencimento && vencimento < hojeLocal)) {
+      grupos.atrasadas.push(mensalidade);
+      return;
+    }
+
+    if (vencimento && vencimento > hojeLocal) {
+      grupos.futuras.push(mensalidade);
+      return;
+    }
+
+    grupos.abertas.push(mensalidade);
+  });
+
+  return grupos;
 }
 
 function renderFinanceiroLocatario(resumo) {
-  const historico = Array.isArray(resumo.historico) ? resumo.historico : [];
+  const historico = Array.isArray(resumo.mensalidades)
+    ? resumo.mensalidades
+    : Array.isArray(resumo.historico)
+      ? resumo.historico
+      : [];
   const proximo = resumo.proximo_pagamento;
 
   return `
@@ -940,20 +1062,32 @@ function renderFinanceiroLocatario(resumo) {
                 <h3>${escapeHtml(proximo.imovel || "Próximo pagamento")}</h3>
                 <p>${escapeHtml(proximo.contrato_codigo || `Contrato #${proximo.contrato_id}`)} • ${escapeHtml(formatDate(proximo.vencimento))}</p>
               </div>
-              ${getStatusBadge(proximo.status)}
+              ${getStatusBadge(proximo.status_exibicao || proximo.status)}
             </div>
             <div class="head-actions" style="justify-content:space-between;">
               <strong style="color:var(--navy-950);">${escapeHtml(formatCurrency(proximo.valor_total ?? proximo.valor))}</strong>
-              <button class="btn btn-primary" data-contrato-pay="${escapeHtml(proximo.contrato_id)}">
-                <i class="fa-solid fa-credit-card"></i> Pagar agora
+              <button class="btn btn-primary" data-pagamento-pay="${escapeHtml(proximo.id)}">
+                <i class="fa-solid fa-credit-card"></i> Pagar mensalidade
               </button>
             </div>
           </div>`
         : `<div class="empty-state" style="margin-bottom:22px;"><i class="fa-solid fa-circle-check"></i><strong>Não há pagamentos pendentes no momento.</strong><span>Quando houver um vencimento, ele aparecerá aqui.</span></div>`
     }
     <div class="table-wrap">
-      <div class="table-toolbar"><h3>Histórico de pagamentos</h3></div>
-      <div class="table-scroll"><table id="tableFinanceiroLocatario"></table></div>
+      <div class="table-toolbar"><h3>Mensalidades em aberto</h3></div>
+      <div class="table-scroll"><table id="tableMensalidadesAbertas"></table></div>
+    </div>
+    <div class="table-wrap" style="margin-top:22px;">
+      <div class="table-toolbar"><h3>Mensalidades atrasadas</h3></div>
+      <div class="table-scroll"><table id="tableMensalidadesAtrasadas"></table></div>
+    </div>
+    <div class="table-wrap" style="margin-top:22px;">
+      <div class="table-toolbar"><h3>Mensalidades futuras</h3></div>
+      <div class="table-scroll"><table id="tableMensalidadesFuturas"></table></div>
+    </div>
+    <div class="table-wrap" style="margin-top:22px;">
+      <div class="table-toolbar"><h3>Mensalidades pagas</h3></div>
+      <div class="table-scroll"><table id="tableMensalidadesPagas"></table></div>
     </div>
   `;
 }
@@ -968,8 +1102,12 @@ function renderTabelaFinanceira(tableId, rows, emptyMessage) {
         render: (item) => escapeHtml(item.contrato_codigo || item.contrato_id || "-"),
       },
       {
-        label: "Cobrança",
-        render: (item) => escapeHtml(item.tipo_pagamento || item.tipo || "-"),
+        label: "Referencia",
+        render: (item) => escapeHtml(item.referencia_mes || "-"),
+      },
+      {
+        label: "Parcela",
+        render: (item) => escapeHtml(item.numero_parcela || "-"),
       },
       {
         label: "Valor",
@@ -979,7 +1117,10 @@ function renderTabelaFinanceira(tableId, rows, emptyMessage) {
         label: "Vencimento",
         render: (item) => escapeHtml(formatDate(item.vencimento)),
       },
-      { label: "Status", render: (item) => getStatusBadge(item.status) },
+      {
+        label: "Status",
+        render: (item) => getStatusBadge(item.status_exibicao || item.status),
+      },
       {
         label: "Ação",
         render: (item) => `<div class="row-actions">${renderPagamentoAction(item)}</div>`,
@@ -1002,10 +1143,32 @@ function renderFinanceiro() {
     "Acompanhe vencimentos, pendências e histórico mensal dos seus contratos.",
   );
   content.innerHTML = renderFinanceiroLocatario(resumo);
+  const mensalidades = Array.isArray(resumo.mensalidades)
+    ? resumo.mensalidades
+    : Array.isArray(resumo.historico)
+      ? resumo.historico
+      : [];
+  const grupos = categorizarMensalidades(mensalidades);
+
   renderTabelaFinanceira(
-    "tableFinanceiroLocatario",
-    Array.isArray(resumo.historico) ? resumo.historico : [],
-    "Não há pagamentos pendentes no momento.",
+    "tableMensalidadesAbertas",
+    grupos.abertas,
+    "Nao ha mensalidades em aberto.",
+  );
+  renderTabelaFinanceira(
+    "tableMensalidadesAtrasadas",
+    grupos.atrasadas,
+    "Nao ha mensalidades atrasadas.",
+  );
+  renderTabelaFinanceira(
+    "tableMensalidadesFuturas",
+    grupos.futuras,
+    "Nao ha mensalidades futuras.",
+  );
+  renderTabelaFinanceira(
+    "tableMensalidadesPagas",
+    grupos.pagas,
+    "Nao ha mensalidades pagas.",
   );
 }
 
@@ -1339,8 +1502,10 @@ async function showPagamentoDetails(id) {
       <div class="detail-grid">
         <div class="detail-item"><span>Imóvel</span><strong>${escapeHtml(pagamento.imovel || "-")}</strong></div>
         <div class="detail-item"><span>Contrato</span><strong>${escapeHtml(pagamento.contrato_codigo || pagamento.contrato_id || "-")}</strong></div>
+        <div class="detail-item"><span>Referência</span><strong>${escapeHtml(pagamento.referencia_mes || "-")}</strong></div>
+        <div class="detail-item"><span>Parcela</span><strong>${escapeHtml(pagamento.numero_parcela || "-")}</strong></div>
         <div class="detail-item"><span>Valor</span><strong>${escapeHtml(formatCurrency(pagamento.valor_total ?? pagamento.valor))}</strong></div>
-        <div class="detail-item"><span>Status</span><strong>${getStatusBadge(pagamento.status)}</strong></div>
+        <div class="detail-item"><span>Status</span><strong>${getStatusBadge(pagamento.status_exibicao || pagamento.status)}</strong></div>
         <div class="detail-item"><span>Forma</span><strong>${escapeHtml(pagamento.forma_pagamento || pagamento.metodo || "-")}</strong></div>
         <div class="detail-item"><span>Pago em</span><strong>${escapeHtml(formatDateTime(pagamento.pago_em))}</strong></div>
       </div>
@@ -1583,6 +1748,7 @@ function setupActions() {
     const favoritoRemove = event.target.closest("[data-favorito-remove]");
     const contratoView = event.target.closest("[data-contrato-view]");
     const contratoPay = event.target.closest("[data-contrato-pay]");
+    const pagamentoPay = event.target.closest("[data-pagamento-pay]");
     const pagamentoView = event.target.closest("[data-pagamento-view]");
     const pagamentoStatus = event.target.closest("[data-pagamento-status]");
 
@@ -1610,6 +1776,14 @@ function setupActions() {
       if (contratoPay) {
         event.preventDefault();
         await iniciarPagamentoContrato(contratoPay.dataset.contratoPay, contratoPay);
+      }
+
+      if (pagamentoPay) {
+        event.preventDefault();
+        await iniciarPagamentoMensalidade(
+          pagamentoPay.dataset.pagamentoPay,
+          pagamentoPay,
+        );
       }
 
       if (pagamentoView) {

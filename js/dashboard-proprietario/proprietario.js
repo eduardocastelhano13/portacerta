@@ -526,6 +526,7 @@ function getPagamentoStatusBadge(status) {
     approved: ["Pago", "badge-green"],
     pending: ["Pendente", "badge-amber"],
     in_process: ["Em análise", "badge-blue"],
+    overdue: ["Atrasado", "badge-red"],
     rejected: ["Rejeitado", "badge-red"],
     cancelled: ["Cancelado", "badge-gray"],
     refunded: ["Reembolsado", "badge-blue"],
@@ -1859,6 +1860,10 @@ function renderFinanceiro() {
         render: (item) => escapeHtml(item.referencia_mes || item.external_reference || "-"),
       },
       {
+        label: "Parcela",
+        render: (item) => escapeHtml(item.numero_parcela || "-"),
+      },
+      {
         label: "Aluguel",
         render: (item) => escapeHtml(formatCurrency(item.valor_total ?? item.valor)),
       },
@@ -1870,7 +1875,11 @@ function renderFinanceiro() {
         label: "Valor previsto",
         render: (item) => escapeHtml(formatCurrency(item.valor_proprietario || 0)),
       },
-      { label: "Status", render: (item) => getPagamentoStatusBadge(item.status) },
+      {
+        label: "Status",
+        render: (item) =>
+          getPagamentoStatusBadge(item.status_exibicao || item.status),
+      },
       {
         label: "Vencimento",
         render: (item) => escapeHtml(formatDate(item.vencimento)),
@@ -1922,10 +1931,12 @@ function openRecebimentoDetails(id) {
         { label: "Imóvel", value: escapeHtml(pagamento.imovel || "-") },
         { label: "Locatário", value: escapeHtml(pagamento.locatario || "-") },
         { label: "Contrato", value: escapeHtml(pagamento.contrato_codigo || pagamento.contrato_id || "-") },
+        { label: "Referência", value: escapeHtml(pagamento.referencia_mes || "-") },
+        { label: "Parcela", value: escapeHtml(pagamento.numero_parcela || "-") },
         { label: "Valor do aluguel", value: escapeHtml(formatCurrency(pagamento.valor_total ?? pagamento.valor)) },
         { label: "Comissão da plataforma", value: escapeHtml(formatCurrency(pagamento.valor_comissao || 0)) },
         { label: "Valor previsto ao proprietário", value: escapeHtml(formatCurrency(pagamento.valor_proprietario || 0)) },
-        { label: "Status", value: getPagamentoStatusBadge(pagamento.status) },
+        { label: "Status", value: getPagamentoStatusBadge(pagamento.status_exibicao || pagamento.status) },
         { label: "Forma", value: escapeHtml(pagamento.forma_pagamento || pagamento.metodo || "-") },
       ])}
       <div class="finance-highlight" style="margin-top:18px;">
@@ -2224,6 +2235,10 @@ function applyGlobalSearch() {
           item.locatario,
           item.contrato_codigo,
           item.status,
+          item.status_exibicao,
+          item.referencia_mes,
+          item.numero_parcela,
+          item.vencimento,
           item.external_reference,
         ]);
         renderFinanceiro();

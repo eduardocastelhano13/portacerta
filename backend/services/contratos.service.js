@@ -2,6 +2,7 @@ const imoveisRepository = require("../repositories/imoveis.repository");
 const proprietariosRepository = require("../repositories/proprietarios.repository");
 const locatariosRepository = require("../repositories/locatarios.repository");
 const contratosRepository = require("../repositories/contratos.repository");
+const pagamentosService = require("./pagamentos.service");
 
 async function listarTodos() {
   return await contratosRepository.listarTodos();
@@ -109,6 +110,7 @@ async function cadastrar(dados) {
 
   // Cadastra
   const id = await contratosRepository.cadastrar(dados);
+  await pagamentosService.garantirMensalidadesDoContrato(id);
 
   // Atualiza status do imóvel
   if (dados.status && dados.status.toLowerCase() === "ativo") {
@@ -147,6 +149,7 @@ async function atualizar(id, dados) {
   }
 
   await contratosRepository.atualizar(id, dadosAtualizacao);
+  await pagamentosService.garantirMensalidadesDoContrato(id);
 
   if (dadosAtualizacao.status && dadosAtualizacao.status.toLowerCase() === "ativo") {
     await imoveisRepository.atualizarStatus(dadosAtualizacao.id_imovel, "Alugado");

@@ -55,14 +55,19 @@ function selecionarInitPoint({ checkout_url, sandbox_checkout_url }) {
   return checkout_url || sandbox_checkout_url || null;
 }
 
-function calcularValoresPagamento(contrato) {
+function calcularValoresMensalidade(
+  contrato,
+  numeroParcela,
+  comissaoJaReservada,
+) {
   const totalCentavos = Math.round(Number(contrato.valor_aluguel || 0) * 100);
 
   if (!Number.isFinite(totalCentavos) || totalCentavos <= 0) {
-    throw criarErro("Contrato sem valor válido para pagamento.", 409);
+    throw criarErro("Contrato sem valor valido para pagamento.", 409);
   }
 
-  const cobraComissao = !Number(contrato.comissao_primeiro_pagamento_cobrada);
+  const cobraComissao =
+    Number(numeroParcela) === 1 && !Boolean(comissaoJaReservada);
   const comissaoCentavos = cobraComissao ? Math.round(totalCentavos * 0.5) : 0;
   const proprietarioCentavos = totalCentavos - comissaoCentavos;
 
@@ -80,24 +85,134 @@ function calcularValoresPagamento(contrato) {
 function formatDateOnly(value) {
   if (!value) return null;
 
-  const date = new Date(value);
+  const date = parseDateOnly(value);
   if (Number.isNaN(date.getTime())) return null;
 
-  return date.toISOString().slice(0, 10);
+  const pad = (part) => String(part).padStart(2, "0");
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 }
 
-function getReferenciaMes(contrato) {
-  const base = new Date(contrato.data_inicio || Date.now());
+function parseDateOnly(value) {
+  if (value instanceof Date) {
+    return new Date(value.getFullYear(), value.getMonth(), value.getDate());
+  }
 
-  if (Number.isNaN(base.getTime())) {
+  const texto = String(value || "").trim();
+  const match = texto.match(/^(\d{4})-(\d{2})-(\d{2})/);
+
+  if (match) {
+    return new Date(
+      Number(match[1]),
+      Number(match[2]) - 1,
+      Number(match[3]),
+    );
+  }
+
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return date;
+
+  return new Date(date.getFullYear(), date.getMonth(), date.getDate());
+}
+
+function ultimoDiaMes(ano, mesZeroBased) {
+  return new Date(ano, mesZeroBased + 1, 0).getDate();
+}
+
+function criarDataMensal(dataInicio, offsetMeses, diaVencimento) {
+  const ano = dataInicio.getFullYear();
+  const mes = dataInicio.getMonth() + offsetMeses;
+  const dataBase = new Date(ano, mes, 1);
+  const ultimoDia = ultimoDiaMes(dataBase.getFullYear(), dataBase.getMonth());
+  const dia = Math.min(Math.max(1, diaVencimento), ultimoDia);
+
+  return new Date(dataBase.getFullYear(), dataBase.getMonth(), dia);
+}
+
+function getReferenciaMesPorParcela(contrato, numeroParcela) {
+  const dataInicio = parseDateOnly(contrato.data_inicio || Date.now());
+
+  if (Number.isNaN(dataInicio.getTime())) {
     return new Date().toISOString().slice(0, 7);
   }
 
-  return base.toISOString().slice(0, 7);
+  const dataReferencia = criarDataMensal(
+    dataInicio,
+    Math.max(0, Number(numeroParcela || 1) - 1),
+    dataInicio.getDate(),
+  );
+
+  return formatDateOnly(dataReferencia).slice(0, 7);
+}
+
+function getReferenciaMes(contrato) {
+  return getReferenciaMesPorParcela(contrato, 1);
+}
+
+function getDiaVencimentoContrato(contrato, dataInicio) {
+  const diaInformado = Number(
+    contrato?.dia_vencimento ??
+      contrato?.diaVencimento ??
+      contrato?.vencimento_dia,
+  );
+
+  if (Number.isInteger(diaInformado) && diaInformado >= 1 && diaInformado <= 31) {
+    return diaInformado;
+  }
+
+  return dataInicio.getDate();
+}
+
+function contratoPodeGerarMensalidade(contrato) {
+  const status = normalizarStatusContrato(contrato?.status);
+
+  return ["ativo", "aguardando_pagamento"].includes(status);
+}
+
+function gerarParcelasContrato(contrato) {
+  const dataInicio = parseDateOnly(contrato?.data_inicio);
+
+  if (Number.isNaN(dataInicio.getTime())) {
+    throw criarErro("Contrato sem data de inicio valida.", 409);
+  }
+
+  const dataFim = contrato?.data_fim ? parseDateOnly(contrato.data_fim) : null;
+  const diaVencimento = getDiaVencimentoContrato(contrato, dataInicio);
+  const parcelas = [];
+  const limiteParcelas = 120;
+
+  for (let offset = 0; offset < limiteParcelas; offset += 1) {
+    const vencimento = criarDataMensal(dataInicio, offset, diaVencimento);
+
+    if (dataFim && !Number.isNaN(dataFim.getTime()) && vencimento > dataFim) {
+      break;
+    }
+
+    const numeroParcela = offset + 1;
+    parcelas.push({
+      numero_parcela: numeroParcela,
+      referencia_mes: getReferenciaMesPorParcela(contrato, numeroParcela),
+      vencimento: formatDateOnly(vencimento),
+    });
+
+    if (!dataFim) {
+      const dataLimitePadrao = criarDataMensal(dataInicio, 11, diaVencimento);
+      if (vencimento >= dataLimitePadrao) break;
+    }
+  }
+
+  return parcelas.length
+    ? parcelas
+    : [
+        {
+          numero_parcela: 1,
+          referencia_mes: getReferenciaMesPorParcela(contrato, 1),
+          vencimento: formatDateOnly(dataInicio),
+        },
+      ];
 }
 
 function normalizarStatusContrato(status) {
-  return String(status || "").trim().toLowerCase();
+  return normalizarStatus(status).replace(/\s+/g, "_");
 }
 
 function normalizarStatus(status) {
@@ -132,9 +247,40 @@ function traduzirStatusPagamento(status) {
     canceled: "Cancelado",
     refunded: "Reembolsado",
     charged_back: "Contestacao",
+    overdue: "Atrasado",
   };
 
   return mapa[String(status || "").toLowerCase()] || "Nao confirmado";
+}
+
+function statusExibicaoPagamento(pagamento) {
+  const status = String(pagamento?.status || "pending").toLowerCase();
+  const vencimento = parseDateOnly(pagamento?.vencimento);
+  const hoje = parseDateOnly(new Date());
+
+  if (
+    status !== "approved" &&
+    !["cancelled", "canceled", "refunded", "charged_back"].includes(status) &&
+    vencimento &&
+    !Number.isNaN(vencimento.getTime()) &&
+    vencimento < hoje
+  ) {
+    return "overdue";
+  }
+
+  return status;
+}
+
+function normalizarPagamentoResposta(pagamento) {
+  if (!pagamento) return pagamento;
+
+  const statusExibicao = statusExibicaoPagamento(pagamento);
+
+  return {
+    ...pagamento,
+    status_exibicao: statusExibicao,
+    status_traduzido: traduzirStatusPagamento(statusExibicao),
+  };
 }
 
 function arredondarCentavos(value) {
@@ -162,6 +308,31 @@ function validarPagamentoOficialContraInterno(payment, pagamento) {
 
   if (payment.currency_id && String(payment.currency_id).toUpperCase() !== "BRL") {
     throw criarErro("Moeda do pagamento nao corresponde a cobranca.", 403);
+  }
+
+  const metadata = payment.metadata || {};
+  const comparacoes = [
+    ["pagamento_id", pagamento.id],
+    ["contrato_id", pagamento.contrato_id],
+    ["imovel_id", pagamento.imovel_id],
+    ["locatario_id", pagamento.locatario_id],
+    ["proprietario_id", pagamento.proprietario_id],
+    ["referencia_mes", pagamento.referencia_mes],
+    ["numero_parcela", pagamento.numero_parcela],
+    ["tipo_pagamento", pagamento.tipo_pagamento],
+  ];
+
+  for (const [campo, esperado] of comparacoes) {
+    const recebido = metadata?.[campo];
+
+    if (
+      recebido !== undefined &&
+      recebido !== null &&
+      recebido !== "" &&
+      String(recebido) !== String(esperado ?? "")
+    ) {
+      throw criarErro("Pagamento nao corresponde a mensalidade registrada.", 403);
+    }
   }
 }
 
@@ -235,9 +406,10 @@ function montarPreferencia({ contrato, pagamento }) {
   const quantidade = 1;
   const imovelId = contrato.imovel_id || contrato.id_imovel || contrato.id;
   const tituloImovel = String(contrato.imovel || "").trim();
-  const title = `Locacao - ${tituloImovel || `Imovel ${imovelId}`}`.trim();
+  const referenciaMes = pagamento.referencia_mes || getReferenciaMes(contrato);
+  const numeroParcela = Number(pagamento.numero_parcela || 1);
+  const title = `Aluguel ${referenciaMes} - ${tituloImovel || `Imovel ${imovelId}`}`.trim();
   const emailPagador = validarEmailPagador(contrato);
-  const isPrimeiroPagamento = pagamento.percentual_comissao > 0;
 
   if (!Number.isFinite(valor) || valor <= 0) {
     throw criarErro("Valor do pagamento invalido.", 400);
@@ -254,11 +426,9 @@ function montarPreferencia({ contrato, pagamento }) {
   return {
     items: [
       {
-        id: String(imovelId),
+        id: String(pagamento.id),
         title,
-        description: isPrimeiroPagamento
-          ? `Primeiro pagamento referente ao imovel ${imovelId}`
-          : `Pagamento do aluguel referente ao imovel ${imovelId}`,
+        description: `Mensalidade ${numeroParcela} do contrato ${contrato.id}`,
         quantity: quantidade,
         currency_id: "BRL",
         unit_price: valor,
@@ -290,8 +460,11 @@ function montarPreferencia({ contrato, pagamento }) {
     metadata: {
       pagamento_id: pagamento.id,
       contrato_id: contrato.id,
-      proprietario_id: contrato.id_proprietario,
-      locatario_id: contrato.id_locatario,
+      imovel_id: imovelId,
+      proprietario_id: pagamento.proprietario_id || contrato.id_proprietario,
+      locatario_id: pagamento.locatario_id || contrato.id_locatario,
+      referencia_mes: referenciaMes,
+      numero_parcela: numeroParcela,
       tipo_pagamento: pagamento.tipo_pagamento,
     },
     statement_descriptor: "PORTA CERTA",
@@ -308,6 +481,11 @@ function respostaPreferencia(pagamento) {
     sucesso: true,
     pagamento_id: pagamento.id,
     contrato_id: pagamento.contrato_id,
+    referencia_mes: pagamento.referencia_mes,
+    numero_parcela: pagamento.numero_parcela,
+    vencimento: pagamento.vencimento,
+    valor_total: pagamento.valor_total,
+    tipo_pagamento: pagamento.tipo_pagamento,
     preference_id: pagamento.mercado_pago_preference_id,
     preferenceId: pagamento.mercado_pago_preference_id,
     initPoint,
@@ -316,120 +494,224 @@ function respostaPreferencia(pagamento) {
   };
 }
 
-async function criarPreferencia({ contratoId, imovelId, usuario }) {
-  const perfil = String(usuario?.perfil || "").toLowerCase();
+function pagamentoTemPreferenciaReutilizavel(pagamento) {
+  const status = String(pagamento?.status || "").toLowerCase();
 
-  if (perfil !== "locatario") {
-    throw criarErro("Perfil não autorizado para criar pagamentos.", 403);
+  return (
+    ["pending", "in_process"].includes(status) &&
+    Boolean(pagamento?.mercado_pago_preference_id) &&
+    Boolean(pagamento?.checkout_url || pagamento?.sandbox_checkout_url)
+  );
+}
+
+function contratoDaMensalidade(pagamento) {
+  return {
+    id: pagamento.contrato_id,
+    codigo: pagamento.contrato_codigo,
+    status: pagamento.contrato_status,
+    data_inicio: pagamento.data_inicio,
+    data_fim: pagamento.data_fim,
+    valor_aluguel:
+      pagamento.contrato_valor_aluguel ||
+      pagamento.valor_aluguel ||
+      pagamento.imovel_valor ||
+      pagamento.valor_total,
+    id_imovel: pagamento.imovel_id,
+    imovel_id: pagamento.imovel_id,
+    imovel: pagamento.imovel,
+    id_locatario: pagamento.locatario_id,
+    id_proprietario: pagamento.proprietario_id,
+    locatario_usuario_id: pagamento.locatario_usuario_id,
+    locatario_email: pagamento.locatario_email,
+    locatario_nome: pagamento.locatario_nome,
+    proprietario_usuario_id: pagamento.proprietario_usuario_id,
+    proprietario_nome: pagamento.proprietario_nome,
+  };
+}
+
+async function prepararPagamentoParaCriarPreferenciaComLock(
+  connection,
+  pagamento,
+) {
+  const precisaNovaIdempotencia =
+    !pagamento.idempotency_key ||
+    (pagamento.mercado_pago_preference_id &&
+      !pagamentoTemPreferenciaReutilizavel(pagamento));
+  const externalReference =
+    pagamento.external_reference || `pc_pagamento_${crypto.randomUUID()}`;
+  const idempotencyKey = precisaNovaIdempotencia
+    ? crypto.randomUUID()
+    : pagamento.idempotency_key;
+
+  await pagamentosRepository.prepararPagamentoParaPreferencia(
+    connection,
+    pagamento.id,
+    {
+      externalReference,
+      idempotencyKey,
+    },
+  );
+
+  return {
+    ...pagamento,
+    external_reference: pagamento.external_reference || externalReference,
+    idempotency_key: idempotencyKey,
+    status: ["approved", "refunded", "charged_back"].includes(
+      String(pagamento.status || "").toLowerCase(),
+    )
+      ? pagamento.status
+      : "pending",
+  };
+}
+
+async function garantirMensalidadesDoContratoComLock(
+  connection,
+  contrato,
+  { somentePrimeira = false } = {},
+) {
+  if (!contrato) {
+    throw criarErro("Contrato nao encontrado.", 404);
   }
 
-  const contratoIdNumber = contratoId ? Number(contratoId) : null;
-  const imovelIdNumber = imovelId ? Number(imovelId) : null;
-  if (
-    contratoIdNumber !== null &&
-    (!Number.isInteger(contratoIdNumber) || contratoIdNumber <= 0)
-  ) {
-    throw criarErro("Contrato inválido.", 400);
+  if (!contratoPodeGerarMensalidade(contrato)) {
+    return { criadas: 0, ignorado: true, motivo: "status_contrato" };
   }
 
-  if (contratoIdNumber && imovelIdNumber) {
-    throw criarErro("Informe contrato_id ou imovel_id, nao ambos.", 400);
-  }
-
-  if (
-    imovelIdNumber !== null &&
-    (!Number.isInteger(imovelIdNumber) || imovelIdNumber <= 0)
-  ) {
-    throw criarErro("Imovel invalido.", 400);
-  }
-
-  if (!contratoIdNumber && !imovelIdNumber) {
-    throw criarErro("Informe um contrato ou imovel para pagamento.", 400);
-  }
-
-  try {
-    mercadoPagoService.validarConfiguracaoCheckout();
-  } catch (error) {
-    throw marcarErroInterno(
-      error,
-      "configuracao_mercado_pago",
-      "ERRO_CONFIGURACAO_MERCADO_PAGO",
+  const parcelas = gerarParcelasContrato(contrato);
+  const parcelasDesejadas = somentePrimeira ? parcelas.slice(0, 1) : parcelas;
+  const existentes =
+    await pagamentosRepository.listarMensalidadesExistentesPorContrato(
+      connection,
+      contrato.id,
     );
-  }
+  const porReferencia = new Map(
+    existentes
+      .filter((pagamento) => pagamento.referencia_mes)
+      .map((pagamento) => [String(pagamento.referencia_mes), pagamento]),
+  );
+  let comissaoReservada =
+    Number(contrato.comissao_primeiro_pagamento_cobrada || 0) === 1 ||
+    existentes.some(
+      (pagamento) =>
+        Number(pagamento.valor_comissao || 0) > 0 ||
+        pagamento.tipo_pagamento === "primeiro_pagamento_comissao",
+    ) ||
+    (await pagamentosRepository.existePrimeiroPagamentoComissaoAprovado(
+      connection,
+      contrato.id,
+    ));
+  let criadas = 0;
 
-  let resultado;
+  for (const parcela of parcelasDesejadas) {
+    if (porReferencia.has(parcela.referencia_mes)) continue;
 
-  try {
-    resultado = await pagamentosRepository.withPaymentTransaction(
-      async (connection) => {
-      const contrato = imovelIdNumber
-        ? await pagamentosRepository.prepararContratoPorImovelParaPagamentoComLock(
-            connection,
-            imovelIdNumber,
-            usuario,
-          )
-        : await pagamentosRepository.buscarContratoParaPagamentoComLock(
-            connection,
-            contratoIdNumber,
-          );
-
-      garantirContratoPagavel(contrato, usuario);
-      validarEmailPagador(contrato);
-
-      const pagamentoAberto = await pagamentosRepository.buscarPagamentoAberto(
+    const existente =
+      await pagamentosRepository.buscarPagamentoPorContratoReferenciaComLock(
         connection,
         contrato.id,
-        usuario.id,
+        parcela.referencia_mes,
       );
 
-      if (pagamentoAberto) {
-        if (!pagamentoAberto.mercado_pago_preference_id) {
-          throw criarErro("Pagamento em preparação. Tente novamente em alguns segundos.", 409);
-        }
-
-        return {
-          contrato,
-          pagamento: pagamentoAberto,
-          existente: true,
-        };
-      }
-
-      const valores = calcularValoresPagamento(contrato);
-      const pagamentoId = await pagamentosRepository.criarPagamento(connection, {
-        contrato_id: contrato.id,
-        usuario_id: usuario.id,
-        locatario_id: contrato.id_locatario,
-        proprietario_id: contrato.id_proprietario,
-        imovel_id: contrato.imovel_id || contrato.id_imovel,
-        tipo: "aluguel",
-        metodo: null,
-        status: "pending",
-        ambiente: mercadoPagoService.getMercadoPagoEnvironment(),
-        external_reference: `pc_${crypto.randomUUID()}`,
-        idempotency_key: crypto.randomUUID(),
-        referencia_mes: getReferenciaMes(contrato),
-        numero_parcela: 1,
-        vencimento: formatDateOnly(contrato.data_inicio),
-        ...valores,
-      });
-
-      return {
-        contrato,
-        pagamento: await pagamentosRepository.buscarPorId(
-          pagamentoId,
-          connection,
-        ),
-        existente: false,
-      };
-      },
-    );
-  } catch (error) {
-    if (!error.expose || isErroMysql(error)) {
-      marcarErroInterno(error, "banco_pagamento", "ERRO_BANCO_PAGAMENTO");
+    if (existente) {
+      porReferencia.set(parcela.referencia_mes, existente);
+      continue;
     }
-    throw error;
+
+    const valores = calcularValoresMensalidade(
+      contrato,
+      parcela.numero_parcela,
+      comissaoReservada,
+    );
+
+    await pagamentosRepository.criarPagamento(connection, {
+      contrato_id: contrato.id,
+      usuario_id: contrato.locatario_usuario_id,
+      locatario_id: contrato.id_locatario,
+      proprietario_id: contrato.id_proprietario,
+      imovel_id: contrato.imovel_id || contrato.id_imovel,
+      tipo: "aluguel",
+      metodo: null,
+      status: "pending",
+      ambiente: mercadoPagoService.getMercadoPagoEnvironment(),
+      external_reference: `pc_pagamento_${crypto.randomUUID()}`,
+      idempotency_key: crypto.randomUUID(),
+      referencia_mes: parcela.referencia_mes,
+      numero_parcela: parcela.numero_parcela,
+      vencimento: parcela.vencimento,
+      ...valores,
+    });
+
+    criadas += 1;
+
+    if (Number(valores.valor_comissao || 0) > 0) {
+      comissaoReservada = true;
+    }
   }
 
+  return { criadas, ignorado: false };
+}
+
+async function garantirMensalidadesDoContrato(contratoId) {
+  const contratoIdNumber = Number(contratoId);
+
+  if (!Number.isInteger(contratoIdNumber) || contratoIdNumber <= 0) {
+    throw criarErro("Contrato invalido.", 400);
+  }
+
+  return pagamentosRepository.withPaymentTransaction(async (connection) => {
+    const contrato =
+      await pagamentosRepository.buscarContratoParaPagamentoComLock(
+        connection,
+        contratoIdNumber,
+      );
+
+    return garantirMensalidadesDoContratoComLock(connection, contrato);
+  });
+}
+
+async function garantirMensalidadesContratosDoLocatario(usuarioId) {
+  const contratos =
+    await pagamentosRepository.listarContratosGeraveisPorLocatarioUsuario(
+      usuarioId,
+    );
+  let criadas = 0;
+
+  for (const contrato of contratos) {
+    const resultado = await garantirMensalidadesDoContrato(contrato.id);
+    criadas += Number(resultado?.criadas || 0);
+  }
+
+  return { contratos: contratos.length, criadas };
+}
+
+async function garantirMensalidadesContratosDoProprietario(usuarioId) {
+  const contratos =
+    await pagamentosRepository.listarContratosGeraveisPorProprietarioUsuario(
+      usuarioId,
+    );
+  let criadas = 0;
+
+  for (const contrato of contratos) {
+    const resultado = await garantirMensalidadesDoContrato(contrato.id);
+    criadas += Number(resultado?.criadas || 0);
+  }
+
+  return { contratos: contratos.length, criadas };
+}
+
+async function garantirMensalidadesTodosContratosGeraveis() {
+  const contratos = await pagamentosRepository.listarContratosGeraveisTodos();
+  let criadas = 0;
+
+  for (const contrato of contratos) {
+    const resultado = await garantirMensalidadesDoContrato(contrato.id);
+    criadas += Number(resultado?.criadas || 0);
+  }
+
+  return { contratos: contratos.length, criadas };
+}
+
+async function criarPreferenciaMercadoPago(resultado) {
   if (resultado.existente) {
     return respostaPreferencia(resultado.pagamento);
   }
@@ -475,6 +757,203 @@ async function criarPreferencia({ contratoId, imovelId, usuario }) {
   }
 
   return respostaPreferencia(pagamentoAtualizado);
+}
+
+async function criarPreferenciaPorProximaMensalidade({
+  contratoIdNumber,
+  imovelIdNumber,
+  usuario,
+}) {
+  let resultado;
+
+  try {
+    resultado = await pagamentosRepository.withPaymentTransaction(
+      async (connection) => {
+        const contrato = imovelIdNumber
+          ? await pagamentosRepository.prepararContratoPorImovelParaPagamentoComLock(
+              connection,
+              imovelIdNumber,
+              usuario,
+            )
+          : await pagamentosRepository.buscarContratoParaPagamentoComLock(
+              connection,
+              contratoIdNumber,
+            );
+
+        garantirContratoPagavel(contrato, usuario);
+        validarEmailPagador(contrato);
+
+        await garantirMensalidadesDoContratoComLock(connection, contrato);
+
+        const mensalidade =
+          await pagamentosRepository.buscarProximaMensalidadeCobravelComLock(
+            connection,
+            contrato.id,
+            usuario.id,
+          );
+
+        if (!mensalidade) {
+          throw criarErro("Nao ha mensalidade pendente para este contrato.", 409);
+        }
+
+        if (pagamentoTemPreferenciaReutilizavel(mensalidade)) {
+          return {
+            contrato,
+            pagamento: mensalidade,
+            existente: true,
+          };
+        }
+
+        const pagamentoPreparado =
+          await prepararPagamentoParaCriarPreferenciaComLock(
+            connection,
+            mensalidade,
+          );
+
+        return {
+          contrato,
+          pagamento: pagamentoPreparado,
+          existente: false,
+        };
+      },
+    );
+  } catch (error) {
+    if (!error.expose || isErroMysql(error)) {
+      marcarErroInterno(error, "banco_pagamento", "ERRO_BANCO_PAGAMENTO");
+    }
+    throw error;
+  }
+
+  return criarPreferenciaMercadoPago(resultado);
+}
+
+async function criarPreferenciaPorMensalidade({ pagamentoId, usuario }) {
+  const perfil = String(usuario?.perfil || "").toLowerCase();
+
+  if (perfil !== "locatario") {
+    throw criarErro("Perfil nao autorizado para pagar mensalidade.", 403);
+  }
+
+  const pagamentoIdNumber = Number(pagamentoId);
+
+  if (!Number.isInteger(pagamentoIdNumber) || pagamentoIdNumber <= 0) {
+    throw criarErro("Mensalidade invalida.", 400);
+  }
+
+  try {
+    mercadoPagoService.validarConfiguracaoCheckout();
+  } catch (error) {
+    throw marcarErroInterno(
+      error,
+      "configuracao_mercado_pago",
+      "ERRO_CONFIGURACAO_MERCADO_PAGO",
+    );
+  }
+
+  let resultado;
+
+  try {
+    resultado = await pagamentosRepository.withPaymentTransaction(
+      async (connection) => {
+        const mensalidade =
+          await pagamentosRepository.buscarMensalidadeParaPreferenciaComLock(
+            connection,
+            pagamentoIdNumber,
+          );
+
+        if (!mensalidade) {
+          throw criarErro("Mensalidade nao encontrada.", 404);
+        }
+
+        garantirContratoPagavel(contratoDaMensalidade(mensalidade), usuario);
+
+        if (Number(mensalidade.locatario_usuario_id) !== Number(usuario.id)) {
+          throw criarErro("Voce nao tem permissao para pagar esta mensalidade.", 403);
+        }
+
+        const status = String(mensalidade.status || "").toLowerCase();
+
+        if (["approved", "refunded", "charged_back"].includes(status)) {
+          throw criarErro("Esta mensalidade nao esta disponivel para pagamento.", 409);
+        }
+
+        if (pagamentoTemPreferenciaReutilizavel(mensalidade)) {
+          return {
+            contrato: contratoDaMensalidade(mensalidade),
+            pagamento: mensalidade,
+            existente: true,
+          };
+        }
+
+        const pagamentoPreparado =
+          await prepararPagamentoParaCriarPreferenciaComLock(
+            connection,
+            mensalidade,
+          );
+
+        return {
+          contrato: contratoDaMensalidade(mensalidade),
+          pagamento: pagamentoPreparado,
+          existente: false,
+        };
+      },
+    );
+  } catch (error) {
+    if (!error.expose || isErroMysql(error)) {
+      marcarErroInterno(error, "banco_pagamento", "ERRO_BANCO_PAGAMENTO");
+    }
+    throw error;
+  }
+
+  return criarPreferenciaMercadoPago(resultado);
+}
+
+async function criarPreferencia({ contratoId, imovelId, usuario }) {
+  const perfil = String(usuario?.perfil || "").toLowerCase();
+
+  if (perfil !== "locatario") {
+    throw criarErro("Perfil não autorizado para criar pagamentos.", 403);
+  }
+
+  const contratoIdNumber = contratoId ? Number(contratoId) : null;
+  const imovelIdNumber = imovelId ? Number(imovelId) : null;
+  if (
+    contratoIdNumber !== null &&
+    (!Number.isInteger(contratoIdNumber) || contratoIdNumber <= 0)
+  ) {
+    throw criarErro("Contrato inválido.", 400);
+  }
+
+  if (contratoIdNumber && imovelIdNumber) {
+    throw criarErro("Informe contrato_id ou imovel_id, nao ambos.", 400);
+  }
+
+  if (
+    imovelIdNumber !== null &&
+    (!Number.isInteger(imovelIdNumber) || imovelIdNumber <= 0)
+  ) {
+    throw criarErro("Imovel invalido.", 400);
+  }
+
+  if (!contratoIdNumber && !imovelIdNumber) {
+    throw criarErro("Informe um contrato ou imovel para pagamento.", 400);
+  }
+
+  try {
+    mercadoPagoService.validarConfiguracaoCheckout();
+  } catch (error) {
+    throw marcarErroInterno(
+      error,
+      "configuracao_mercado_pago",
+      "ERRO_CONFIGURACAO_MERCADO_PAGO",
+    );
+  }
+
+  return criarPreferenciaPorProximaMensalidade({
+    contratoIdNumber,
+    imovelIdNumber,
+    usuario,
+  });
 }
 
 function obterMercadoPagoPaymentId(req) {
@@ -572,6 +1051,11 @@ async function consultarStatusAluguelImovel(imovelId, usuario) {
     throw criarErro("Imovel nao encontrado.", 404);
   }
 
+  const pagamentoStatusExibicao = statusExibicaoPagamento({
+    status: row.pagamento_status,
+    vencimento: row.vencimento,
+  });
+
   return {
     sucesso: true,
     imovel_id: imovelIdNumber,
@@ -580,6 +1064,10 @@ async function consultarStatusAluguelImovel(imovelId, usuario) {
     contrato_status: row.contrato_status || null,
     pagamento_id: row.pagamento_id || null,
     pagamento_status: row.pagamento_status || null,
+    pagamento_status_exibicao: row.pagamento_id ? pagamentoStatusExibicao : null,
+    referencia_mes: row.referencia_mes || null,
+    numero_parcela: row.numero_parcela || null,
+    vencimento: row.vencimento || null,
     valor_total: row.valor_total || row.valor || null,
     valor_comissao: row.valor_comissao || null,
     valor_proprietario: row.valor_proprietario || null,
@@ -611,16 +1099,22 @@ async function sincronizarPagamentoOficial(paymentId, pagamentoEsperado = null) 
 }
 
 function montarRespostaConfirmacao(pagamento) {
+  const statusExibicao = statusExibicaoPagamento(pagamento);
+
   return {
     sucesso: true,
     status: pagamento.status || "pending",
-    status_traduzido: traduzirStatusPagamento(pagamento.status),
+    status_exibicao: statusExibicao,
+    status_traduzido: traduzirStatusPagamento(statusExibicao),
     status_detail: pagamento.status_detail || null,
     pagamento_id: pagamento.id,
     mercado_pago_payment_id: pagamento.mercado_pago_payment_id || null,
     preference_id: pagamento.mercado_pago_preference_id || null,
     contrato_id: pagamento.contrato_id || null,
     contrato_codigo: pagamento.contrato_codigo || null,
+    referencia_mes: pagamento.referencia_mes || null,
+    numero_parcela: pagamento.numero_parcela || null,
+    vencimento: pagamento.vencimento || null,
     imovel_id: pagamento.imovel_id || null,
     imovel: pagamento.imovel || null,
     valor: pagamento.valor_total ?? pagamento.valor ?? null,
@@ -736,7 +1230,11 @@ async function consultarStatus({ pagamentoId, externalReference, mpPaymentId, us
     pagamento_id: atualizado?.id || pagamento.id,
     contrato_id: atualizado?.contrato_id || pagamento.contrato_id,
     status: atualizado?.status || pagamento.status,
+    status_exibicao: statusExibicaoPagamento(atualizado || pagamento),
     status_detail: atualizado?.status_detail || pagamento.status_detail,
+    referencia_mes: atualizado?.referencia_mes || pagamento.referencia_mes,
+    numero_parcela: atualizado?.numero_parcela || pagamento.numero_parcela,
+    vencimento: atualizado?.vencimento || pagamento.vencimento,
     pago_em: atualizado?.pago_em || pagamento.pago_em,
   };
 }
@@ -751,7 +1249,7 @@ async function buscarDetalhe(id, usuario) {
   const pagamento = await pagamentosRepository.buscarDetalhePorId(pagamentoId);
   garantirAcessoPagamento(pagamento, usuario);
 
-  return pagamento;
+  return normalizarPagamentoResposta(pagamento);
 }
 
 async function consultarStatusPorId(id, usuario) {
@@ -768,7 +1266,11 @@ async function consultarStatusPorId(id, usuario) {
     pagamento_id: atualizado?.id || pagamento.id,
     contrato_id: atualizado?.contrato_id || pagamento.contrato_id,
     status: atualizado?.status || pagamento.status,
+    status_exibicao: statusExibicaoPagamento(atualizado || pagamento),
     status_detail: atualizado?.status_detail || pagamento.status_detail,
+    referencia_mes: atualizado?.referencia_mes || pagamento.referencia_mes,
+    numero_parcela: atualizado?.numero_parcela || pagamento.numero_parcela,
+    vencimento: atualizado?.vencimento || pagamento.vencimento,
     pago_em: atualizado?.pago_em || pagamento.pago_em,
   };
 }
@@ -785,21 +1287,71 @@ async function listarPorContrato(contratoId, usuario) {
 
   garantirAcessoContratoFinanceiro(contrato, usuario);
 
-  return pagamentosRepository.listarPorContrato(contratoIdNumber);
+  await garantirMensalidadesDoContrato(contratoIdNumber);
+
+  return (await pagamentosRepository.listarPorContrato(contratoIdNumber)).map(
+    normalizarPagamentoResposta,
+  );
 }
 
 async function listarMeus(usuario) {
-  return pagamentosRepository.listarMeusPorUsuario(usuario.id);
+  await garantirMensalidadesContratosDoLocatario(usuario.id);
+
+  return (await pagamentosRepository.listarMeusPorUsuario(usuario.id)).map(
+    normalizarPagamentoResposta,
+  );
+}
+
+async function listarMensalidades(usuario) {
+  const perfil = String(usuario?.perfil || "").toLowerCase();
+
+  if (perfil === "admin") {
+    await garantirMensalidadesTodosContratosGeraveis();
+
+    return (await pagamentosRepository.listarMensalidadesTodas()).map(
+      normalizarPagamentoResposta,
+    );
+  }
+
+  if (perfil !== "locatario") {
+    throw criarErro("Perfil nao autorizado para consultar mensalidades.", 403);
+  }
+
+  await garantirMensalidadesContratosDoLocatario(usuario.id);
+
+  return (
+    await pagamentosRepository.listarMensalidadesPorLocatarioUsuario(usuario.id)
+  ).map(normalizarPagamentoResposta);
 }
 
 async function resumoFinanceiroLocatario(usuario) {
-  return pagamentosRepository.resumoLocatarioFinanceiro(usuario.id);
+  await garantirMensalidadesContratosDoLocatario(usuario.id);
+
+  const resumo = await pagamentosRepository.resumoLocatarioFinanceiro(usuario.id);
+  const mensalidades = (
+    await pagamentosRepository.listarMensalidadesPorLocatarioUsuario(usuario.id)
+  ).map(normalizarPagamentoResposta);
+  const proximoPagamento =
+    mensalidades.find((pagamento) =>
+      ["pending", "in_process", "overdue", "rejected"].includes(
+        pagamento.status_exibicao,
+      ),
+    ) || null;
+
+  return {
+    ...resumo,
+    proximo_pagamento: proximoPagamento,
+    historico: mensalidades,
+    mensalidades,
+  };
 }
 
 async function resumoFinanceiroProprietario(usuario) {
   if (!isProprietario(usuario)) {
     throw criarErro("Perfil nao autorizado para consultar recebimentos.", 403);
   }
+
+  await garantirMensalidadesContratosDoProprietario(usuario.id);
 
   const resumo = await pagamentosRepository.resumoProprietarioFinanceiro(
     usuario.id,
@@ -817,12 +1369,18 @@ async function recebimentosProprietario(usuario) {
     throw criarErro("Perfil nao autorizado para consultar recebimentos.", 403);
   }
 
-  return pagamentosRepository.listarRecebimentosPorProprietarioUsuario(
-    usuario.id,
-  );
+  await garantirMensalidadesContratosDoProprietario(usuario.id);
+
+  return (
+    await pagamentosRepository.listarRecebimentosPorProprietarioUsuario(
+      usuario.id,
+    )
+  ).map(normalizarPagamentoResposta);
 }
 
 async function resumoFinanceiroAdmin() {
+  await garantirMensalidadesTodosContratosGeraveis();
+
   return pagamentosRepository.resumoAdminFinanceiro();
 }
 
@@ -868,7 +1426,11 @@ async function processarWebhook(req) {
 }
 
 async function listarTodos() {
-  return pagamentosRepository.listarTodos();
+  await garantirMensalidadesTodosContratosGeraveis();
+
+  return (await pagamentosRepository.listarTodos()).map(
+    normalizarPagamentoResposta,
+  );
 }
 
 module.exports = {
@@ -878,7 +1440,11 @@ module.exports = {
   consultarStatusPorId,
   confirmarRetornoMercadoPago,
   criarPreferencia,
+  criarPreferenciaPorMensalidade,
+  garantirMensalidadesDoContrato,
+  garantirMensalidadesTodosContratosGeraveis,
   listarMeus,
+  listarMensalidades,
   listarPorContrato,
   listarTodos,
   obterMercadoPagoPaymentId,
