@@ -52,7 +52,7 @@ function showToast(type, title, message) {
   const toast = document.createElement("div");
   toast.className = `toast ${type}`;
   toast.innerHTML = `
-    <i class="fa-solid ${toastIcons[type]} t-icon"></i>
+    <i class="fa-solid ${toastIcons[type] || toastIcons.info} t-icon"></i>
     <div>
       <strong>${escapeHtml(title)}</strong>
       <p>${escapeHtml(safeMessage)}</p>
@@ -1261,21 +1261,36 @@ function setupImovelForm() {
       const registro = id
         ?await updateImovel(id, payload)
         : await saveImovel(payload);
-      const imovelId = registro?.id || id;
+      const imovelId =
+        registro?.id || registro?.imovel?.id || registro?.dados?.id || id;
+      let erroUpload = null;
 
-    const arquivos = document.getElementById("imovelImagensInput").files;
-    if (imovelId && arquivos?.length) {
-      await uploadImagem(imovelId, arquivos);
-    }
+      const arquivos = document.getElementById("imovelImagensInput").files;
+      if (imovelId && arquivos?.length) {
+        try {
+          await uploadImagem(imovelId, arquivos);
+        } catch (error) {
+          erroUpload = error;
+        }
+      }
 
-    showToast(
-      "success",
-      id ?"Imóvel atualizado" : "Imóvel cadastrado",
-      "Operação concluída com sucesso.",
-    );
-    resetImovelForm();
-    await refreshAllData();
-    goToPage("meus-imoveis");
+      showToast(
+        "success",
+        id ?"Imóvel atualizado" : "Imóvel cadastrado",
+        "Operação concluída com sucesso.",
+      );
+
+      if (erroUpload) {
+        showToast(
+          "warning",
+          "Fotos não enviadas",
+          `O imóvel foi salvo, mas não foi possível enviar as fotos. ${erroUpload.message}`,
+        );
+      }
+
+      resetImovelForm();
+      await refreshAllData({ showErrors: false });
+      goToPage("meus-imoveis");
     } catch (error) {
       showToast("error", "Imovel", error.message);
     } finally {
@@ -1305,7 +1320,18 @@ async function uploadImagem(imovelId, files) {
     isForm: true,
   });
 
-  await carregarImagensDoImovel(imovelId);
+  try {
+    await carregarImagensDoImovel(imovelId);
+  } catch (error) {
+    const imagensRecebidas = extractRecords(response, "imagens").map((imagem) =>
+      normalizarImagem(imovelId, imagem),
+    );
+    const imagensAtuais = state.imagensPorImovel[imovelId] || [];
+
+    state.imagensPorImovel[imovelId] = [...imagensAtuais, ...imagensRecebidas];
+    atualizarImagemPrincipalDoImovel(imovelId);
+  }
+
   return response;
 }
 
@@ -2468,7 +2494,9 @@ function updateNotificationPlaceholders() {
 /* =========================================================================
    14. ATUALIZAÇÃO GERAL E INICIALIZAÇÃO
    ========================================================================= */
-async function refreshAllData() {
+async function refreshAllData(options = {}) {
+  const { showErrors = true } = options;
+
   showLoadingState();
 
   try {
@@ -2493,8 +2521,12 @@ async function refreshAllData() {
     renderFinanceiro();
     renderPerfil();
     renderConfiguracoesPrivacidade();
+    return true;
   } catch (error) {
-    showToast("error", "Carregamento", error.message);
+    if (showErrors) {
+      showToast("error", "Carregamento", error.message);
+    }
+    return false;
   } finally {
     hideLoadingState();
   }
