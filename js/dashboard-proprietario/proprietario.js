@@ -1257,15 +1257,22 @@ function setupImovelForm() {
       id ?"Salvando..." : "Cadastrando...",
     );
 
+    let registro = null;
+
     try {
-      const registro = id
-        ?await updateImovel(id, payload)
-        : await saveImovel(payload);
+      registro = id ?await updateImovel(id, payload) : await saveImovel(payload);
+    } catch (error) {
+      showToast("error", "Imovel", error.message);
+      setButtonLoading(submitButton, false);
+      return;
+    }
+
+    try {
       const imovelId =
         registro?.id || registro?.imovel?.id || registro?.dados?.id || id;
       let erroUpload = null;
-
       const arquivos = document.getElementById("imovelImagensInput").files;
+
       if (imovelId && arquivos?.length) {
         try {
           await uploadImagem(imovelId, arquivos);
@@ -1292,7 +1299,7 @@ function setupImovelForm() {
       await refreshAllData({ showErrors: false });
       goToPage("meus-imoveis");
     } catch (error) {
-      showToast("error", "Imovel", error.message);
+      console.warn("Imovel salvo, mas houve falha ao atualizar a tela.", error);
     } finally {
       setButtonLoading(submitButton, false);
     }
