@@ -38,10 +38,10 @@ function getDashboardUrl() {
     }
     if (perfil === "locatario") return resolvePath("pages/dashboard-locatario/index.html");
   } catch (error) {
-    return resolvePath("pages/dashboard-usuario/index.html");
+    return resolvePath("pages/dashboard-locatario/index.html");
   }
 
-  return resolvePath("pages/dashboard-usuario/index.html");
+  return resolvePath("pages/dashboard-locatario/index.html");
 }
 
 async function apiRequest(endpoint, options = {}) {

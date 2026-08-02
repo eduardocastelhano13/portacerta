@@ -262,11 +262,7 @@ function obterRotaPorPerfil(perfil) {
     return resolvePath("pages/dashboard-locatario/index.html");
   }
 
-  if (perfilNormalizado === "parceiro") {
-    return resolvePath("index.html");
-  }
-
-  return resolvePath("pages/dashboard-usuario/index.html");
+  return resolvePath("pages/dashboard-locatario/index.html");
 }
 
 /* ---------------------------------------------------------------------

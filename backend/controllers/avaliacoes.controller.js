@@ -13,9 +13,7 @@ function mensagemPublica(error, fallback) {
 }
 
 function perfilPodeAvaliar(perfil) {
-  return ["usuario", "locatario"].includes(
-    String(perfil || "").trim().toLowerCase(),
-  );
+  return String(perfil || "").trim().toLowerCase() === "locatario";
 }
 
 function normalizarComentario(valor) {

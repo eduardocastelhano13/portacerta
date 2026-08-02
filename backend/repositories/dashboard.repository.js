@@ -15,7 +15,7 @@ async function buscarStats() {
   const [[usuarios]] = await db.execute(`
     SELECT COUNT(*) AS total
     FROM usuarios
-    WHERE perfil IN ('usuario', 'locatario')
+    WHERE perfil = 'locatario'
   `);
 
   const [[visitasRealizadas]] = await db.execute(`
@@ -32,7 +32,7 @@ async function buscarStats() {
   };
 }
 
-async function buscarStatsUsuario(usuarioId) {
+async function buscarStatsLocatario(usuarioId) {
   const [[locatario]] = await db.execute(
     `
     SELECT id
@@ -103,5 +103,5 @@ async function buscarStatsUsuario(usuarioId) {
 
 module.exports = {
   buscarStats,
-  buscarStatsUsuario,
+  buscarStatsLocatario,
 };

@@ -11,9 +11,7 @@ function normalizarId(valor) {
 }
 
 function perfilAdmin(perfil) {
-  return ["admin", "administrador"].includes(
-    String(perfil || "").trim().toLowerCase(),
-  );
+  return String(perfil || "").trim().toLowerCase() === "admin";
 }
 
 async function dashboard(req, res) {

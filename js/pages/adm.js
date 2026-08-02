@@ -234,11 +234,7 @@ function getRedirectPathByPerfil(perfil) {
     return "../dashboard-locatario/index.html";
   }
 
-  if (normalizedPerfil === "parceiro") {
-    return resolvePath("index.html");
-  }
-
-  return "../dashboard-usuario/index.html";
+  return "../dashboard-locatario/index.html";
 }
 
 function redirectToAllowedArea() {
@@ -787,11 +783,15 @@ function getPerfilBadge(perfil) {
     return statusBadge("Proprietário", "badge-navy");
   }
 
-  if (["admin", "administrador"].includes(normalized)) {
+  if (normalized === "locatario") {
+    return statusBadge("Locatário", "badge-gray");
+  }
+
+  if (normalized === "admin") {
     return statusBadge("Administrador", "badge-red");
   }
 
-  return statusBadge("Usuário", "badge-gray");
+  return statusBadge("Perfil não informado", "badge-gray");
 }
 
 function getImovelStatusBadge(status) {
@@ -1140,7 +1140,7 @@ function renderUsers(rows = state.usuarios) {
 function renderAdminUsers() {
   const table = document.getElementById("tableAdmins");
   const admins = state.usuarios.filter((user) =>
-    ["admin", "administrador"].includes(String(user.perfil || "").toLowerCase()),
+    String(user.perfil || "").toLowerCase() === "admin",
   );
 
   renderTextTable(
@@ -1284,13 +1284,15 @@ function openUserForm(id = null) {
         body: JSON.stringify({
           ...payload,
           senha: formData.get("senha"),
+          perfil: "locatario",
+          locatario: true,
           aceitou_termos: true,
           aceitou_marketing: false,
         }),
       });
       showToast(
         "success",
-        "Usuário cadastrado",
+        "Locatário cadastrado",
         "O cadastro foi realizado com sucesso.",
       );
     }
@@ -3626,7 +3628,7 @@ function attachFilters() {
             const perfil = normalizeFilterText(user.perfil);
             const alvo = label === "administrador" ?"admin" : label;
 
-            return perfil === alvo || (label === "administrador" && perfil === "administrador");
+            return perfil === alvo;
           });
 
     renderUsers(rows);

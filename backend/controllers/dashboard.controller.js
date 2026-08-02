@@ -13,9 +13,9 @@ async function stats(req, res) {
   }
 }
 
-async function usuario(req, res) {
+async function locatario(req, res) {
   try {
-    const dados = await dashboardRepository.buscarStatsUsuario(req.usuario.id);
+    const dados = await dashboardRepository.buscarStatsLocatario(req.usuario.id);
 
     return res.json(dados);
   } catch (error) {
@@ -28,5 +28,5 @@ async function usuario(req, res) {
 
 module.exports = {
   stats,
-  usuario,
+  locatario,
 };

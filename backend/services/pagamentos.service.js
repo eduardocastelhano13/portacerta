@@ -319,7 +319,7 @@ function respostaPreferencia(pagamento) {
 async function criarPreferencia({ contratoId, imovelId, usuario }) {
   const perfil = String(usuario?.perfil || "").toLowerCase();
 
-  if (!["usuario", "locatario"].includes(perfil)) {
+  if (perfil !== "locatario") {
     throw criarErro("Perfil não autorizado para criar pagamentos.", 403);
   }
 
@@ -792,10 +792,6 @@ async function listarMeus(usuario) {
   return pagamentosRepository.listarMeusPorUsuario(usuario.id);
 }
 
-async function resumoFinanceiroUsuario(usuario) {
-  return pagamentosRepository.resumoUsuarioFinanceiro(usuario.id);
-}
-
 async function resumoFinanceiroLocatario(usuario) {
   return pagamentosRepository.resumoLocatarioFinanceiro(usuario.id);
 }
@@ -891,5 +887,4 @@ module.exports = {
   resumoFinanceiroAdmin,
   resumoFinanceiroLocatario,
   resumoFinanceiroProprietario,
-  resumoFinanceiroUsuario,
 };

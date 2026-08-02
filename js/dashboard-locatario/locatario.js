@@ -1,5 +1,5 @@
 /* =========================================================================
-   PORTA CERTA - Dashboard do Usuario
+   PORTA CERTA - Dashboard do Locatario
    Integracao real com API usando JWT.
    ========================================================================= */
 
@@ -73,10 +73,7 @@ function redirectByPerfil(perfil) {
     return;
   }
 
-  if (normalized === "parceiro") {
-    window.location.href = resolvePath("index.html");
-    return;
-  }
+  window.location.href = "../login/index.html";
 }
 
 function ensureAuthenticated() {
@@ -90,7 +87,7 @@ function ensureAuthenticated() {
 
   const perfil = normalizePerfil(user?.perfil);
 
-  if (perfil && !["usuario", "locatario"].includes(perfil)) {
+  if (perfil && perfil !== "locatario") {
     redirectByPerfil(perfil);
     return false;
   }
@@ -438,7 +435,7 @@ function buildAddress(item) {
 }
 
 async function loadDashboard() {
-  state.dashboard = await apiRequest("/dashboard/usuario");
+  state.dashboard = await apiRequest("/dashboard/locatario");
   renderDashboard();
 }
 
@@ -458,12 +455,7 @@ async function loadContratos() {
 }
 
 async function loadFinanceiro() {
-  const perfil = normalizePerfil((state.perfil || getStoredUser())?.perfil);
-  const endpoint =
-    perfil === "locatario"
-      ? "/pagamentos/financeiro/locatario/resumo"
-      : "/pagamentos/financeiro/usuario/resumo";
-  const response = await apiRequest(endpoint);
+  const response = await apiRequest("/pagamentos/financeiro/locatario/resumo");
 
   state.financeiro = response?.resumo || response || {};
   renderFinanceiro();
@@ -917,28 +909,6 @@ function renderPagamentoAction(pagamento) {
     : `<button class="view" data-pagamento-view="${escapeHtml(pagamento.id)}" title="Ver detalhes"><i class="fa-solid fa-eye"></i></button>`;
 }
 
-function renderFinanceiroUsuario(resumo) {
-  const pagamentos = Array.isArray(resumo.pagamentos) ? resumo.pagamentos : [];
-
-  return `
-    <div class="kpi-grid finance-kpis">
-      ${renderFinanceKpi("fa-clock", "Pagamentos pendentes", resumo.pagamentos_pendentes || 0, "gold")}
-      ${renderFinanceKpi("fa-calendar-day", "Próximo pagamento", resumo.proximo_pagamento ? formatCurrency(resumo.proximo_pagamento.valor_total ?? resumo.proximo_pagamento.valor) : "-", "blue")}
-      ${renderFinanceKpi("fa-circle-check", "Total pago", formatCurrency(resumo.total_pago), "green")}
-      ${renderFinanceKpi("fa-file-signature", "Contratos em negociação", resumo.contratos_em_negociacao || 0, "navy")}
-      ${renderFinanceKpi("fa-hourglass-half", "Pagamentos em análise", resumo.pagamentos_em_analise || 0, "gray")}
-    </div>
-    ${
-      !pagamentos.length
-        ? `<div class="empty-state"><i class="fa-solid fa-credit-card"></i><strong>Seus pagamentos aparecerão quando uma locação for formalizada.</strong><span>Nenhuma cobrança vinculada à sua conta no momento.</span></div>`
-        : `<div class="table-wrap">
-            <div class="table-toolbar"><h3>Cobranças e pagamentos</h3></div>
-            <div class="table-scroll"><table id="tableFinanceiroUsuario"></table></div>
-          </div>`
-    }
-  `;
-}
-
 function renderFinanceiroLocatario(resumo) {
   const historico = Array.isArray(resumo.historico) ? resumo.historico : [];
   const proximo = resumo.proximo_pagamento;
@@ -1017,37 +987,21 @@ function renderTabelaFinanceira(tableId, rows, emptyMessage) {
 }
 
 function renderFinanceiro() {
-  const perfil = normalizePerfil((state.perfil || getStoredUser())?.perfil);
   const resumo = state.financeiro || {};
   const content = document.getElementById("financeiroContent");
 
   if (!content) return;
 
-  if (perfil === "locatario") {
-    setText("financeiroTitle", "Financeiro do locatário");
-    setText(
-      "financeiroSubtitle",
-      "Acompanhe vencimentos, pendências e histórico mensal dos seus contratos.",
-    );
-    content.innerHTML = renderFinanceiroLocatario(resumo);
-    renderTabelaFinanceira(
-      "tableFinanceiroLocatario",
-      Array.isArray(resumo.historico) ? resumo.historico : [],
-      "Não há pagamentos pendentes no momento.",
-    );
-    return;
-  }
-
-  setText("financeiroTitle", "Financeiro do usuário");
+  setText("financeiroTitle", "Financeiro do locatário");
   setText(
     "financeiroSubtitle",
-    "Veja cobranças futuras e pagamentos vinculados às suas locações em negociação.",
+    "Acompanhe vencimentos, pendências e histórico mensal dos seus contratos.",
   );
-  content.innerHTML = renderFinanceiroUsuario(resumo);
+  content.innerHTML = renderFinanceiroLocatario(resumo);
   renderTabelaFinanceira(
-    "tableFinanceiroUsuario",
-    Array.isArray(resumo.pagamentos) ? resumo.pagamentos : [],
-    "Seus pagamentos aparecerão quando uma locação for formalizada.",
+    "tableFinanceiroLocatario",
+    Array.isArray(resumo.historico) ? resumo.historico : [],
+    "Não há pagamentos pendentes no momento.",
   );
 }
 
@@ -1116,11 +1070,10 @@ function buildInitialsAvatar(name) {
 
 function renderProfile() {
   const perfil = state.perfil || {};
-  const name = perfil.nome || "Usuário autenticado";
+  const name = perfil.nome || "Locatário autenticado";
   const email = perfil.email || "-";
   const avatarUrl = perfil.foto_perfil || perfil.foto_url || buildInitialsAvatar(name);
-  const isLocatario = normalizePerfil(perfil.perfil) === "locatario";
-  const roleLabel = isLocatario ? "Locatario" : "Usuario";
+  const roleLabel = "Locatário";
 
   document.querySelectorAll(".profile-trigger .avatar, #perfilAvatarPreview").forEach((img) => {
     img.src = avatarUrl;
@@ -1134,15 +1087,11 @@ function renderProfile() {
   const brandRole = document.querySelector(".brand-text span");
   if (brandRole) brandRole.textContent = `Painel ${roleLabel}`;
   const dashboardTitle = document.querySelector("#page-dashboard h1");
-  if (dashboardTitle) {
-    dashboardTitle.textContent = isLocatario
-      ? "Dashboard do locatario"
-      : "Dashboard do usuario";
-  }
+  if (dashboardTitle) dashboardTitle.textContent = "Dashboard do locatário";
   const dashboardSubtitle = document.querySelector("#page-dashboard .sub");
-  if (dashboardSubtitle && isLocatario) {
+  if (dashboardSubtitle) {
     dashboardSubtitle.textContent =
-      "Acompanhe seus contratos, vencimentos, pagamentos e historico de locacao.";
+      "Acompanhe seus contratos, vencimentos, pagamentos e histórico de locação.";
   }
 
   setText("perfilNomeDisplay", name);

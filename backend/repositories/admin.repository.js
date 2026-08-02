@@ -85,7 +85,7 @@ function montarFiltrosContaAtiva(columns, alias = "") {
 
 function montarFiltrosUsuariosDisponiveis(columns, busca, administradorId) {
   const filtros = [
-    "LOWER(COALESCE(perfil, '')) NOT IN ('admin', 'administrador')",
+    "LOWER(COALESCE(perfil, '')) <> 'admin'",
   ];
   const params = [];
 
@@ -578,13 +578,8 @@ async function listarUsuariosDisponiveisVisita({
   );
   const offset = (paginaAtual - 1) * limiteAtual;
   const filtros = [
-    "LOWER(COALESCE(u.perfil, '')) NOT IN ('admin', 'administrador')",
-    `
-      (
-        LOWER(COALESCE(u.perfil, '')) IN ('usuario', 'locatario')
-        OR l.id IS NOT NULL
-      )
-    `,
+    "LOWER(COALESCE(u.perfil, '')) <> 'admin'",
+    "LOWER(COALESCE(u.perfil, '')) = 'locatario'",
     ...montarFiltrosContaAtiva(columns, "u"),
   ];
   const params = [];
@@ -706,11 +701,7 @@ async function promoverUsuarioParaAdministrador({
       throw criarErro("Não é possível promover a própria conta.", 400);
     }
 
-    if (
-      ["admin", "administrador"].includes(
-        String(usuario.perfil || "").trim().toLowerCase(),
-      )
-    ) {
+    if (String(usuario.perfil || "").trim().toLowerCase() === "admin") {
       throw criarErro("Este usuário já possui acesso administrativo.", 409);
     }
 

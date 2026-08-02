@@ -15,7 +15,7 @@ router.get("/", verificarToken, verificarAdmin, pagamentosController.listarTodos
 router.get(
   "/meus",
   verificarToken,
-  autorizarPerfis("usuario", "locatario"),
+  autorizarPerfis("locatario"),
   pagamentosController.listarMeus,
 );
 
@@ -26,23 +26,16 @@ router.get(
 );
 
 router.get(
-  "/financeiro/usuario/resumo",
-  verificarToken,
-  autorizarPerfis("usuario", "locatario"),
-  pagamentosController.resumoFinanceiroUsuario,
-);
-
-router.get(
   "/financeiro/locatario/resumo",
   verificarToken,
-  autorizarPerfis("locatario", "usuario"),
+  autorizarPerfis("locatario"),
   pagamentosController.resumoFinanceiroLocatario,
 );
 
 router.post(
   "/mercado-pago/preferencia",
   verificarToken,
-  autorizarPerfis("usuario", "locatario"),
+  autorizarPerfis("locatario"),
   limiteCriarPreferenciaPagamento,
   pagamentosController.criarPreferenciaMercadoPago,
 );
@@ -62,7 +55,7 @@ router.get(
 router.get(
   "/imovel/:imovelId/status",
   verificarToken,
-  autorizarPerfis("usuario", "locatario"),
+  autorizarPerfis("locatario"),
   pagamentosController.consultarStatusAluguelImovel,
 );
 

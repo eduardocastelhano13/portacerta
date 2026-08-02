@@ -36,13 +36,12 @@ function getDashboardPath(perfil = getUserProfile()) {
     return resolvePath("pages/dashboard-proprietario/index.html");
   }
   if (perfil === "locatario") return resolvePath("pages/dashboard-locatario/index.html");
-  if (perfil === "parceiro") return resolvePath("index.html");
-  return resolvePath("pages/dashboard-usuario/index.html");
+  return resolvePath("pages/dashboard-locatario/index.html");
 }
 
 function canScheduleVisit() {
   const perfil = getUserProfile();
-  return perfil === "usuario" || perfil === "locatario";
+  return perfil === "locatario";
 }
 
 async function apiRequest(endpoint, options = {}) {
@@ -302,7 +301,7 @@ async function agendarVisita(imovelId, triggerButton = null) {
     showMessage(
       "error",
       "Perfil nao permitido",
-      "Use uma conta de usuario ou locatario para agendar visitas.",
+      "Use uma conta de locatario para agendar visitas.",
     );
     return;
   }

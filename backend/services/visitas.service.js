@@ -67,7 +67,7 @@ function imovelEstaDisponivel(status) {
 
 function perfilPodeAgendar(usuario) {
   const perfil = normalizarTexto(usuario?.perfil);
-  return perfil === "usuario" || perfil === "locatario";
+  return perfil === "locatario";
 }
 
 function perfilAdmin(usuario) {
@@ -98,13 +98,13 @@ function usuarioEstaIndisponivel(usuario) {
   );
 }
 
-function perfilPodeReceberVisita(usuario, locatario = null) {
+function perfilPodeReceberVisita(usuario) {
   const perfil = normalizarTexto(usuario?.perfil);
 
-  if (["admin", "administrador"].includes(perfil)) return false;
-  if (perfil === "usuario" || perfil === "locatario") return true;
+  if (perfil === "admin") return false;
+  if (perfil === "locatario") return true;
 
-  return Boolean(locatario);
+  return false;
 }
 
 function validarId(id, nome = "id") {
@@ -273,7 +273,7 @@ async function listarMinhasDoProprietario(usuario) {
 async function cadastrar(dados, usuario) {
   if (!usuario) throw criarErroAcesso("Voce precisa estar autenticado.");
   if (!perfilPodeAgendar(usuario)) {
-    throw criarErroAcesso("Apenas usuarios e locatarios podem agendar visitas.");
+    throw criarErroAcesso("Apenas locatarios podem agendar visitas.");
   }
 
   const idImovel = validarId(
@@ -410,7 +410,7 @@ async function agendarPorAdmin(dados, administrador, contexto = {}) {
 
   let locatario = await locatariosRepository.buscarPorUsuarioId(usuarioDestino.id);
 
-  if (!perfilPodeReceberVisita(usuarioDestino, locatario)) {
+  if (!perfilPodeReceberVisita(usuarioDestino)) {
     throw criarErroValidacao("Este usuario nao pode receber uma visita.", 400);
   }
 

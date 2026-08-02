@@ -4,9 +4,7 @@
   const DASHBOARD_PATHS = {
     admin: resolvePath("pages/dashboard-admin/index.html"),
     proprietario: resolvePath("pages/dashboard-proprietario/index.html"),
-    usuario: resolvePath("pages/dashboard-usuario/index.html"),
     locatario: resolvePath("pages/dashboard-locatario/index.html"),
-    parceiro: resolvePath("index.html"),
   };
 
   const SESSION_KEYS = [
@@ -62,7 +60,7 @@
       .trim()
       .toLowerCase();
 
-    return DASHBOARD_PATHS[normalizedProfile] || DASHBOARD_PATHS.usuario;
+    return DASHBOARD_PATHS[normalizedProfile] || DASHBOARD_PATHS.locatario;
   }
 
   function logout(options = {}) {
@@ -142,7 +140,7 @@
 
       const name = String(user.nome || user.name || "Usuario").trim() || "Usuario";
       const email = String(user.email || "").trim() || "E-mail nao informado";
-      const profile = String(user.perfil || "usuario").trim() || "usuario";
+      const profile = String(user.perfil || "locatario").trim() || "locatario";
 
       if (avatar) {
         avatar.setAttribute("aria-expanded", "false");

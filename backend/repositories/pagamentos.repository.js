@@ -1018,54 +1018,6 @@ async function resumoAdminFinanceiro() {
   };
 }
 
-async function resumoUsuarioFinanceiro(usuarioId) {
-  await ensurePagamentosSchema();
-
-  const [[totais]] = await db.execute(
-    `
-    SELECT
-      SUM(CASE WHEN pg.status IN ('pending', 'in_process') THEN 1 ELSE 0 END) AS pagamentos_pendentes,
-      SUM(CASE WHEN pg.status = 'approved' THEN pg.valor_total ELSE 0 END) AS total_pago,
-      SUM(CASE WHEN pg.status = 'in_process' THEN 1 ELSE 0 END) AS pagamentos_em_analise
-    FROM pagamentos pg
-    LEFT JOIN contratos c ON c.id = pg.contrato_id
-    LEFT JOIN locatarios l ON l.id = c.id_locatario
-    WHERE pg.usuario_id = ? OR l.usuario_id = ?
-    `,
-    [usuarioId, usuarioId],
-  );
-
-  const [[contratosNegociacao]] = await db.execute(
-    `
-    SELECT COUNT(*) AS total
-    FROM contratos c
-    LEFT JOIN locatarios l ON l.id = c.id_locatario
-    WHERE l.usuario_id = ?
-      AND c.status = 'ativo'
-    `,
-    [usuarioId],
-  );
-
-  const [proximos] = await db.execute(
-    `
-    ${pagamentosDetalheSql("(pg.usuario_id = ? OR l.usuario_id = ?) AND pg.status IN ('pending', 'in_process')")}
-    ORDER BY pg.vencimento IS NULL, pg.vencimento ASC, pg.id DESC
-    LIMIT 1
-    `,
-    [usuarioId, usuarioId],
-  );
-  const pagamentos = await listarMeusPorUsuario(usuarioId);
-
-  return {
-    pagamentos_pendentes: Number(totais.pagamentos_pendentes || 0),
-    proximo_pagamento: proximos[0] || null,
-    total_pago: Number(totais.total_pago || 0),
-    contratos_em_negociacao: Number(contratosNegociacao.total || 0),
-    pagamentos_em_analise: Number(totais.pagamentos_em_analise || 0),
-    pagamentos,
-  };
-}
-
 async function resumoLocatarioFinanceiro(usuarioId) {
   await ensurePagamentosSchema();
 
@@ -1386,11 +1338,6 @@ async function processarPagamentoOficial(payment) {
             `,
             [lockedPagamento.usuario_id, lockedPagamento.usuario_id],
           );
-
-          await connection.execute(
-            "UPDATE usuarios SET perfil = 'locatario' WHERE id = ? AND perfil = 'usuario'",
-            [lockedPagamento.usuario_id],
-          );
         }
       }
     }
@@ -1446,6 +1393,5 @@ module.exports = {
   resumoAdminFinanceiro,
   resumoLocatarioFinanceiro,
   resumoProprietarioFinanceiro,
-  resumoUsuarioFinanceiro,
   withPaymentTransaction,
 };

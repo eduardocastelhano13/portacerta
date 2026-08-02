@@ -217,11 +217,7 @@ function getRedirectPathByPerfil(perfil) {
     return "../dashboard-locatario/index.html";
   }
 
-  if (normalizedPerfil === "parceiro") {
-    return resolvePath("index.html");
-  }
-
-  return "../dashboard-usuario/index.html";
+  return "../dashboard-locatario/index.html";
 }
 
 function redirectToAllowedArea() {

@@ -147,7 +147,7 @@ async function cadastrar(usuario) {
 
   return {
     sucesso: true,
-    mensagem: "Usuário cadastrado com sucesso!",
+    mensagem: "Conta cadastrada com sucesso!",
     id: resultado.insertId,
   };
 }

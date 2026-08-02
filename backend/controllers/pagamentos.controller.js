@@ -219,22 +219,6 @@ async function listarPorContrato(req, res) {
   }
 }
 
-async function resumoFinanceiroUsuario(req, res) {
-  try {
-    const resumo = await pagamentosService.resumoFinanceiroUsuario(req.usuario);
-
-    return res.json({
-      sucesso: true,
-      resumo,
-    });
-  } catch (error) {
-    return res.status(error.status || 500).json({
-      sucesso: false,
-      mensagem: mensagemPublica(error, "Erro ao carregar financeiro do usuario."),
-    });
-  }
-}
-
 async function resumoFinanceiroLocatario(req, res) {
   try {
     const resumo = await pagamentosService.resumoFinanceiroLocatario(req.usuario);
@@ -277,7 +261,6 @@ module.exports = {
   listarPorContrato,
   listarTodos,
   resumoFinanceiroLocatario,
-  resumoFinanceiroUsuario,
   webhookMercadoPago,
 };
 

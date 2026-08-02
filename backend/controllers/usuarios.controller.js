@@ -75,7 +75,7 @@ function dadosPerfilPermitidos(body, fallback = {}) {
 }
 
 function perfilValidoParaAdmin(perfil) {
-  return ["usuario", "proprietario", "locatario", "admin"].includes(
+  return ["locatario", "proprietario", "admin"].includes(
     String(perfil || "").trim().toLowerCase(),
   );
 }
@@ -89,7 +89,7 @@ async function cadastrar(req, res) {
     if (!perfil) {
       return res.status(400).json({
         sucesso: false,
-        mensagem: "Perfil invÃ¡lido para cadastro pÃºblico.",
+        mensagem: "Tipo de conta inválido.",
       });
     }
 
@@ -130,7 +130,7 @@ async function cadastrar(req, res) {
 
     return res.status(201).json({
       sucesso: true,
-      mensagem: "UsuÃ¡rio cadastrado com sucesso!",
+      mensagem: "Conta cadastrada com sucesso!",
       id: usuarioId,
     });
   } catch (error) {

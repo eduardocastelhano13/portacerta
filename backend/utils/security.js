@@ -31,13 +31,13 @@ function obterBcryptRounds() {
 }
 
 function perfilPublicoPermitido(perfil) {
-  return ["usuario", "proprietario", "locatario"].includes(
+  return ["locatario", "proprietario"].includes(
     String(perfil || "").trim().toLowerCase(),
   );
 }
 
 function normalizarPerfilPublico(perfil) {
-  const normalizado = String(perfil || "usuario").trim().toLowerCase();
+  const normalizado = String(perfil || "").trim().toLowerCase();
   return perfilPublicoPermitido(normalizado) ?normalizado : null;
 }
 

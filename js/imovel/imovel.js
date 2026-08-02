@@ -39,17 +39,17 @@ function getStoredUserId() {
 
 function canScheduleVisit() {
   const perfil = getUserProfile();
-  return perfil === "usuario" || perfil === "locatario";
+  return perfil === "locatario";
 }
 
 function canRentNow() {
   const perfil = getUserProfile();
-  return perfil === "usuario" || perfil === "locatario";
+  return perfil === "locatario";
 }
 
 function canReviewOwner() {
   const perfil = getUserProfile();
-  return perfil === "usuario" || perfil === "locatario";
+  return perfil === "locatario";
 }
 
 async function apiRequest(endpoint, options = {}) {
@@ -628,7 +628,7 @@ async function alugarAgoraAtual() {
     showMessage(
       "error",
       "Perfil nao permitido",
-      "Use uma conta de usuario ou locatario para alugar imoveis.",
+      "Use uma conta de locatario para alugar imoveis.",
     );
     return;
   }
@@ -1036,7 +1036,7 @@ function openReviewModal() {
     showMessage(
       "error",
       "Perfil não permitido",
-      "Use uma conta de usuário ou locatário para avaliar proprietários.",
+      "Use uma conta de locatario para avaliar proprietarios.",
     );
     return;
   }
@@ -1173,7 +1173,7 @@ async function agendarVisitaAtual() {
     showMessage(
       "error",
       "Perfil nao permitido",
-      "Use uma conta de usuario ou locatario para agendar visitas.",
+      "Use uma conta de locatario para agendar visitas.",
     );
     return;
   }

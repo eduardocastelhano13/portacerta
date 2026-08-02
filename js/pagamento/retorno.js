@@ -60,9 +60,9 @@ function getDashboardUrl() {
       return resolvePath("pages/dashboard-proprietario/index.html?page=financeiro");
     }
 
-    return resolvePath("pages/dashboard-usuario/index.html?page=financeiro");
+    return resolvePath("pages/dashboard-locatario/index.html?page=financeiro");
   } catch (error) {
-    return resolvePath("pages/dashboard-usuario/index.html?page=financeiro");
+    return resolvePath("pages/dashboard-locatario/index.html?page=financeiro");
   }
 }
 
@@ -106,7 +106,7 @@ function renderActions(pagamento = {}) {
   const dashboardUrl = getDashboardUrl();
   const contratoUrl = pagamento.contrato_id
     ? resolvePath(
-        `pages/dashboard-usuario/index.html?page=contratos&contrato_id=${encodeURIComponent(pagamento.contrato_id)}`,
+        `pages/dashboard-locatario/index.html?page=contratos&contrato_id=${encodeURIComponent(pagamento.contrato_id)}`,
       )
     : dashboardUrl;
   const retryUrl =

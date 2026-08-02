@@ -97,7 +97,7 @@ async function aoEnviarFormulario(evento) {
 
     if (resultado.sucesso) {
       mostrarAlertaFormulario(
-        resultado.mensagem || "Usuário cadastrado com sucesso!",
+        resultado.mensagem || "Conta cadastrada com sucesso!",
         "sucesso",
       );
       formCadastro.reset();

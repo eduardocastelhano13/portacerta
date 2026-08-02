@@ -1,7 +1,7 @@
 /* =========================================================================
-   PORTA CERTA - Dashboard do Usuario
+   PORTA CERTA - Dashboard do Locatario
    Reaproveita o design system do painel administrativo e acrescenta somente
-   componentes especificos do usuario comum.
+   componentes especificos do locatario.
    ========================================================================= */
 
 @import url("../pages/adm.css");
