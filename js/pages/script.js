@@ -12,6 +12,13 @@ const state = {
   searchRequestId: 0,
 };
 
+const DEBUG_IMOVEIS_PUBLICOS = true;
+
+function logImoveisPublicos(etapa, dados = {}) {
+  if (!DEBUG_IMOVEIS_PUBLICOS) return;
+  console.info(`[Porta Certa imóveis] ${etapa}`, dados);
+}
+
 function getToken() {
   return localStorage.getItem("token");
 }
@@ -93,7 +100,7 @@ async function apiRequest(endpoint, options = {}) {
     throw error;
   }
 
-  if (payload?.sucesso === false) {
+  if (payload?.sucesso === false || payload?.success === false) {
     const error = new Error(
       publicErrorMessage(payload, "Nao foi possivel concluir sua solicitacao."),
     );
@@ -110,10 +117,25 @@ function extractRecords(response, key) {
   if (Array.isArray(response)) return response;
   if (!response || typeof response !== "object") return [];
 
-  const possibleKeys = [key, "imoveis", "dados", "data"].filter(Boolean);
+  const possibleKeys = [
+    key,
+    "imoveis",
+    "dados",
+    "data",
+    "items",
+    "rows",
+    "resultado",
+  ].filter(Boolean);
   const foundKey = possibleKeys.find((item) => Array.isArray(response[item]));
 
   if (foundKey) return response[foundKey];
+
+  for (const item of possibleKeys) {
+    if (response[item] && typeof response[item] === "object") {
+      const nestedRecords = extractRecords(response[item], key);
+      if (nestedRecords.length) return nestedRecords;
+    }
+  }
 
   return [];
 }
@@ -131,6 +153,8 @@ function normalizeText(value) {
   return String(value || "")
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[_-]+/g, " ")
+    .replace(/\s+/g, " ")
     .toLowerCase()
     .trim();
 }
@@ -415,7 +439,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (normalizedAction.includes("imoveis")) {
       event?.preventDefault();
       state.lastQuery = {
-        mode: state.activeMode,
+        mode: "todos",
         location: "",
         type: "",
         price: "",
@@ -507,6 +531,11 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function renderResults(imoveis) {
+    logImoveisPublicos("container encontrado", {
+      encontrado: Boolean(resultsGrid),
+      id: resultsGrid?.id || null,
+    });
+
     if (!resultsGrid) return;
 
     resultsGrid.innerHTML = "";
@@ -521,11 +550,13 @@ document.addEventListener("DOMContentLoaded", () => {
       const imageHtml = imovel.imagem_principal_url
         ? `<img src="${escapeHtml(imovel.imagem_principal_url)}" alt="${escapeHtml(imovel.titulo || "Imovel")}" data-property-image />`
         : imagePlaceholder;
+      const isAluguel = normalizeText(imovel.finalidade).includes("alugu");
+      const precoSufixo = isAluguel ? "/mes" : "";
 
       card.innerHTML = `
         <div class="property-card__image">${imageHtml}</div>
         <div class="property-card__body">
-          <div class="property-card__price">${formatCurrency(imovel.valor)}${state.activeMode === "alugar" ? "/mes" : ""}</div>
+          <div class="property-card__price">${formatCurrency(imovel.valor)}${precoSufixo}</div>
           <div class="property-card__title">${escapeHtml(imovel.titulo || "Imovel disponivel")}</div>
           <div class="property-card__location">${escapeHtml(location || "Localizacao nao informada")}</div>
           <div class="property-card__meta">
@@ -545,6 +576,12 @@ document.addEventListener("DOMContentLoaded", () => {
       `;
 
       resultsGrid.appendChild(card);
+      logImoveisPublicos("card criado", {
+        id: imovel.id,
+        titulo: imovel.titulo,
+        status: imovel.status,
+        finalidade: imovel.finalidade,
+      });
     });
 
     resultsGrid.querySelectorAll("[data-property-image]").forEach((image) => {
@@ -566,12 +603,17 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function filtrarImoveis(query) {
+    const querySemFiltros =
+      !query.location && !query.type && !query.price && !query.rooms;
+
     return state.allImoveis.filter((imovel) => {
       const finalidade = normalizeText(imovel.finalidade);
       const matchMode =
-        query.mode === "alugar"
-          ? finalidade.includes("alugu")
-          : finalidade.includes("vend");
+        querySemFiltros || query.mode === "todos"
+          ? true
+          : query.mode === "alugar"
+            ? finalidade.includes("alugu") || finalidade.includes("loca")
+            : finalidade.includes("vend");
       const termoLocalizacao = normalizeText(query.location);
       const matchLocation = termoLocalizacao
         ? [imovel.cidade, imovel.bairro, imovel.endereco, imovel.estado]
@@ -601,11 +643,24 @@ document.addEventListener("DOMContentLoaded", () => {
 
   async function requestImoveis(route) {
     const data = await apiRequest(route);
-    return extractRecords(data, "imoveis");
+    const lista = extractRecords(data, "imoveis");
+
+    logImoveisPublicos("resposta completa da API", {
+      rota: route,
+      resposta: data,
+    });
+    logImoveisPublicos("lista extraída", {
+      rota: route,
+      quantidade: lista.length,
+      lista,
+    });
+
+    return lista;
   }
 
   function isImovelDisponivel(imovel) {
-    return normalizeText(imovel.status) === "disponivel";
+    const status = normalizeText(imovel.status);
+    return status === "disponivel" || status.includes("dispon");
   }
 
   async function loadImoveis() {
@@ -616,10 +671,10 @@ document.addEventListener("DOMContentLoaded", () => {
       let imoveis = [];
 
       try {
-        imoveis = await requestImoveis("/imoveis/disponiveis");
+        imoveis = (await requestImoveis("/imoveis")).filter(isImovelDisponivel);
       } catch (error) {
         try {
-          const fallbackImoveis = await requestImoveis("/imoveis");
+          const fallbackImoveis = await requestImoveis("/imoveis/disponiveis");
           imoveis = fallbackImoveis.filter(isImovelDisponivel);
         } catch (fallbackError) {
           throw fallbackError;
@@ -627,6 +682,10 @@ document.addEventListener("DOMContentLoaded", () => {
       }
 
       state.allImoveis = imoveis.map(normalizeImovel);
+      logImoveisPublicos("quantidade antes dos filtros", {
+        quantidade: state.allImoveis.length,
+        imoveis: state.allImoveis,
+      });
       state.imoveisLoaded = true;
       updateTipos();
 
@@ -646,7 +705,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const searchRequestId = ++state.searchRequestId;
 
     resultsSection.hidden = false;
-    resultsTitle.textContent = `Resultados para ${query.mode === "comprar" ? "compra" : "aluguel"}${query.location ? ` em ${query.location}` : ""}`;
+    resultsTitle.textContent = `Resultados de ${query.mode === "todos" ? "imóveis" : query.mode === "comprar" ? "compra" : "aluguel"}${query.location ? ` em ${query.location}` : ""}`;
     setResultsState("loading");
     setButtonLoading(searchSubmit, true, "Buscando...");
     resultsSection.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -657,6 +716,11 @@ document.addEventListener("DOMContentLoaded", () => {
       if (searchRequestId !== state.searchRequestId) return;
 
       const filtered = filtrarImoveis(query);
+      logImoveisPublicos("quantidade depois dos filtros", {
+        query,
+        quantidade: filtered.length,
+        imoveis: filtered,
+      });
 
       if (!filtered.length) {
         setResultsState("empty");
@@ -697,7 +761,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   if (window.location.hash === "#resultsSection") {
     state.lastQuery = {
-      mode: state.activeMode,
+      mode: "todos",
       location: "",
       type: "",
       price: "",

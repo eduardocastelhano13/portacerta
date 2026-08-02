@@ -36,6 +36,9 @@ function listarOrigensPermitidas() {
       .filter(Boolean),
   );
 
+  origens.add("https://portacerta.com.br");
+  origens.add("https://www.portacerta.com.br");
+
   if (process.env.FRONTEND_URL) {
     origens.add(process.env.FRONTEND_URL.replace(/\/$/, ""));
   }
@@ -51,6 +54,22 @@ function listarOrigensPermitidas() {
 }
 
 const origensPermitidas = listarOrigensPermitidas();
+const corsOptions = {
+  origin(origin, callback) {
+    if (!origin) return callback(null, true);
+
+    const origemNormalizada = origin.replace(/\/$/, "");
+
+    if (origensPermitidas.has(origemNormalizada)) {
+      return callback(null, true);
+    }
+
+    return callback(new Error("ORIGEM_CORS_BLOQUEADA"));
+  },
+  methods: ["GET", "HEAD", "PUT", "PATCH", "POST", "DELETE", "OPTIONS"],
+  allowedHeaders: ["Content-Type", "Authorization", "Accept"],
+  optionsSuccessStatus: 204,
+};
 
 app.disable("x-powered-by");
 morgan.token("safe-url", (req) =>
@@ -106,23 +125,9 @@ app.use(
   }),
 );
 app.use(
-  cors({
-    origin(origin, callback) {
-      if (!origin) return callback(null, true);
-
-      const origemNormalizada = origin.replace(/\/$/, "");
-
-      if (origensPermitidas.has(origemNormalizada)) {
-        return callback(null, true);
-      }
-
-      return callback(new Error("ORIGEM_CORS_BLOQUEADA"));
-    },
-  }),
-);
-app.use(
   morgan(":method :safe-url :status :response-time ms - :res[content-length]"),
 );
+app.use(cors(corsOptions));
 app.use(express.json({ limit: process.env.JSON_BODY_LIMIT || "100kb" }));
 app.use(
   express.urlencoded({
