@@ -1073,13 +1073,21 @@ function fillImovelForm(imovel) {
   const form = document.getElementById("formCadastroImovel");
   if (!form) return;
 
-  document.getElementById("cadastrarImovelTitulo").textContent = imovel
-    ?"Editar imóvel"
-    : "Cadastrar imóvel";
-  document.getElementById("btnSalvarImovelTexto").textContent = imovel
-    ?"Salvar alterações"
-    : "Cadastrar imóvel";
-  document.getElementById("imovelId").value = imovel?.id || "";
+  const tituloForm = document.getElementById("cadastrarImovelTitulo");
+  const textoBotao = document.getElementById("btnSalvarImovelTexto");
+  const imovelIdInput = document.getElementById("imovelId");
+
+  if (tituloForm) {
+    tituloForm.textContent = imovel ?"Editar imóvel" : "Cadastrar imóvel";
+  }
+
+  if (textoBotao) {
+    textoBotao.textContent = imovel ?"Salvar alterações" : "Cadastrar imóvel";
+  }
+
+  if (imovelIdInput) {
+    imovelIdInput.value = imovel?.id || "";
+  }
 
   const map = {
     imovelTitulo: "titulo",
@@ -1116,8 +1124,11 @@ function fillImovelForm(imovel) {
       input.closest(".tag-toggle")?.classList.toggle("on", input.checked);
     });
 
-  document.getElementById("imovelImagensPreview").innerHTML = "";
-  document.getElementById("imovelImagensInput").value = "";
+  const preview = document.getElementById("imovelImagensPreview");
+  const imagensInput = document.getElementById("imovelImagensInput");
+
+  if (preview) preview.innerHTML = "";
+  if (imagensInput) imagensInput.value = "";
 }
 
 function resetImovelForm() {
@@ -1175,7 +1186,31 @@ async function updateImovel(id, payload) {
   });
 }
 
-/** Remove um imóvel - apenas em memória (sem API). */
+/** Executa etapas secundarias apos o imovel ja ter sido salvo. */
+async function executarPosCadastroImovel({ id, imovelId, arquivos }) {
+  showToast(
+    "success",
+    id ?"Imóvel atualizado" : "Imóvel cadastrado",
+    id ?"Imóvel atualizado com sucesso." : "Imóvel cadastrado com sucesso.",
+  );
+
+  if (imovelId && arquivos?.length) {
+    try {
+      await uploadImagem(imovelId, arquivos);
+    } catch (error) {
+      showToast(
+        "warning",
+        "Fotos não enviadas",
+        `O imóvel foi salvo, mas não foi possível enviar as fotos. ${error.message}`,
+      );
+    }
+  }
+
+  resetImovelForm();
+  await refreshAllData({ showErrors: false });
+  goToPage("meus-imoveis");
+}
+
 async function deleteImovel(id) {
   await apiRequest(`/imoveis/${id}`, { method: "DELETE" });
   delete state.imagensPorImovel[id];
@@ -1267,37 +1302,12 @@ function setupImovelForm() {
       return;
     }
 
+    const imovelId =
+      registro?.id || registro?.imovel?.id || registro?.dados?.id || id;
+    const arquivos = document.getElementById("imovelImagensInput").files;
+
     try {
-      const imovelId =
-        registro?.id || registro?.imovel?.id || registro?.dados?.id || id;
-      let erroUpload = null;
-      const arquivos = document.getElementById("imovelImagensInput").files;
-
-      if (imovelId && arquivos?.length) {
-        try {
-          await uploadImagem(imovelId, arquivos);
-        } catch (error) {
-          erroUpload = error;
-        }
-      }
-
-      showToast(
-        "success",
-        id ?"Imóvel atualizado" : "Imóvel cadastrado",
-        "Operação concluída com sucesso.",
-      );
-
-      if (erroUpload) {
-        showToast(
-          "warning",
-          "Fotos não enviadas",
-          `O imóvel foi salvo, mas não foi possível enviar as fotos. ${erroUpload.message}`,
-        );
-      }
-
-      resetImovelForm();
-      await refreshAllData({ showErrors: false });
-      goToPage("meus-imoveis");
+      await executarPosCadastroImovel({ id, imovelId, arquivos });
     } catch (error) {
       console.warn("Imovel salvo, mas houve falha ao atualizar a tela.", error);
     } finally {
@@ -2532,6 +2542,8 @@ async function refreshAllData(options = {}) {
   } catch (error) {
     if (showErrors) {
       showToast("error", "Carregamento", error.message);
+    } else {
+      console.warn("Falha ao atualizar dados apos uma operacao concluida.", error);
     }
     return false;
   } finally {
