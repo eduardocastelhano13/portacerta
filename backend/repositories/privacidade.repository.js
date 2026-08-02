@@ -192,6 +192,24 @@ async function buscarTermosUsuario(usuarioId) {
   return rows[0] || null;
 }
 
+async function buscarConsentimentoAtual(usuarioId) {
+  await ensurePrivacidadeSchema();
+
+  const [rows] = await db.execute(
+    `
+    SELECT id, usuario_id, acao, ip, user_agent, data
+    FROM logs_privacidade
+    WHERE usuario_id = ?
+      AND acao = 'aceite_termos'
+    ORDER BY data DESC, id DESC
+    LIMIT 1
+    `,
+    [usuarioId],
+  );
+
+  return rows[0] || null;
+}
+
 async function usuarioPrecisaAceitarTermos(usuarioId) {
   const usuario = await buscarTermosUsuario(usuarioId);
 
@@ -199,7 +217,10 @@ async function usuarioPrecisaAceitarTermos(usuarioId) {
     return true;
   }
 
+  const consentimento = await buscarConsentimentoAtual(usuarioId);
+
   return (
+    !consentimento ||
     Number(usuario.aceitou_termos || 0) !== 1 ||
     String(usuario.versao_termos || "") !== TERMOS_VERSION
   );
@@ -475,6 +496,7 @@ module.exports = {
   ensurePrivacidadeSchema,
   registrarLog,
   buscarTermosUsuario,
+  buscarConsentimentoAtual,
   usuarioPrecisaAceitarTermos,
   registrarAceite,
   salvarMarketingConfiguracao,

@@ -4,6 +4,7 @@ const db = require("../config/database");
 const { obterBcryptRounds, normalizarEmail } = require("../utils/security");
 const privacidadeRepository = require("./privacidade.repository");
 const { TERMOS_VERSION } = require("../config/lgpd");
+const logger = require("../utils/logger");
 
 const HASH_SENTINELA =
   "$2b$10$CwTycUXWue0Thq9StjUM0uJ8wK5NwYJ8nY6M3UexJzZJwJQZgYdqK";
@@ -25,8 +26,9 @@ function gerarToken(usuario) {
   );
 }
 
-function montarUsuarioSessao(usuario) {
+function montarUsuarioSessao(usuario, consentimentoAtual = null) {
   const termosAtualizados =
+    Boolean(consentimentoAtual) &&
     Number(usuario.aceitou_termos || 0) === 1 &&
     String(usuario.versao_termos || "") === TERMOS_VERSION;
 
@@ -42,12 +44,16 @@ function montarUsuarioSessao(usuario) {
   };
 }
 
-function montarSessao(usuario, mensagem = "Login realizado com sucesso!") {
+function montarSessao(
+  usuario,
+  mensagem = "Login realizado com sucesso!",
+  consentimentoAtual = null,
+) {
   return {
     sucesso: true,
     mensagem,
     token: gerarToken(usuario),
-    usuario: montarUsuarioSessao(usuario),
+    usuario: montarUsuarioSessao(usuario, consentimentoAtual),
   };
 }
 
@@ -194,7 +200,10 @@ async function login(dados) {
     usuario.id,
   ]);
 
-  return montarSessao(usuario);
+  const consentimentoAtual =
+    await privacidadeRepository.buscarConsentimentoAtual(usuario.id);
+
+  return montarSessao(usuario, undefined, consentimentoAtual);
 }
 
 async function listarTodos() {
@@ -389,6 +398,11 @@ async function buscarConfiguracoes(usuarioId) {
       marketing: Boolean(rows[0].marketing),
     };
   }
+
+  logger.warn("Configuracao ausente.", {
+    tabela: "usuario_configuracoes",
+    usuarioId,
+  });
 
   await salvarConfiguracoes(usuarioId, {
     notificacoes: true,

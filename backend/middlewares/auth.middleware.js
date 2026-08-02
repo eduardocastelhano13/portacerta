@@ -1,6 +1,9 @@
 const jwt = require("jsonwebtoken");
-const privacidadeRepository = require("../repositories/privacidade.repository");
-const { TERMOS_VERSION } = require("../config/lgpd");
+const privacidadeService = require("../services/privacidade.service");
+const logger = require("../utils/logger");
+
+const CODIGO_CONSENTIMENTO_NECESSARIO =
+  "CONSENTIMENTO_PRIVACIDADE_NECESSARIO";
 
 function rotaLivreParaTermos(req) {
   const url = String(req.originalUrl || req.url || "").split("?")[0];
@@ -11,13 +14,6 @@ function rotaLivreParaTermos(req) {
     "/api/privacidade/exportar",
     "/api/privacidade/minha-conta",
   ].includes(url);
-}
-
-function usuarioTemTermosPendentes(usuario) {
-  return (
-    Number(usuario.aceitou_termos || 0) !== 1 ||
-    String(usuario.versao_termos || "") !== TERMOS_VERSION
-  );
 }
 
 async function verificarToken(req, res, next) {
@@ -41,7 +37,7 @@ async function verificarToken(req, res, next) {
 
   try {
     if (!process.env.JWT_SECRET) {
-      throw new Error("JWT_SECRET nÃ£o configurado.");
+      throw new Error("JWT_SECRET nao configurado.");
     }
 
     req.usuario = jwt.verify(token, process.env.JWT_SECRET, {
@@ -58,36 +54,38 @@ async function verificarToken(req, res, next) {
   }
 
   try {
-    const usuarioPrivacidade = await privacidadeRepository.buscarTermosUsuario(
+    const consentimento = await privacidadeService.verificarConsentimento(
       req.usuario.id,
     );
 
-    if (
-      !usuarioPrivacidade ||
-      Number(usuarioPrivacidade.conta_excluida || 0) === 1
-    ) {
+    if (consentimento.usuarioInexistente || consentimento.contaInativa) {
       return res.status(401).json({
         sucesso: false,
-        mensagem: "Conta inativa. Faça login novamente.",
+        mensagem: "Conta inativa. Faca login novamente.",
       });
     }
 
-    if (!rotaLivreParaTermos(req)) {
-      if (usuarioTemTermosPendentes(usuarioPrivacidade)) {
-        return res.status(428).json({
-          sucesso: false,
-          codigo: "TERMOS_PENDENTES",
-          mensagem:
-            "Ã‰ necessÃ¡rio aceitar os Termos de Uso e a PolÃ­tica de Privacidade atualizados para continuar.",
-        });
-      }
+    if (!rotaLivreParaTermos(req) && !consentimento.aceito) {
+      return res.status(428).json({
+        sucesso: false,
+        codigo: CODIGO_CONSENTIMENTO_NECESSARIO,
+        mensagem:
+          "Você precisa aceitar os Termos de Uso e a Política de Privacidade.",
+      });
     }
 
     return next();
   } catch (error) {
+    logger.error("Falha interna ao validar consentimento.", {
+      message: error?.message,
+      code: error?.code,
+      usuarioId: req.usuario?.id,
+    });
+
     return res.status(500).json({
       sucesso: false,
-      mensagem: "Erro ao validar consentimento de privacidade.",
+      mensagem:
+        "Não foi possível validar suas configurações de privacidade.",
     });
   }
 }

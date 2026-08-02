@@ -198,6 +198,12 @@ async function consultarConfirmacao() {
   });
   const payload = await response.json().catch(() => null);
 
+  if (
+    window.PortaCertaConfig?.handlePrivacyConsentRequired?.(response, payload)
+  ) {
+    return;
+  }
+
   if (!response.ok) {
     throw new Error(
       publicErrorMessage(payload, "Nao foi possivel confirmar o pagamento."),

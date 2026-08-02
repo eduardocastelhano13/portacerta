@@ -308,9 +308,10 @@ async function apiRequest(endpoint, options = {}) {
     throw error;
   }
 
-  if (response.status === 428 && payload?.codigo === "TERMOS_PENDENTES") {
-    window.location.href = resolvePath("pages/privacidade/aceite/index.html");
-    throw new Error(payload.mensagem || "Termos pendentes.");
+  if (
+    window.PortaCertaConfig?.handlePrivacyConsentRequired?.(response, payload)
+  ) {
+    return new Promise(() => {});
   }
 
   if (!response.ok) {

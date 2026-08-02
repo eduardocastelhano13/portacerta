@@ -59,6 +59,28 @@
     return sanitizePublicMessage(value, fallback);
   }
 
+  function isPrivacyConsentRequired(response, payload) {
+    if (Number(response?.status) !== 428) return false;
+
+    return [
+      "CONSENTIMENTO_PRIVACIDADE_NECESSARIO",
+      "TERMOS_PENDENTES",
+    ].includes(String(payload?.codigo || ""));
+  }
+
+  function redirectToPrivacyConsent() {
+    if (window.redirecionandoParaPrivacidade) return true;
+
+    window.redirecionandoParaPrivacidade = true;
+    window.location.href = resolvePath("pages/privacidade/aceite/index.html");
+    return true;
+  }
+
+  function handlePrivacyConsentRequired(response, payload) {
+    if (!isPrivacyConsentRequired(response, payload)) return false;
+    return redirectToPrivacyConsent();
+  }
+
   window.PortaCertaConfig = Object.freeze({
     API_URL,
     API_BASE_URL,
@@ -68,6 +90,9 @@
     resolvePath,
     getWhatsAppUrl,
     getPublicErrorMessage,
+    isPrivacyConsentRequired,
+    redirectToPrivacyConsent,
+    handlePrivacyConsentRequired,
   });
 
   window.API_URL = API_URL;
@@ -76,4 +101,6 @@
   window.getPortaCertaWhatsAppUrl = getWhatsAppUrl;
   window.resolvePortaCertaPath = resolvePath;
   window.getPortaCertaPublicErrorMessage = getPublicErrorMessage;
+  window.handlePortaCertaPrivacyConsentRequired =
+    handlePrivacyConsentRequired;
 })(window);

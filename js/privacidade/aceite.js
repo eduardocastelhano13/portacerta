@@ -97,7 +97,7 @@ async function acceptTerms() {
   acceptBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Salvando...';
 
   try {
-    await apiRequest("/privacidade/aceite", {
+    const resultado = await apiRequest("/privacidade/aceite", {
       method: "POST",
       body: JSON.stringify({
         aceitou_termos: true,
@@ -108,6 +108,8 @@ async function acceptTerms() {
     const usuario = JSON.parse(localStorage.getItem("usuario") || "null") || {};
     usuario.termos_pendentes = false;
     usuario.termos_atualizados = true;
+    usuario.versao_termos = resultado?.versao_termos_atual || usuario.versao_termos;
+    usuario.aceitou_marketing = Boolean(resultado?.aceitou_marketing);
     localStorage.setItem("usuario", JSON.stringify(usuario));
 
     showMessage("Aceite registrado com sucesso.", true);

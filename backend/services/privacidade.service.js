@@ -2,6 +2,7 @@ const bcrypt = require("bcrypt");
 const privacidadeRepository = require("../repositories/privacidade.repository");
 const usuarioRepository = require("../repositories/usuario.repository");
 const { TERMOS_VERSION, PRIVACY_CONTACT_EMAIL } = require("../config/lgpd");
+const logger = require("../utils/logger");
 
 function obterIp(req) {
   return String(
@@ -56,21 +57,110 @@ async function registrarLog(req, usuarioId, acao) {
   });
 }
 
+async function verificarConsentimento(usuarioId) {
+  const usuario = await privacidadeRepository.buscarTermosUsuario(usuarioId);
+
+  if (!usuario) {
+    logger.warn("Consentimento necessario.", {
+      usuarioId,
+      motivo: "usuario_inexistente",
+    });
+
+    return {
+      aceito: false,
+      necessario: true,
+      motivo: "usuario_inexistente",
+      usuarioInexistente: true,
+    };
+  }
+
+  if (Number(usuario.conta_excluida || 0) === 1) {
+    logger.warn("Consentimento necessario.", {
+      usuarioId,
+      motivo: "conta_inativa",
+    });
+
+    return {
+      aceito: false,
+      necessario: true,
+      motivo: "conta_inativa",
+      contaInativa: true,
+      usuario,
+    };
+  }
+
+  const consentimento =
+    await privacidadeRepository.buscarConsentimentoAtual(usuarioId);
+
+  if (!consentimento) {
+    logger.warn("Consentimento necessario.", {
+      usuarioId,
+      motivo: "registro_inexistente",
+    });
+
+    return {
+      aceito: false,
+      necessario: true,
+      motivo: "registro_inexistente",
+      usuario,
+    };
+  }
+
+  if (Number(usuario.aceitou_termos || 0) !== 1) {
+    logger.warn("Consentimento necessario.", {
+      usuarioId,
+      motivo: "nao_aceitou_termos",
+    });
+
+    return {
+      aceito: false,
+      necessario: true,
+      motivo: "nao_aceitou_termos",
+      usuario,
+      registro: consentimento,
+    };
+  }
+
+  if (String(usuario.versao_termos || "") !== TERMOS_VERSION) {
+    logger.warn("Consentimento necessario.", {
+      usuarioId,
+      motivo: "versao_desatualizada",
+      versaoAceita: usuario.versao_termos || null,
+      versaoAtual: TERMOS_VERSION,
+    });
+
+    return {
+      aceito: false,
+      necessario: true,
+      motivo: "versao_desatualizada",
+      usuario,
+      registro: consentimento,
+    };
+  }
+
+  return {
+    aceito: true,
+    necessario: false,
+    motivo: null,
+    usuario,
+    registro: consentimento,
+  };
+}
+
 async function statusTermos(usuarioId) {
-  const termos = await privacidadeRepository.buscarTermosUsuario(usuarioId);
-  const pendente =
-    !termos ||
-    Number(termos.aceitou_termos || 0) !== 1 ||
-    String(termos.versao_termos || "") !== TERMOS_VERSION;
+  const resultado = await verificarConsentimento(usuarioId);
+  const termos = resultado.usuario || null;
 
   return {
     sucesso: true,
-    pendente,
+    pendente: !resultado.aceito,
+    motivo: resultado.motivo,
     aceitou_termos: Boolean(termos?.aceitou_termos),
     versao_termos_atual: TERMOS_VERSION,
     versao_termos_aceita: termos?.versao_termos || null,
     data_aceite: termos?.data_aceite || null,
     aceitou_marketing: Boolean(termos?.aceitou_marketing),
+    registro_aceite_encontrado: Boolean(resultado.registro),
     contato_privacidade: PRIVACY_CONTACT_EMAIL,
   };
 }
@@ -151,6 +241,7 @@ module.exports = {
   consentimentoAceito,
   montarConsentimentoCadastro,
   registrarLog,
+  verificarConsentimento,
   statusTermos,
   aceitarTermos,
   exportarMeusDados,

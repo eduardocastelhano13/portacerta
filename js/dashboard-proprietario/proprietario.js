@@ -279,9 +279,10 @@ async function apiRequest(endpoint, options = {}) {
     throw new Error("Não autorizado.");
   }
 
-  if (response.status === 428 && payload?.codigo === "TERMOS_PENDENTES") {
-    window.location.href = resolvePath("pages/privacidade/aceite/index.html");
-    throw new Error(payload.mensagem || "Termos pendentes.");
+  if (
+    window.PortaCertaConfig?.handlePrivacyConsentRequired?.(response, payload)
+  ) {
+    return new Promise(() => {});
   }
 
   if (!response.ok) {
@@ -656,13 +657,16 @@ async function baixarMeusDados(button = null) {
       },
     });
 
-    if (response.status === 428) {
-      window.location.href = resolvePath("pages/privacidade/aceite/index.html");
-      return;
-    }
-
     if (!response.ok) {
       const payload = await response.json().catch(() => ({}));
+      if (
+        window.PortaCertaConfig?.handlePrivacyConsentRequired?.(
+          response,
+          payload,
+        )
+      ) {
+        return;
+      }
       throw new Error(payload?.mensagem || "Não foi possível exportar seus dados.");
     }
 

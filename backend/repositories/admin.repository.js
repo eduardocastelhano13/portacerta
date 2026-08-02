@@ -1,8 +1,22 @@
 const db = require("../config/database");
+const logger = require("../utils/logger");
 
 let configuracoesTableReady = false;
 let usuariosColumnsCache = null;
 const tableColumnsCache = new Map();
+
+const CONFIGURACOES_PADRAO = {
+  mp_public_key: "",
+  mp_ambiente: "production",
+  mp_webhook: "",
+  notificacoes: 1,
+  email: 1,
+  whatsapp: 0,
+  push: 1,
+  resumo_semanal: 1,
+  autenticacao_duas_etapas: 0,
+  atualizado_em: null,
+};
 
 function criarErro(mensagem, status = 400) {
   const error = new Error(mensagem);
@@ -207,56 +221,64 @@ function montarUsuarioPublicoPromocao(usuario, perfil = usuario?.perfil) {
 }
 
 async function ensureConfiguracoesTable() {
-  if (configuracoesTableReady) return;
+  if (!configuracoesTableReady) {
+    await db.execute(`
+      CREATE TABLE IF NOT EXISTS sistema_configuracoes (
+        id INT PRIMARY KEY DEFAULT 1,
+        mp_public_key VARCHAR(255) NULL,
+        mp_access_token TEXT NULL,
+        mp_ambiente VARCHAR(20) NOT NULL DEFAULT 'production',
+        mp_webhook VARCHAR(500) NULL,
+        notificacoes TINYINT(1) NOT NULL DEFAULT 1,
+        email TINYINT(1) NOT NULL DEFAULT 1,
+        whatsapp TINYINT(1) NOT NULL DEFAULT 0,
+        push TINYINT(1) NOT NULL DEFAULT 1,
+        resumo_semanal TINYINT(1) NOT NULL DEFAULT 1,
+        autenticacao_duas_etapas TINYINT(1) NOT NULL DEFAULT 0,
+        atualizado_por INT NULL,
+        atualizado_em TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+      )
+    `);
 
-  await db.execute(`
-    CREATE TABLE IF NOT EXISTS sistema_configuracoes (
-      id INT PRIMARY KEY DEFAULT 1,
-      mp_public_key VARCHAR(255) NULL,
-      mp_access_token TEXT NULL,
-      mp_ambiente VARCHAR(20) NOT NULL DEFAULT 'production',
-      mp_webhook VARCHAR(500) NULL,
-      notificacoes TINYINT(1) NOT NULL DEFAULT 1,
-      email TINYINT(1) NOT NULL DEFAULT 1,
-      whatsapp TINYINT(1) NOT NULL DEFAULT 0,
-      push TINYINT(1) NOT NULL DEFAULT 1,
-      resumo_semanal TINYINT(1) NOT NULL DEFAULT 1,
-      autenticacao_duas_etapas TINYINT(1) NOT NULL DEFAULT 0,
-      atualizado_por INT NULL,
-      atualizado_em TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
-    )
-  `);
+    configuracoesTableReady = true;
+  }
 
   await db.execute(`
     INSERT IGNORE INTO sistema_configuracoes (id)
     VALUES (1)
   `);
-
-  configuracoesTableReady = true;
 }
 
 function normalizarConfiguracoes(row) {
+  const configuracoes = {
+    ...CONFIGURACOES_PADRAO,
+    ...(row || {}),
+  };
+
   return {
     mercado_pago: {
-      public_key: process.env.MP_PUBLIC_KEY || row.mp_public_key || "",
-      ambiente: process.env.MP_ENVIRONMENT || row.mp_ambiente || "production",
+      public_key: process.env.MP_PUBLIC_KEY || configuracoes.mp_public_key || "",
+      ambiente:
+        process.env.MP_ENVIRONMENT || configuracoes.mp_ambiente || "production",
       webhook:
-        row.mp_webhook ||
+        configuracoes.mp_webhook ||
         (process.env.BACKEND_URL
           ? `${process.env.BACKEND_URL.replace(/\/$/, "")}/api/pagamentos/mercado-pago/webhook`
           : ""),
     },
     notificacoes: {
-      ativo: Boolean(row.notificacoes),
-      email: Boolean(row.email),
-      whatsapp: Boolean(row.whatsapp),
-      push: Boolean(row.push),
-      resumo_semanal: Boolean(row.resumo_semanal),
+      ativo: Boolean(configuracoes.notificacoes),
+      email: Boolean(configuracoes.email),
+      whatsapp: Boolean(configuracoes.whatsapp),
+      push: Boolean(configuracoes.push),
+      resumo_semanal: Boolean(configuracoes.resumo_semanal),
     },
     seguranca: {
-      autenticacao_duas_etapas: Boolean(row.autenticacao_duas_etapas),
+      autenticacao_duas_etapas: Boolean(
+        configuracoes.autenticacao_duas_etapas,
+      ),
     },
-    atualizado_em: row.atualizado_em,
+    atualizado_em: configuracoes.atualizado_em,
   };
 }
 
@@ -315,6 +337,13 @@ async function buscarConfiguracoes() {
     FROM sistema_configuracoes
     WHERE id = 1
   `);
+
+  if (!rows[0]) {
+    logger.warn("Configuracao ausente.", {
+      tabela: "sistema_configuracoes",
+      id: 1,
+    });
+  }
 
   return normalizarConfiguracoes(rows[0]);
 }

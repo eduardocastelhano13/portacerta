@@ -77,6 +77,12 @@ async function apiRequest(endpoint, options = {}) {
     payload = null;
   }
 
+  if (
+    window.PortaCertaConfig?.handlePrivacyConsentRequired?.(response, payload)
+  ) {
+    return new Promise(() => {});
+  }
+
   if (!response.ok) {
     const error = new Error(
       publicErrorMessage(payload, "Nao foi possivel concluir sua solicitacao."),
