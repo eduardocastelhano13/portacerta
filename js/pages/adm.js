@@ -1575,7 +1575,7 @@ function openAdminInviteModal() {
       showToast(
         "success",
         "Usuário promovido",
-        "Usuário promovido a administrador com sucesso.",
+        "Usuário promovido com sucesso. É necessário entrar novamente para atualizar as permissões.",
       );
       await refreshAllData();
     } catch (error) {

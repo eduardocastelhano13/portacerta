@@ -782,7 +782,8 @@ async function promoverUsuarioParaAdministrador({
 
     return {
       sucesso: true,
-      mensagem: "Usuário promovido a administrador com sucesso.",
+      mensagem:
+        "Usuário promovido com sucesso. É necessário entrar novamente para atualizar as permissões.",
       usuario: montarUsuarioPublicoPromocao(usuario, "admin"),
     };
   } catch (error) {
