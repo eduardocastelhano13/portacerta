@@ -156,7 +156,7 @@ async function cadastrar(req, res) {
 // Listar imóveis
 async function listar(req, res) {
   try {
-    const imoveis = await imovelRepository.listar();
+    const imoveis = await imovelRepository.listar(req.query);
     return res.json(normalizarListaImoveis(req, imoveis));
   } catch (error) {
     return res.status(500).json({

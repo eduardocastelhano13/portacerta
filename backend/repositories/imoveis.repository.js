@@ -1,6 +1,69 @@
 const db = require("../config/database");
 const avaliacoesRepository = require("./avaliacoes.repository");
 
+function normalizarFiltro(valor) {
+  return String(valor || "").trim().toLowerCase();
+}
+
+function numeroFiltro(valor) {
+  const numero = Number(valor);
+  return Number.isFinite(numero) && numero >= 0 ? numero : null;
+}
+
+function montarFiltrosListagem(filtros = {}) {
+  const conditions = [];
+  const params = [];
+  const mode = normalizarFiltro(filtros.mode);
+  const location = normalizarFiltro(filtros.location);
+  const type = normalizarFiltro(filtros.type);
+  const rooms = numeroFiltro(filtros.rooms);
+  const precoMin = numeroFiltro(filtros.preco_min);
+  const precoMax = numeroFiltro(filtros.preco_max);
+
+  if (mode === "alugar") {
+    conditions.push("(LOWER(i.finalidade) LIKE ? OR LOWER(i.finalidade) LIKE ?)");
+    params.push("%alugu%", "%loca%");
+  }
+
+  if (mode === "comprar") {
+    conditions.push("LOWER(i.finalidade) LIKE ?");
+    params.push("%vend%");
+  }
+
+  if (location) {
+    conditions.push(`(
+      LOWER(COALESCE(i.cidade, '')) LIKE ?
+      OR LOWER(COALESCE(i.bairro, '')) LIKE ?
+      OR LOWER(COALESCE(i.endereco, '')) LIKE ?
+      OR LOWER(COALESCE(i.estado, '')) LIKE ?
+    )`);
+    const termo = `%${location}%`;
+    params.push(termo, termo, termo, termo);
+  }
+
+  if (type) {
+    conditions.push("LOWER(i.tipo) = ?");
+    params.push(type);
+  }
+
+  if (rooms !== null) {
+    conditions.push("COALESCE(i.quartos, 0) >= ?");
+    params.push(rooms);
+  }
+
+  if (precoMin !== null) {
+    conditions.push("COALESCE(i.valor, 0) >= ?");
+    params.push(precoMin);
+  }
+
+  if (precoMax !== null) {
+    conditions.push("COALESCE(i.valor, 0) <= ?");
+    params.push(precoMax);
+  }
+
+  return { conditions, params };
+}
+
 async function cadastrar(imovel) {
   const sql = `
    INSERT INTO imoveis(
@@ -66,8 +129,12 @@ VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
   };
 }
 
-async function listar() {
-  const [rows] = await db.execute(`
+async function listar(filtros = {}) {
+  const { conditions, params } = montarFiltrosListagem(filtros);
+  const where = conditions.length ? `WHERE ${conditions.join("\n          AND ")}` : "";
+
+  const [rows] = await db.execute(
+    `
         SELECT
             i.*,
             (
@@ -79,9 +146,12 @@ async function listar() {
             ) AS imagem_principal_url
         FROM
             imoveis i
+        ${where}
         ORDER BY
             i.criado_em DESC
-    `);
+    `,
+    params,
+  );
 
   return rows;
 }
