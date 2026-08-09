@@ -42,7 +42,25 @@ function booleano(valor) {
   return valor === true || valor === "true" || valor === "1" || valor === 1 ?1 : 0;
 }
 
+function criarErroValidacao(mensagem, status = 400) {
+  const error = new Error(mensagem);
+  error.status = status;
+  error.expose = true;
+  return error;
+}
+
+function normalizarId(valor) {
+  const id = Number.parseInt(valor, 10);
+  return Number.isInteger(id) && id > 0 ? id : null;
+}
+
+function proprietarioEstaAtivo(proprietario) {
+  return String(proprietario?.status || "").trim().toLowerCase() === "ativo";
+}
+
 function montarDadosImovel(body) {
+  const status = normalizarTexto(body?.status, 40);
+
   return {
     titulo: normalizarTexto(body?.titulo, 160),
     descricao: normalizarTexto(body?.descricao, 5000),
@@ -64,8 +82,41 @@ function montarDadosImovel(body) {
     cidade: normalizarTexto(body?.cidade, 120),
     estado: normalizarTexto(body?.estado, 2).toUpperCase(),
     cep: String(body?.cep || "").replace(/\D/g, "").slice(0, 8),
-    status: normalizarTexto(body?.status || "Disponível", 40),
+    status: status || "Disponível",
   };
+}
+
+async function atribuirProprietarioCadastro(dados, usuario, body) {
+  if (usuario?.perfil === "admin") {
+    const proprietarioId = normalizarId(body?.proprietario_id);
+
+    if (!proprietarioId) {
+      throw criarErroValidacao("Selecione um proprietario valido para o imovel.");
+    }
+
+    const proprietario = await proprietarioRepository.buscarPorId(proprietarioId);
+
+    if (!proprietario) {
+      throw criarErroValidacao("Proprietario nao encontrado.", 404);
+    }
+
+    if (!proprietarioEstaAtivo(proprietario)) {
+      throw criarErroValidacao("O proprietario selecionado nao esta ativo.", 422);
+    }
+
+    dados.proprietario_id = proprietario.id;
+    return;
+  }
+
+  const proprietario = await proprietarioRepository.buscarPorUsuarioId(
+    usuario.id,
+  );
+
+  if (!proprietario) {
+    throw criarErroValidacao("Apenas proprietarios podem cadastrar imoveis.", 403);
+  }
+
+  dados.proprietario_id = proprietario.id;
 }
 
 // Cadastrar imóvel
@@ -80,23 +131,21 @@ async function cadastrar(req, res) {
 
     const dados = montarDadosImovel(req.body);
 
-    const proprietario = await proprietarioRepository.buscarPorUsuarioId(
-      req.usuario.id,
-    );
-
-    if (!proprietario) {
-      return res.status(403).json({
-        sucesso: false,
-        mensagem: "Apenas proprietários podem cadastrar imóveis.",
-      });
-    }
-
-    dados.proprietario_id = proprietario.id;
+    await atribuirProprietarioCadastro(dados, req.usuario, req.body);
 
     const resultado = await imovelRepository.cadastrar(dados);
 
     return res.status(201).json(resultado);
   } catch (error) {
+    const status = Number(error.status || 500);
+
+    if ([400, 403, 404, 422].includes(status)) {
+      return res.status(status).json({
+        sucesso: false,
+        mensagem: error.message,
+      });
+    }
+
     return res.status(500).json({
       sucesso: false,
       mensagem: "Erro ao cadastrar imóvel.",
