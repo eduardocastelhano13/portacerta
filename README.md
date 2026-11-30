@@ -25,6 +25,27 @@ O Porta Certa é uma aplicação full stack que reúne uma interface web, um ser
 
 Centralizar operações da plataforma em um sistema web, reduzindo a dispersão de informações e facilitando a gestão de processos.
 
+## Funcionalidades identificadas no código
+
+- Cadastro, login e recuperação de senha.
+- Gestão de imóveis e imagens, favoritos e avaliações.
+- Agendamento de visitas e gestão de contratos.
+- Painéis para locatários, proprietários e administração.
+- Fluxos de pagamento e geração de mensalidades.
+- Recursos de privacidade e aceite de termos.
+
+## Organização técnica
+
+| Diretório | Responsabilidade |
+| --- | --- |
+| `backend/routes/` | Rotas HTTP |
+| `backend/controllers/` | Tratamento das requisições |
+| `backend/services/` | Regras de negócio e integrações |
+| `backend/repositories/` | Acesso aos dados |
+| `backend/middlewares/` | Autenticação e proteções |
+| `pages/`, `js/`, `css/` | Interface web |
+| `sql/` | Scripts incrementais de banco |
+
 ## 🚀 Destaques técnicos
 
 | Módulo | Recursos |
@@ -54,11 +75,11 @@ flowchart LR
 
 1. Copie o arquivo `.env.example` para `.env` no ambiente do servidor.
 2. Configure as variáveis de ambiente.
-3. Execute os scripts SQL necessários em `sql/`.
+3. Prepare um banco MySQL de desenvolvimento com o esquema base e execute os scripts incrementais necessários em `sql/`. O esquema inicial completo não está documentado neste repositório.
 4. Instale as dependências e inicie a aplicação:
 
 ```bash
-npm install
+npm ci
 npm start
 ```
 
