@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 140" width="520" height="140">
+<rect width="520" height="140" rx="16" fill="#071a2e"/>
+<g transform="translate(30 34) scale(1.5)" fill="none" stroke="#e8c766" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+<path d="M6 24L24 8L42 24"/>
+<path d="M11 20V39C11 40.1 11.9 41 13 41H35C36.1 41 37 40.1 37 39V20"/>
+<path d="M20 41V28C20 26.9 20.9 26 22 26H26C27.1 26 28 26.9 28 28V41"/>
+<circle cx="24" cy="33" r="1.6" fill="#e8c766" stroke="none"/>
+</g>
+<text x="118" y="66" fill="#fff" font-family="Georgia,serif" font-size="34" font-weight="600" letter-spacing="2">PORTA CERTA</text>
+<text x="119" y="94" fill="#e8c766" font-family="Arial,sans-serif" font-size="17">Seu novo endereço começa aqui</text>
+</svg>
