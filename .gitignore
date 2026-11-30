@@ -5,3 +5,15 @@ node_modules/
 backend/uploads/
 _debug_*.js
 _debug_*.json
+
+# Arquivos locais e material sensível
+*.log
+*.pem
+*.key
+*.p12
+*.pfx
+*.sql.gz
+*.dump
+*.bak
+.DS_Store
+Thumbs.db
