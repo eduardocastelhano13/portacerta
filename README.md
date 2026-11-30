@@ -1,6 +1,8 @@
 <div align="center">
 
-<h1>🔑 Porta Certa</h1>
+<img src="docs/porta-certa-logo.svg" alt="Porta Certa — Seu novo endereço começa aqui" width="520">
+
+<h1>Porta Certa</h1>
 <h3>Plataforma web de gestão imobiliária</h3>
 <p>Tecnologia aplicada à organização e à gestão de operações imobiliárias.</p>
 
